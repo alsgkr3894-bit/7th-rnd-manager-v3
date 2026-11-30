@@ -71,3 +71,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.next-qa/
+/.ops-e2e/
+/.next-check/

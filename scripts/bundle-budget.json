@@ -1,0 +1,242 @@
+{
+  "/": {
+    "js": 317650,
+    "css": 36618
+  },
+  "/cost": {
+    "js": 245751,
+    "css": 36618
+  },
+  "/cost/all-summary": {
+    "js": 276213,
+    "css": 36845
+  },
+  "/cost/edge-dough": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/ingredient-price": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/manage": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/margin": {
+    "js": 286355,
+    "css": 36845
+  },
+  "/cost/personal": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/pizza": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/recipe": {
+    "js": 273609,
+    "css": 36845
+  },
+  "/cost/recipe-master": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/set": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/side": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/cost/topping": {
+    "js": 281644,
+    "css": 36618
+  },
+  "/ingredient": {
+    "js": 259620,
+    "css": 36618
+  },
+  "/ingredient/list": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/ingredient/manage": {
+    "js": 334314,
+    "css": 36618
+  },
+  "/ingredient/usage": {
+    "js": 288782,
+    "css": 36845
+  },
+  "/jette": {
+    "js": 252523,
+    "css": 36618
+  },
+  "/jette/price-compare": {
+    "js": 297398,
+    "css": 36845
+  },
+  "/jette/settings": {
+    "js": 260283,
+    "css": 36618
+  },
+  "/jette/shipment": {
+    "js": 261718,
+    "css": 36618
+  },
+  "/login": {
+    "js": 246072,
+    "css": 36618
+  },
+  "/menu-master": {
+    "js": 357770,
+    "css": 36618
+  },
+  "/menu-sales": {
+    "js": 257294,
+    "css": 36618
+  },
+  "/menu-sales/compare": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/menu-sales/rank": {
+    "js": 243404,
+    "css": 36618
+  },
+  "/menu-sales/rank-compare": {
+    "js": 266112,
+    "css": 36618
+  },
+  "/menu-sales/settings": {
+    "js": 274751,
+    "css": 36618
+  },
+  "/menu-sales/unmatched": {
+    "js": 272176,
+    "css": 36618
+  },
+  "/menu-sales/upload": {
+    "js": 271659,
+    "css": 36618
+  },
+  "/note": {
+    "js": 288799,
+    "css": 39885
+  },
+  "/note/board": {
+    "js": 260092,
+    "css": 40112
+  },
+  "/note/calendar": {
+    "js": 273344,
+    "css": 40112
+  },
+  "/note/journal": {
+    "js": 277308,
+    "css": 39885
+  },
+  "/note/market": {
+    "js": 269068,
+    "css": 39885
+  },
+  "/note/sample": {
+    "js": 271346,
+    "css": 39885
+  },
+  "/note/sample/write": {
+    "js": 243795,
+    "css": 39885
+  },
+  "/note/write": {
+    "js": 296119,
+    "css": 39885
+  },
+  "/nutrition": {
+    "js": 270293,
+    "css": 36618
+  },
+  "/nutrition/allergen": {
+    "js": 291351,
+    "css": 36618
+  },
+  "/nutrition/export": {
+    "js": 245408,
+    "css": 36618
+  },
+  "/nutrition/menu": {
+    "js": 276318,
+    "css": 36845
+  },
+  "/nutrition/origin": {
+    "js": 280689,
+    "css": 36618
+  },
+  "/report": {
+    "js": 263060,
+    "css": 39967
+  },
+  "/report/cost": {
+    "js": 306216,
+    "css": 40194
+  },
+  "/report/price": {
+    "js": 283444,
+    "css": 39967
+  },
+  "/report/sales": {
+    "js": 291287,
+    "css": 40194
+  },
+  "/report/shipment": {
+    "js": 265751,
+    "css": 39967
+  },
+  "/rnd/corporate-card": {
+    "js": 254966,
+    "css": 36618
+  },
+  "/rnd/login-info": {
+    "js": 248241,
+    "css": 36618
+  },
+  "/settings": {
+    "js": 244877,
+    "css": 36618
+  },
+  "/settings/account": {
+    "js": 254094,
+    "css": 36618
+  },
+  "/settings/backup": {
+    "js": 262034,
+    "css": 36618
+  },
+  "/settings/brands": {
+    "js": 257609,
+    "css": 36618
+  },
+  "/settings/restore": {
+    "js": 263573,
+    "css": 36845
+  },
+  "/settings/sample-recovery": {
+    "js": 251273,
+    "css": 36618
+  },
+  "/settings/status": {
+    "js": 253515,
+    "css": 36618
+  },
+  "/settings/sync": {
+    "js": 252578,
+    "css": 36618
+  },
+  "/settings/system": {
+    "js": 256411,
+    "css": 36618
+  }
+}
