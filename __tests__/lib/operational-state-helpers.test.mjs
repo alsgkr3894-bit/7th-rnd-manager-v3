@@ -42,7 +42,7 @@ jest.unstable_mockModule('@/lib/db', () => ({
   hasStore,
 }));
 
-jest.unstable_mockModule('@/lib/sales', () => ({
+jest.unstable_mockModule('@/lib/sales/store-files', () => ({
   getUploadedFiles,
 }));
 

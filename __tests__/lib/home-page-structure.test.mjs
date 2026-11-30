@@ -93,7 +93,7 @@ describe('home page structure', () => {
     expect(appShellSource).toContain("from '@/hooks/useCurrentRole'");
     expect(appShellSource).toContain('const canEdit = roleReady && isAdmin');
     expect(appShellSource).toContain('canEdit={canEdit}');
-    expect(appShellSource).toContain('<CommandPalette open={paletteOpen}');
+    expect(appShellSource).toMatch(/<CommandPalette\s+open=\{paletteOpen\}/);
 
     expect(paletteSource).toContain('canEdit = false');
     expect(paletteSource).toContain('useCommandPaletteState({ open, onClose, canEdit })');

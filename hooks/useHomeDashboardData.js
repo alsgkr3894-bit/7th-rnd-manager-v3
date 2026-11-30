@@ -20,7 +20,7 @@ import {
   getWeekSchedule,
   getMenuCostChanges,
 } from '@/lib/stats';
-import { getIssues } from '@/lib/sales';
+import { getIssues } from '@/lib/sales/store-issues';
 import { getIngredientHealthSummary } from '@/lib/ingredient';
 import { getAllNotesCached } from '@/lib/note';
 import { getAllSamples } from '@/lib/sample';

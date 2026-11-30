@@ -4,7 +4,7 @@ const getUploadedFiles = jest.fn();
 const getShipmentFiles = jest.fn();
 const getPriceFiles = jest.fn();
 
-jest.unstable_mockModule('@/lib/sales', () => ({
+jest.unstable_mockModule('@/lib/sales/store-files', () => ({
   getUploadedFiles: (...args) => getUploadedFiles(...args),
 }));
 

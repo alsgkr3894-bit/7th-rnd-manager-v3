@@ -100,7 +100,7 @@ export function usePageStats(pathname) {
           });
         const [salesModule, menuMasterModule, recipeSummaryModule, recipeIssuesModule] =
           await Promise.all([
-            import('@/lib/sales'),
+            import('@/lib/sales/store-issues'),
             import('@/lib/menu-master'),
             import('@/lib/menu-master/recipe-summary'),
             import('@/lib/menu-master/recipe-issues'),

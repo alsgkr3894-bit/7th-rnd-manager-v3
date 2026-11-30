@@ -29,7 +29,7 @@ jest.unstable_mockModule('react', () => ({
 let ingredientResult = async () => 1;
 let dbInit = async () => {};
 jest.unstable_mockModule('@/lib/db', () => ({ initDB: () => dbInit() }));
-jest.unstable_mockModule('@/lib/sales', () => ({ getIssues: async () => [] }));
+jest.unstable_mockModule('@/lib/sales/store-issues', () => ({ getIssues: async () => [] }));
 jest.unstable_mockModule('@/lib/menu-master', () => ({ getAllMenuMaster: async () => [] }));
 jest.unstable_mockModule('@/lib/menu-master/recipe-summary', () => ({
   loadMenuRecipeSummaryMap: async () => new Map(),

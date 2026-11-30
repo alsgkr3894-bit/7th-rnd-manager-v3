@@ -6,12 +6,17 @@ import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import { ToastContainer } from './Toast';
 
-const CommandPalette = dynamic(() => import('./CommandPalette'), { ssr: false });
+// 통합 검색은 처음 열 때 코드를 받는다
+const CommandPalette = dynamic(() => import('./CommandPalette'), {
+  ssr: false,
+  loading: () => <LazyNotice text="검색을 여는 중…" />,
+});
 const ShortcutsHelp = dynamic(
   () => import('./ShortcutsHelp').then(m => ({ default: m.ShortcutsHelp })),
   { ssr: false }
 );
 import { ScrollToTop } from './ui/ScrollToTop';
+import { LazyNotice } from './ui/LazyNotice';
 import { applyAllSettings } from '@/lib/settings';
 import { KEYS } from '@/lib/note/keys';
 import { tryLS, setLS } from '@/lib/note/storage';
@@ -62,6 +67,7 @@ function WorkShell({ children }) {
   const [mobileNav, setMobileNav] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteUsed, setPaletteUsed] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -92,6 +98,19 @@ function WorkShell({ children }) {
     onCloseShortcuts: () => setShortcutsOpen(false),
     canEdit,
   });
+
+  useEffect(() => {
+    if (paletteOpen) setPaletteUsed(true);
+  }, [paletteOpen]);
+
+  // 단축키를 꺼 둬도 Ctrl+K가 브라우저 검색창으로 넘어가지 않게 한다(검색 창을 그리기 전에도)
+  useEffect(() => {
+    const block = e => {
+      if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === 'k') e.preventDefault();
+    };
+    window.addEventListener('keydown', block);
+    return () => window.removeEventListener('keydown', block);
+  }, []);
 
   useEffect(() => {
     applyAllSettings();
@@ -204,7 +223,13 @@ function WorkShell({ children }) {
       <SyncGuardNotice />
       <OpsAlertBanner />
       <UnsavedLinkGuard />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} canEdit={canEdit} />
+      {(paletteUsed || paletteOpen) && (
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          canEdit={canEdit}
+        />
+      )}
       {shortcutsOpen && <ShortcutsHelp onClose={() => setShortcutsOpen(false)} canEdit={canEdit} />}
 
       <div className="bottom-tab-bar">

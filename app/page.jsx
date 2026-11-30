@@ -7,12 +7,13 @@ const devError = (...a) => {
 
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { LazyNotice } from '@/components/ui/LazyNotice';
 import { showToast } from '@/components/Toast';
 import { HomeGreetingBar } from '@/components/home/HomeGreetingBar';
 import { HomePeriodNav } from '@/components/home/HomePeriodNav';
 import { HomeDashboardRows } from '@/components/home/HomeDashboardRows';
 import { HomeDashboardSkeleton } from '@/components/home/HomeDashboardSkeleton';
-import { WidgetConfigModal } from '@/components/home/WidgetConfigModal';
 import { buildGreetingSubline } from '@/components/home/buildGreetingSubline';
 import { useWidgetConfig } from '@/hooks/useWidgetConfig';
 import { useSettingValue } from '@/hooks/useSettingValue';
@@ -27,6 +28,12 @@ import { ActionCenterWidget } from '@/components/home/ActionCenterWidget';
 import { WidgetBoundary } from '@/components/WidgetBoundary';
 import { readPendingPriceRise } from '@/lib/cost/price-rise-pending';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
+
+// 끌어서 순서 바꾸기(dnd-kit)는 설정 창을 열 때만 받는다
+const WidgetConfigModal = dynamic(
+  () => import('@/components/home/WidgetConfigModal').then(m => m.WidgetConfigModal),
+  { ssr: false, loading: () => <LazyNotice text="설정 창을 여는 중…" /> }
+);
 
 const INITIAL_TODAY_LABEL = '오늘';
 const INITIAL_GREETING = '안녕하세요';

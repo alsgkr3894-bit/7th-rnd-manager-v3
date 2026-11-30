@@ -171,6 +171,9 @@ export function WidgetConfigModal({
     >
       <div
         ref={containerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="홈 위젯 설정"
         className={'card modal-anim' + (isClosing ? ' modal-exit' : '')}
         style={{ width: 'min(380px,92vw)', padding: '24px 28px' }}
       >
