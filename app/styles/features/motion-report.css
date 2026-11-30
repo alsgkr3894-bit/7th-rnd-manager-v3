@@ -1,215 +1,17 @@
-/* Extracted from app/styles/features/motion.css: motion-report styles. */
-
-/* ============================================================
-   Report Modals — missing classes
-============================================================ */
-.modal-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid var(--divider);
-}
-.modal-head h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-}
-.modal-body {
-  padding: 20px 24px;
-}
-.modal-foot {
-  padding: 12px 24px;
-  border-top: 1px solid var(--divider);
-  background: var(--surface-2);
-  border-radius: 0 0 16px 16px;
-}
-.modal-close {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: transparent;
-  border: 0;
-  display: grid;
-  place-items: center;
-  color: var(--text-3);
-  cursor: pointer;
-}
-.modal-close:hover {
-  background: var(--surface-2);
-  color: var(--text-1);
-}
-
 /* Share modal */
-.share-title {
-  font-size: 15px;
-  font-weight: 700;
-}
-.share-sub {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-top: 2px;
-}
-.share-section {
-  margin: 16px 0;
-}
-.share-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2);
-  margin-bottom: 8px;
-}
-.share-expiry-btn {
-  padding: 6px 14px;
-  border-radius: 8px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.share-expiry-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-.share-expiry-btn.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: 700;
-}
-.share-url-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface-2);
-  border-radius: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-}
-.share-summary {
-  display: flex;
-  gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--divider);
-  margin-top: 16px;
-}
-.summary-item {
-  flex: 1;
-  text-align: center;
-}
 .summary-label {
   font-size: 11px;
   color: var(--text-3);
   margin-bottom: 4px;
-}
-.summary-val {
-  font-size: 13px;
-  font-weight: 700;
-}
-.share-toggle-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-.toggle-box {
-  width: 36px;
-  height: 20px;
-  border-radius: 10px;
-  background: var(--border);
-  transition: background 0.15s;
-  flex-shrink: 0;
-  position: relative;
-}
-.toggle-box::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: white;
-  transition: transform 0.15s;
-}
-input:checked + .toggle-box {
-  background: var(--accent);
-}
-input:checked + .toggle-box::after {
-  transform: translateX(16px);
-}
-.toggle-label {
-  font-size: 13px;
-}
-
-/* Schedule modal */
-.schedule-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--divider);
-}
-.schedule-name {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-}
-.schedule-row-meta {
-  font-size: 12px;
-  color: var(--text-2);
-  margin-bottom: 2px;
-}
-.schedule-row-recipients {
-  font-size: 11px;
-  color: var(--text-3);
-}
-.schedule-add {
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1.5px dashed var(--border);
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.schedule-add:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-  background: var(--accent-soft);
 }
 
 /* ============================================================
    Report — mobile responsive
 ============================================================ */
 @media (max-width: 768px) {
-  .report-builder {
-    grid-template-columns: 1fr !important;
-  }
   .report-options-panel {
     position: static !important;
     max-height: none !important;
-  }
-  .report-kind-grid-auto {
-    grid-template-columns: 1fr 1fr !important;
   }
   .stat-row {
     grid-template-columns: 1fr 1fr !important;
@@ -217,9 +19,6 @@ input:checked + .toggle-box::after {
 }
 
 @media (max-width: 480px) {
-  .report-kind-grid-auto {
-    grid-template-columns: 1fr !important;
-  }
   .stat-row {
     grid-template-columns: 1fr 1fr !important;
   }
@@ -243,19 +42,6 @@ input:checked + .toggle-box::after {
     display: block !important;
   }
 
-  .report-paper {
-    box-shadow: none !important;
-    border: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    page-break-after: auto;
-  }
-
-  .paper-section {
-    page-break-inside: auto;
-    break-inside: auto;
-  }
-
   .no-print {
     display: none !important;
   }
@@ -270,9 +56,7 @@ input:checked + .toggle-box::after {
   .topbar,
   .bottom-tab-bar,
   .toast-container,
-  .scroll-top-btn,
-  .widget-collapse-btn,
-  .WidgetShell-collapse-btn {
+  .scroll-top-btn {
     display: none !important;
   }
 
@@ -314,7 +98,6 @@ input:checked + .toggle-box::after {
   }
 
   /* 제목 */
-  .page-header-title,
   h1 {
     font-size: 14pt !important;
     margin-bottom: 8pt !important;
@@ -327,8 +110,7 @@ input:checked + .toggle-box::after {
   button.chip,
   .filter-search,
   .tabs,
-  .tab,
-  .search-wrap {
+  .tab {
     display: none !important;
   }
 
@@ -353,17 +135,6 @@ input:checked + .toggle-box::after {
   to {
     opacity: 1;
   }
-}
-
-.modal-scrim {
-  animation: scrim-in 0.18s ease;
-}
-.modal-share,
-.modal-schedule {
-  animation: modal-in 0.2s cubic-bezier(0.34, 1.36, 0.64, 1);
-}
-.preview-shell {
-  animation: modal-in 0.22s cubic-bezier(0.34, 1.36, 0.64, 1);
 }
 
 /* ============================================================
@@ -393,54 +164,7 @@ tr.deleting td {
   pointer-events: none;
 }
 
-/* ============================================================
-   Report — pagination
-============================================================ */
-.report-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  margin-top: 12px;
-}
-.page-btn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 8px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  font-size: 13px;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.page-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-.page-btn.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: 700;
-}
-.page-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ── 빌더 로딩 상태 ── */
-.report-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 60px 24px;
-  background: var(--surface-2);
-  border-radius: var(--radius-md);
-}
 .report-loading-spinner {
   width: 28px;
   height: 28px;
@@ -453,56 +177,6 @@ tr.deleting td {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* ── 저장 중 버튼 dots ── */
-.btn-saving {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  pointer-events: none;
-}
-.btn-saving::after {
-  content: '…';
-  animation: dot-blink 1s infinite;
-}
-.btn-saving span {
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  margin-left: 3px;
-  animation: dot-blink 1.2s infinite;
-  opacity: 0;
-}
-.btn-saving span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.btn-saving span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-@keyframes dot-blink {
-  0%,
-  60%,
-  100% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-}
-
-/* ── 빌더 빈 상태 배너 ── */
-.report-empty-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 28px 24px;
-  background: var(--warn-soft);
-  border: 1px solid color-mix(in oklab, var(--warn) 20%, transparent);
-  border-radius: var(--radius-md);
-  margin: 0;
 }
 
 /* ── 인쇄 뷰 ── */

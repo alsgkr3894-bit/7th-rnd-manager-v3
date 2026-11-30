@@ -1,0 +1,860 @@
+/* 노트 화면에서만 쓰는 스타일 — app/note/layout.jsx가 불러온다. */
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+.note-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.note-date {
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 600;
+}
+.note-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+.note-card-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.note-card-summary {
+  font-size: 13px;
+  color: var(--text-3);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.note-card-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.note-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--surface-2);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.note-test-grid,
+.sample-date-round-grid {
+  display: grid;
+  gap: 12px;
+}
+.note-test-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 180px);
+}
+.sample-date-round-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(120px, 0.85fr);
+}
+.sample-quick-date-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.sample-quick-date-row .btn {
+  flex: 0 0 auto;
+  min-width: 54px;
+}
+.calendar-actions,
+.sample-actions,
+.sample-filter-row,
+.sample-rating-row {
+  min-width: 0;
+}
+.calendar-actions,
+.sample-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sample-rating-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  .note-test-grid,
+  .sample-date-round-grid {
+    grid-template-columns: 1fr;
+  }
+  .calendar-actions,
+  .sample-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+  .calendar-actions .btn,
+  .sample-actions .btn {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    min-width: 0;
+  }
+  .sample-actions button:not(.btn) {
+    flex: 0 0 auto;
+  }
+  .sample-filter-row {
+    gap: 8px !important;
+  }
+  .sample-rating-row {
+    width: 100%;
+  }
+  .sample-rating-dist {
+    flex: 1 1 100%;
+    white-space: normal !important;
+    line-height: 1.45;
+  }
+}
+.btn.market-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  z-index: 55;
+  width: auto;
+  box-shadow: var(--shadow-md);
+  animation: fade-in 160ms ease both;
+}
+@media (max-width: 768px) {
+  .btn.market-fab {
+    right: 16px;
+    bottom: 140px;
+  }
+}
+.market-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 20px;
+}
+.market-list-card,
+.market-write-panel,
+.market-write-card,
+.market-list-stack,
+.market-record-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.market-list-card {
+  padding: 18px;
+  overflow: hidden;
+}
+.market-list-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+.market-list-title {
+  min-width: 0;
+}
+.market-list-toolbar .btn {
+  flex: 0 0 auto;
+}
+.market-view-switch,
+.market-list-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.market-view-switch {
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+.market-list-search-row {
+  margin: 14px 0;
+}
+.market-list-search-row .form-input {
+  min-width: 0;
+  flex: 1;
+}
+.market-list-search-row .btn {
+  flex: 0 0 auto;
+}
+.market-filter-panel {
+  padding: 12px 12px 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.market-list-empty {
+  padding: 20px;
+  color: var(--text-3);
+  font-size: 13px;
+  text-align: center;
+}
+.market-group {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.market-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+}
+.market-group-toggle:hover {
+  background: var(--surface-3);
+}
+.market-group-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.market-group-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: var(--market-group-color);
+}
+.market-group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.market-group-count {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.market-group-date {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.market-group-chevron {
+  color: var(--text-3);
+  transition: transform 150ms ease;
+}
+.market-group-chevron.is-open {
+  transform: rotate(180deg);
+}
+.market-group-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+.market-group-items.is-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.market-record-card {
+  display: flex;
+  flex-direction: column;
+}
+.market-record-card .market-record-actions {
+  margin-top: auto !important;
+  padding-top: 10px;
+}
+.market-record-card.is-list .market-record-preview,
+.market-record-card.is-list .market-record-photos {
+  display: none !important;
+}
+.market-list-stack,
+.market-write-panel,
+.market-write-card {
+  display: grid;
+  gap: 14px;
+}
+.market-list-stack {
+  gap: 8px;
+}
+.market-record-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.market-record-title {
+  flex: 1 1 180px;
+  min-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.market-type-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.market-form-row {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.market-form-row-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.market-basics {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.market-form-hint {
+  margin: -9px 0 0;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.market-form-section-title {
+  margin: 4px 0 -4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+.market-form-row-action-tags {
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 180px);
+}
+@media (max-width: 640px) {
+  .market-list-card {
+    padding: 14px;
+  }
+  .market-list-toolbar {
+    align-items: stretch;
+  }
+  .market-list-toolbar .btn {
+    width: auto;
+  }
+  .market-list-search-row {
+    align-items: stretch;
+  }
+  .market-group-date {
+    display: none;
+  }
+  .market-record-title {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .market-form-row-two,
+  .market-form-row-action-tags {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .market-basics {
+    padding: 14px;
+  }
+}
+.form-save-bar-status {
+  font-size: 12px;
+  color: var(--text-3);
+  min-height: 16px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.form-save-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.form-save-bar-actions .btn {
+  white-space: nowrap;
+}
+/* 모바일 하단 탭바(60px + safe-area) 위에 얹는다 */
+@media (max-width: 768px) {
+  .form-save-bar {
+    bottom: max(60px, calc(44px + env(safe-area-inset-bottom)));
+  }
+}
+/* 상태 문구는 윗줄, 버튼은 아랫줄 오른쪽 */
+@media (max-width: 480px) {
+  .form-save-bar {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .form-save-bar-status {
+    flex-basis: 100%;
+  }
+}
+.journal-list-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.journal-list-row-thumbs {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+/* 좁은 화면: 날짜는 윗줄 전체, 미리보기 글이 폭을 넓게 쓰게 한다.
+     줄 썸네일은 숨긴다(사진 수 칩·펼치기에서 사진을 본다) */
+@media (max-width: 640px) {
+  .journal-list-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .journal-list-row-date {
+    grid-column: 1 / -1;
+  }
+  .journal-list-row-thumbs {
+    display: none;
+  }
+}
+.schedule-row-main {
+  flex: 1;
+  min-width: 0;
+}
+.schedule-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.schedule-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.schedule-channels {
+  margin-left: 4px;
+  font-size: 13px;
+  display: inline-flex;
+  gap: 4px;
+}
+.schedule-row-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+/* Extracted from app/styles/features/motion.css: motion-note styles. */
+/* ── 칸반 드래그 상태 ── */
+.kanban-card {
+  cursor: grab;
+  user-select: none;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+.kanban-card:active {
+  cursor: grabbing;
+}
+.kanban-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.kanban-card-dragging {
+  opacity: 0.35;
+  transform: scale(0.97);
+}
+.kanban-col-over {
+  background: var(--accent-soft) !important;
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+.kanban-drop-indicator {
+  height: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+  margin: 4px 0;
+}
+/* ── 모바일: 폼 2컬럼 → 1컬럼 ── */
+@media (max-width: 980px) {
+  .form-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .form-sticky-right {
+    position: static !important;
+    top: auto !important;
+  }
+}
+.empty-float {
+  animation: float 3.2s ease-in-out infinite;
+}
+.status-pop-anim {
+  animation: status-badge-pop 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* ── 카드 hover 프리뷰 ── */
+.note-hover-preview {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  z-index: 50;
+  max-height: 140px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  animation: modal-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  pointer-events: none;
+}
+.note-card-wrap {
+  position: relative;
+}
+.note-card-wrap:hover .note-hover-preview {
+  display: block;
+}
+/* ── 검색 하이라이트 ── */
+mark.search-hl {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-radius: 3px;
+  padding: 0 1px;
+  font-style: normal;
+}
+/* ── 배치 선택 모드 체크박스 ── */
+.batch-checkbox-wrap {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  width: 20px;
+  height: 20px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  transition:
+    border-color 120ms,
+    background 120ms;
+  cursor: pointer;
+}
+.batch-checkbox-wrap.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+/* ── 샘플 비교 모달 ── */
+.compare-col {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  border-right: 1px solid var(--border);
+}
+.compare-col:last-child {
+  border-right: none;
+}
+.compare-field-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.compare-field-val {
+  font-size: 13px;
+  color: var(--text-1);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  min-height: 18px;
+}
+.compare-field-val.highlight {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-weight: 700;
+}
+/* ── 캘린더 뷰 ── */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-cell {
+  min-height: 64px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background 120ms;
+  position: relative;
+}
+.cal-cell:hover {
+  background: var(--accent-soft);
+}
+.cal-cell.today {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.cal-cell.other-month {
+  opacity: 0.35;
+}
+.note-card-exit {
+  animation: card-collapse 250ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+  pointer-events: none;
+}
+/* ── 칸반 상태 셀렉트 (모바일만) ── */
+.kanban-arrow-btn {
+  display: inline-flex;
+}
+.kanban-status-select {
+  display: none;
+}
+@media (max-width: 768px) {
+  .kanban-arrow-btn {
+    display: none !important;
+  }
+  .kanban-status-select {
+    display: inline-block !important;
+  }
+}
+/* ── 필터 프리셋 칩 ── */
+.chip.preset {
+  font-size: 11px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: color-mix(in oklab, var(--warn) 30%, transparent);
+}
+.search-hl {
+  background: rgba(225, 16, 31, 0.18);
+  color: var(--accent-text);
+  border-radius: 3px;
+  padding: 0 2px;
+  animation: hl-pulse 2.2s ease infinite;
+}
+.kanban-card-bounce {
+  animation: card-bounce 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* ── 핀/즐겨찾기 버튼 ── */
+.pin-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  color: var(--text-4);
+  transition:
+    color 150ms,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.pin-btn:hover {
+  color: var(--warn);
+}
+.pin-btn.pinned {
+  color: var(--warn);
+  transform: scale(1.18);
+}
+/* ── 컨텍스트 메뉴 ── */
+.ctx-menu {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 900;
+  min-width: 160px;
+  overflow: hidden;
+  animation: pop 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* ============================================================
+   2차 UX 개선 (2026-05-29)
+============================================================ */
+/* ── 칸반 드래그 floating shadow 강화 ── */
+.kanban-card-dragging {
+  opacity: 0.82 !important;
+  transform: rotate(1.5deg) scale(1.03) !important;
+  box-shadow: 0 16px 40px rgba(20, 24, 35, 0.22) !important;
+  cursor: grabbing !important;
+  z-index: 99;
+}
+/* ── 샘플 별점 hover 미리보기 ── */
+.star-rate-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--border-strong);
+  transition:
+    color 100ms,
+    transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  line-height: 1;
+  padding: 2px;
+}
+.star-rate-btn.lit {
+  color: var(--star);
+}
+.star-rate-btn:hover {
+  transform: scale(1.28);
+}
+/* ── 일괄 상태 변경 select ── */
+.batch-status-select {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+  font-family: inherit;
+  outline: none;
+  font-weight: 700;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+/* ── 태그 클릭 필터 chip ── */
+.tag-chip-clickable {
+  cursor: pointer;
+  transition:
+    background 120ms,
+    color 120ms,
+    transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tag-chip-clickable:hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+  transform: scale(1.07);
+}
+/* ── 글자수 카운터 ── */
+.char-count {
+  font-size: 11px;
+  color: var(--text-4);
+  text-align: right;
+  margin-top: 3px;
+  transition: color 200ms;
+}
+.char-count.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.load-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--border-strong);
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  width: 100%;
+  margin-top: 8px;
+  transition:
+    border-color 150ms,
+    color 150ms,
+    background 150ms;
+}
+.load-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.inline-stars {
+  display: inline-flex;
+  gap: 1px;
+}
+.inline-star {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 1px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--border-strong);
+  transition:
+    color 80ms,
+    transform 100ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.inline-star.lit {
+  color: var(--star);
+}
+.inline-star:hover {
+  transform: scale(1.3);
+}
+.cal-slide-left {
+  animation: calLeft 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cal-slide-right {
+  animation: calRight 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cal-fade {
+  animation: calFade 0.18s ease;
+}
+.cal-panel {
+  animation: calPanelIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cal-panel-out {
+  animation: calPanelOut 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.cal-add-btn {
+  transition: opacity 0.1s;
+  outline: none;
+}
+div:hover > div > .cal-add-btn,
+div:hover .cal-add-btn {
+  opacity: 0.5 !important;
+}
+div:hover .cal-add-btn:hover {
+  opacity: 1 !important;
+  background: var(--surface-2) !important;
+  color: var(--accent) !important;
+}

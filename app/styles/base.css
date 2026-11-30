@@ -125,20 +125,6 @@ button {
   background: var(--surface-2);
   color: var(--text-1);
 }
-.btn.dark-onlight {
-  background: rgba(255, 255, 255, 0.12);
-  color: white;
-}
-.btn.dark-onlight:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-.btn.dark-onlight.primary {
-  background: white;
-  color: var(--text-1);
-}
-.btn.dark-onlight.primary:hover {
-  background: rgba(255, 255, 255, 0.9);
-}
 .btn.sm {
   padding: 12px 14px;
   font-size: 14px;
@@ -149,11 +135,6 @@ button {
   font-size: 12px;
   min-height: 28px;
   line-height: 1.4;
-}
-.btn.lg {
-  padding: 16px 22px;
-  font-size: 15px;
-  border-radius: 14px;
 }
 .btn.block {
   width: 100%;
@@ -246,11 +227,6 @@ button {
     'tnum' 1,
     'ss01' 1;
   font-variant-numeric: tabular-nums;
-}
-
-/* Korean UI labels never wrap mid-phrase */
-.no-break {
-  white-space: nowrap;
 }
 
 /* ===== Skip Link (키보드 접근성) ===== */

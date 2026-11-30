@@ -6,7 +6,9 @@ const pageSource = readFileSync(resolve('app/report/sales/page.jsx'), 'utf8');
 const dataHookSource = readFileSync(resolve('app/report/sales/useSalesReportData.js'), 'utf8');
 const utilsSource = readFileSync(resolve('app/report/sales/salesReportPageUtils.js'), 'utf8');
 const computedSource = readFileSync(resolve('app/report/sales/useSalesReportComputed.js'), 'utf8');
-const builderCssSource = readFileSync(resolve('app/styles/features/report/builder.css'), 'utf8');
+const builderCssSource = ['app/styles/features/report/builder.css', 'app/styles/routes/report.css']
+  .map(file => readFileSync(resolve(file), 'utf8'))
+  .join('\n');
 
 describe('sales report page structure', () => {
   test('page delegates data loading to useSalesReportData', () => {

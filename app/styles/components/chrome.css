@@ -41,14 +41,11 @@
 .company-drop-item:focus-visible,
 .notif-item:focus-visible,
 .filter-date:focus-visible,
-.status-item:focus-visible,
-.risk-row:focus-visible,
 .rank-row:focus-visible,
 .note-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.quick .qa:focus-visible,
 .sidebar-footer:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -82,15 +79,6 @@
   }
   .hero-row > :first-child {
     grid-column: span 2;
-  }
-  .status-row {
-    grid-template-columns: 1fr 1fr;
-  }
-  .status-row > :last-child {
-    grid-column: span 2;
-  }
-  .quick.quick-5 {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -280,20 +268,8 @@
   .hero-row > :first-child {
     grid-column: auto;
   }
-  .balance-card .amount {
-    font-size: 36px;
-  }
-  .status-row {
-    grid-template-columns: 1fr;
-  }
-  .status-row > :last-child {
-    grid-column: auto;
-  }
   .mid-row {
     grid-template-columns: 1fr;
-  }
-  .quick.quick-5 {
-    grid-template-columns: repeat(2, 1fr);
   }
 
   .notif-pop {

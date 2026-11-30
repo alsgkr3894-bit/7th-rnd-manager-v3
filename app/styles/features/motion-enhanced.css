@@ -98,16 +98,6 @@
 .skeleton-text {
   height: 13px;
 }
-.skeleton-title {
-  height: 20px;
-}
-.skeleton-lg {
-  height: 32px;
-}
-.skeleton-chart {
-  height: 200px;
-  border-radius: var(--radius-md);
-}
 
 /* ----- 토스트 알림 ----- */
 @keyframes toast-in {
@@ -182,81 +172,6 @@
   background: #a85800;
 }
 
-/* ----- 원가율 게이지 바 ----- */
-.cost-gauge-wrap {
-  position: relative;
-  margin-top: 6px;
-}
-.cost-gauge-track {
-  width: 100%;
-  height: 7px;
-  background: var(--surface-2);
-  border-radius: 4px;
-  overflow: visible;
-  position: relative;
-}
-.cost-gauge-fill {
-  height: 100%;
-  border-radius: 4px;
-  transition: width 900ms cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
-}
-.cost-gauge-fill::after {
-  content: '';
-  position: absolute;
-  right: -1px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: inherit;
-  border: 2px solid var(--surface);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-}
-.cost-gauge-mark {
-  position: absolute;
-  top: -2px;
-  width: 3px;
-  height: 11px;
-  background: var(--warn);
-  border-radius: 2px;
-  transform: translateX(-50%);
-}
-.cost-gauge-mark::after {
-  content: attr(data-label);
-  position: absolute;
-  top: -16px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--warn);
-  white-space: nowrap;
-}
-.cost-gauge-labels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 5px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-4);
-}
-.cost-gauge-val {
-  font-size: 11px;
-  font-weight: 800;
-  margin-top: 6px;
-}
-.cost-gauge-val.safe {
-  color: var(--positive);
-}
-.cost-gauge-val.caution {
-  color: var(--warn);
-}
-.cost-gauge-val.danger {
-  color: var(--negative);
-}
-
 /* ----- 스파크라인 맥박 점 ----- */
 @keyframes spark-pulse {
   0% {
@@ -275,19 +190,6 @@
 .spark-pulse-ring {
   animation: spark-pulse 2.2s ease-out infinite;
 }
-
-/* ----- 히어로 카드 도트 패턴 ----- */
-.balance-card .hero-dots {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 22px 22px;
-  pointer-events: none;
-  z-index: 0;
-  border-radius: inherit;
-}
-
-/* ----- 모바일 하단 탭바 ----- */
 /* 전역 "상단으로" 버튼 */
 .scroll-top-btn {
   position: fixed;
@@ -417,14 +319,6 @@
   }
 }
 
-/* ----- 차트 수평 크로스헤어 ----- */
-.chart-h-line {
-  stroke: var(--text-4);
-  stroke-dasharray: 3 3;
-  stroke-width: 1;
-  pointer-events: none;
-}
-
 /* ----- 도넛 hover ----- */
 .donut-seg {
   cursor: pointer;
@@ -432,102 +326,6 @@
 }
 .donut-seg:hover {
   filter: brightness(1.12);
-}
-
-/* ----- 페이지 아웃 트랜지션 ----- */
-@keyframes page-out {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-.page-exiting {
-  animation: page-out 180ms ease forwards;
-  pointer-events: none;
-}
-
-/* ----- 인라인 테이블 검색 ----- */
-.table-search-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-.table-search-input {
-  flex: 1;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-family: inherit;
-  font-size: 14px;
-  color: var(--text-1);
-}
-.table-search-input::placeholder {
-  color: var(--text-4);
-}
-.table-result-count {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-
-/* ----- 정렬 헤더 버튼 ----- */
-.sort-th {
-  cursor: pointer;
-  user-select: none;
-  transition: color 120ms ease;
-}
-.sort-th:hover {
-  color: var(--text-1) !important;
-}
-.sort-ico-wrap {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 1px;
-  margin-left: 5px;
-  vertical-align: middle;
-  opacity: 0.4;
-}
-.sort-ico-wrap.asc {
-  opacity: 1;
-}
-.sort-ico-wrap.desc {
-  opacity: 1;
-}
-.sort-ico-wrap .asc-tri {
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-bottom: 5px solid var(--accent-text);
-}
-.sort-ico-wrap .desc-tri {
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 5px solid var(--accent-text);
-}
-.sort-ico-wrap .neutral-tri-up {
-  width: 0;
-  height: 0;
-  border-left: 3px solid transparent;
-  border-right: 3px solid transparent;
-  border-bottom: 4px solid currentColor;
-}
-.sort-ico-wrap .neutral-tri-down {
-  width: 0;
-  height: 0;
-  border-left: 3px solid transparent;
-  border-right: 3px solid transparent;
-  border-top: 4px solid currentColor;
 }
 
 /* ----- 빈 상태 아이콘 개선 ----- */

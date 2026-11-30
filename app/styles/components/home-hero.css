@@ -50,15 +50,6 @@
   height: 14px;
   margin: 4px 0;
 }
-.skeleton-title {
-  height: 20px;
-  width: 60%;
-  margin-bottom: 8px;
-}
-.skeleton-card {
-  border-radius: var(--radius-xl);
-  height: 80px;
-}
 
 /* 로고 이미지 다크모드 보정 */
 [data-theme='dark'] .company-logo,
@@ -125,91 +116,6 @@
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr;
   gap: var(--gap);
-}
-
-.balance-card {
-  background: #191f28;
-  color: #fff;
-  border: 1px solid #191f28;
-  padding: 32px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-}
-[data-theme='dark'] .balance-card {
-  background: #0b0d11;
-  border-color: #1f242c;
-}
-.balance-card::before {
-  content: '';
-  position: absolute;
-  right: -80px;
-  top: -80px;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at center,
-    color-mix(in oklab, var(--accent) 55%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
-  z-index: 0;
-}
-.balance-card > * {
-  position: relative;
-  z-index: 1;
-}
-.balance-card .eyebrow {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.55);
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  position: relative;
-  z-index: 1;
-}
-.balance-card .acct {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
-  font-weight: 500;
-  margin-top: 6px;
-}
-.balance-card .amount {
-  font-size: 44px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-  margin-top: 16px;
-  white-space: nowrap;
-  position: relative;
-  z-index: 1;
-}
-.balance-card .amount .unit {
-  font-size: 24px;
-  font-weight: 700;
-  margin-left: 4px;
-  opacity: 0.7;
-}
-.balance-card .delta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #6fe6a8;
-  white-space: nowrap;
-  position: relative;
-  z-index: 1;
-}
-.balance-card .actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 28px;
-  position: relative;
 }
 
 .kpi-card {

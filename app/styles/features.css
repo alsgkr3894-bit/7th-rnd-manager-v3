@@ -218,9 +218,6 @@
   opacity: 0;
   transition: opacity 200ms;
 }
-.table-wrap.can-scroll-right::after {
-  opacity: 1;
-}
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -244,14 +241,6 @@
 }
 .data-table thead th.sortable:hover {
   color: var(--text-1);
-}
-.sort-ico {
-  color: var(--text-4);
-  font-size: 10px;
-  margin-left: 4px;
-}
-.sort-ico.active {
-  color: var(--accent-text);
 }
 
 .data-table tbody tr {
@@ -367,23 +356,6 @@
   .note-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-  .form-side {
-    position: static;
-  }
-  .unmatched-row {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto auto;
-  }
-  .unmatched-arrow {
-    transform: rotate(90deg);
-    justify-self: start;
-  }
-  .unmatched-actions {
-    justify-content: flex-start;
-  }
 }
 
 /* ============================================================
@@ -415,35 +387,6 @@
 /* ============================================================
    Mini list (KPI card 안의 작은 리스트)
 ============================================================ */
-.mini-list {
-  display: flex;
-  flex-direction: column;
-  margin-top: 14px;
-  gap: 4px;
-}
-.mini-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  padding: 4px 0;
-  border-top: 1px solid var(--divider);
-}
-.mini-row:first-child {
-  border-top: 0;
-}
-.mini-name {
-  color: var(--text-2);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mini-val {
-  color: var(--positive);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
 
 .btn.danger {
   background: var(--negative);
@@ -482,14 +425,6 @@
   .filter-chip-row {
     gap: 5px;
   }
-  .setting-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  .setting-control {
-    align-self: flex-end;
-  }
 
   /* 헤더: 제목/액션을 세로로 쌓고 액션은 전체 폭 사용 (가로 스크롤 방지) */
   .page-head-row {
@@ -524,9 +459,6 @@
 }
 
 /* Density tweaks for compact */
-[data-density='compact'] .balance-card .amount {
-  font-size: 38px;
-}
 [data-density='compact'] .kpi-card .value {
   font-size: 26px;
 }
@@ -535,32 +467,4 @@
 }
 [data-density='compact'] .tx-row {
   padding: 10px 4px;
-}
-[data-density='compact'] .quick .qa {
-  padding: 12px 8px;
-}
-
-/* Tooltips */
-.tooltip {
-  position: absolute;
-  background: var(--text-1);
-  color: var(--surface);
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  pointer-events: none;
-  transform: translate(-50%, -100%);
-  white-space: nowrap;
-  box-shadow: var(--shadow-md);
-}
-.tooltip::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  background: var(--text-1);
-  transform: translateX(-50%) rotate(45deg);
 }

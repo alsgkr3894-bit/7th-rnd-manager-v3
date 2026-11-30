@@ -117,14 +117,6 @@
 /* ============================================================
    Upload history — checkbox, bulk bar
 ============================================================ */
-.history-head {
-  padding: 18px 22px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
 
 .checkbox {
   display: inline-flex;
@@ -139,69 +131,12 @@
   height: 0;
   pointer-events: none;
 }
-.checkbox .checkmark {
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--surface);
-  display: grid;
-  place-items: center;
-  transition: all 120ms ease;
-}
-.checkbox .checkmark::after {
-  content: '';
-  width: 10px;
-  height: 6px;
-  border-left: 2px solid white;
-  border-bottom: 2px solid white;
-  transform: rotate(-45deg) translate(1px, -1px) scale(0.6);
-  opacity: 0;
-  transition:
-    opacity 120ms ease,
-    transform 140ms ease;
-}
-.checkbox:hover .checkmark {
-  border-color: var(--accent);
-}
-.checkbox input:checked + .checkmark {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.checkbox input:checked + .checkmark::after {
-  opacity: 1;
-  transform: rotate(-45deg) translate(1px, -1px) scale(1);
-}
 
 .data-table tr.row-selected {
   background: var(--accent-soft);
 }
 .data-table tr.row-selected:hover {
   background: color-mix(in oklab, var(--accent) 14%, var(--surface));
-}
-
-.bulk-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 6px 6px 14px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
-  border-radius: 10px;
-  animation: pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.bulk-bar.danger-bar {
-  background: var(--negative-soft);
-  border-color: color-mix(in oklab, var(--negative) 28%, transparent);
-}
-.bulk-count {
-  font-size: 13px;
-  color: var(--accent-text);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.bulk-count b {
-  font-weight: 800;
 }
 
 @media (max-width: 768px) {

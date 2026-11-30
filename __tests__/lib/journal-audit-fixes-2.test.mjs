@@ -59,7 +59,9 @@ describe('목록·필터', () => {
   });
 
   test('좁은 화면: 목록 줄은 날짜를 윗줄로, 저장 바 버튼 글자는 한 줄로', () => {
-    const css = read('app/styles/features/note.css').replace(/\r\n/g, '\n');
+    const css = ['app/styles/features/note.css', 'app/styles/routes/note.css']
+      .map(file => read(file).replace(/\r\n/g, '\n'))
+      .join('\n');
     expect(css).toContain('.journal-list-row-date {\n    grid-column: 1 / -1;');
     expect(css).toContain('.form-save-bar-actions .btn {\n  white-space: nowrap;');
     expect(read('app/note/journal/_JournalListRow.jsx')).toContain('className="journal-list-row"');

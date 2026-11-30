@@ -39,9 +39,6 @@
     grid-column: 1 / 4;
     grid-row: 4;
   }
-  .sales-rank-spacer {
-    display: none;
-  }
   .sales-rank-chevron {
     grid-column: 3;
     grid-row: 1;

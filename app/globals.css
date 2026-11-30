@@ -12,7 +12,6 @@
 @import './styles/features/ingredient.css';
 @import './styles/features/cost.css';
 @import './styles/features/note.css';
-@import './styles/features/nutrition.css';
 @import './styles/features/settings.css';
 @import './styles/features/report/table.css';
 @import './styles/features/report/builder.css';
@@ -25,7 +24,9 @@
 
 /* 터치할 때 빠르게 눌리고 손을 떼면 조금 더 천천히 제자리로 돌아온다. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .btn, .chip, .bottom-tab {
+  .btn,
+  .chip,
+  .bottom-tab {
     transition:
       transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 150ms ease-out,

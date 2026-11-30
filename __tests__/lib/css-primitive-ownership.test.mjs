@@ -48,6 +48,7 @@ describe('CSS primitive ownership', () => {
       read('app/styles/features/motion.css'),
       read('app/styles/features/motion-note.css'),
       read('app/styles/features/motion-report.css'),
+      read('app/styles/routes/note.css'),
     ].join('\n');
 
     for (const block of blocksFor(motionSources, '.btn')) {
@@ -59,7 +60,8 @@ describe('CSS primitive ownership', () => {
   });
 
   test('report preview layout is owned by report modal CSS, not motion CSS', () => {
-    const reportModal = read('app/styles/features/report/modal.css');
+    // 보고서 전용 규칙은 route CSS에 있다
+    const reportModal = read('app/styles/routes/report.css');
     const motionReport = read('app/styles/features/motion-report.css');
 
     expect(reportModal).toMatch(/^\.preview-shell\s*\{/m);
@@ -89,6 +91,8 @@ describe('CSS primitive ownership', () => {
       read('app/styles/features/motion-report.css'),
       read('app/styles/features/motion-note.css'),
       read('app/styles/features/motion-enhanced.css'),
+      read('app/styles/routes/report.css'),
+      read('app/styles/routes/note.css'),
     ].join('\n');
 
     expect(styles).not.toContain('var(--surface-1)');
