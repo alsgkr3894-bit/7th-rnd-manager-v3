@@ -96,7 +96,12 @@ function PeriodSlot({ badge, badgeColor, label, period, editable, options, onCha
         <span className="period-slot-label">{safeLabel}</span>
       </div>
       {editable ? (
-        <PeriodSelect value={period} options={options} onChange={onChange} />
+        <PeriodSelect
+          label={`${safeLabel} 월`}
+          value={period}
+          options={options}
+          onChange={onChange}
+        />
       ) : (
         <div className="period-slot-val">
           {formatPeriodCompact(period)}
@@ -107,13 +112,14 @@ function PeriodSlot({ badge, badgeColor, label, period, editable, options, onCha
   );
 }
 
-function PeriodSelect({ value, options, onChange }) {
+function PeriodSelect({ label, value, options, onChange }) {
   const safeOptions = asObjectArray(options).filter(isValidPeriod);
   const key = isValidPeriod(value) ? periodKey(value) : '';
   const handleChange = typeof onChange === 'function' ? onChange : () => {};
 
   return (
     <select
+      aria-label={label}
       className="period-select"
       value={key}
       onChange={e => {

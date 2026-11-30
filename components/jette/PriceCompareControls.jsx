@@ -96,6 +96,7 @@ function DateSide({ label, color, files, value, onChange, allowNull }) {
         {label}
       </div>
       <select
+        aria-label={`${label.replace('● ', '')} 가격 파일`}
         value={value ?? ''}
         onChange={e => {
           const id = Number(e.target.value);

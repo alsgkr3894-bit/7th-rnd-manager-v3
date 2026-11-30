@@ -109,6 +109,7 @@ export default function Page() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <input
+              aria-label="가격 변동 알림 임계값(%)"
               type="number"
               min={1}
               max={50}

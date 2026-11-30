@@ -59,6 +59,7 @@ export function UserRuleForm({
       />
       {isMain ? (
         <select
+          aria-label="카테고리"
           value={category}
           onChange={event => updateForm({ ...safeForm, category: event.target.value })}
           style={inputStyle}

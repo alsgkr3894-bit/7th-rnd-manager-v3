@@ -196,6 +196,7 @@ export function UnmatchedResolveForm({ issue, onSubmit, onCancel, busy, canEdit 
       {actionType === 'rule' && (
         <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr 1fr', gap: 8 }}>
           <select
+            aria-label="규칙 카테고리"
             value={ruleCategory}
             onChange={e => setRuleCategory(e.target.value)}
             style={inputStyle}

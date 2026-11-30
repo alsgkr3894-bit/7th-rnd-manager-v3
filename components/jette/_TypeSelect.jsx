@@ -29,6 +29,7 @@ export function TypeSelect({
 
   return (
     <select
+      aria-label={`${safeProductName || safeProductCode} 전용·범용 구분`}
       value={current}
       onChange={e => {
         if (disabled) return;

@@ -27,6 +27,7 @@ export function JournalDateNav({
         <Icon.arrowUp style={{ width: 14, height: 14, transform: 'rotate(-90deg)' }} />
       </button>
       <input
+        aria-label="일지 날짜"
         type="date"
         className="form-input"
         value={dateDraft}

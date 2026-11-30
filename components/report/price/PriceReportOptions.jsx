@@ -34,6 +34,7 @@ export function PriceReportOptions({
         {periodMode === 'custom' && (
           <div className="opt-period-row" style={{ marginTop: 8 }}>
             <input
+              aria-label="시작일"
               type="date"
               className="input"
               value={safeDateInput(customFrom, weekAgoStr)}
@@ -42,6 +43,7 @@ export function PriceReportOptions({
             />
             <span style={{ color: 'var(--text-3)' }}>~</span>
             <input
+              aria-label="종료일"
               type="date"
               className="input"
               value={safeDateInput(customTo, todayStr)}

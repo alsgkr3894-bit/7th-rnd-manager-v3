@@ -44,6 +44,7 @@ export function CostReportOptions({
       >
         <div className="threshold-bar">
           <input
+            aria-label="위험 메뉴 기준 원가율(%)"
             type="range"
             min="25"
             max="50"

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -22,8 +22,6 @@ import { ReportSnapshotCard } from '@/components/report/ReportSnapshotCard';
 import { ReportPageDialogs } from '@/components/report/ReportPageDialogs';
 import { MonthlyClosePackageModal } from '@/components/report/MonthlyClosePackageModal';
 
-const thisMonth = formatLocalMonthInput();
-
 export default function Page() {
   const router = useRouter();
   const { isAdmin, ready: roleReady } = useCurrentRole();
@@ -34,6 +32,9 @@ export default function Page() {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [newReportOpen, setNewReportOpen] = useState(false);
   const [closePackageOpen, setClosePackageOpen] = useState(false);
+  // 미리 그린 화면의 날짜와 브라우저의 오늘이 다를 수 있어 화면에 올린 뒤에 정한다
+  const [thisMonth, setThisMonth] = useState('');
+  useEffect(() => setThisMonth(formatLocalMonthInput()), []);
 
   const { data: reportsData, loading, error: loadError, reload } = useDBLoad(() => getReports());
   const reports = useMemo(() => asObjectArray(reportsData), [reportsData]);
@@ -82,7 +83,9 @@ export default function Page() {
 
   const stats = {
     total: reports.length,
-    thisMonth: reports.filter(r => String(r.createdAt ?? '').startsWith(thisMonth)).length,
+    thisMonth: thisMonth
+      ? reports.filter(r => String(r.createdAt ?? '').startsWith(thisMonth)).length
+      : 0,
     auto: 0,
     sharedLinks: reports.reduce((s, r) => s + (Number(r.links) || 0), 0),
   };

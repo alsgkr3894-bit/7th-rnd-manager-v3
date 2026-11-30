@@ -20,6 +20,7 @@ export function ShipmentReportOptions({
         {safeAvailPeriods.length > 0 ? (
           <>
             <select
+              aria-label="집계 월"
               className="period-select num"
               value={`${safeShipYear}-${safeShipMonth}`}
               onChange={e => {
@@ -81,6 +82,7 @@ export function ShipmentReportOptions({
 
       <OptGroup label="표시 범위">
         <select
+          aria-label="표시 범위"
           className="period-select"
           value={scope}
           onChange={e => upd('scope', e.target.value)}

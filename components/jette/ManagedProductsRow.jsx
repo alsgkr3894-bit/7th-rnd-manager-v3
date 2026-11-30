@@ -62,6 +62,7 @@ export function ManagedProductsRow({
       </td>
       <td>
         <select
+          aria-label={`${productName} 전용·범용 구분`}
           value={productType}
           onChange={e => handleChangeType(safeProduct, e.target.value)}
           disabled={!canEdit}

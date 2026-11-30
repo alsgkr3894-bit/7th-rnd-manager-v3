@@ -185,6 +185,7 @@ function PeriodInput({ period, onChange }) {
         />
         <span style={{ alignSelf: 'center', color: 'var(--text-3)' }}>년</span>
         <select
+          aria-label="월"
           value={period.month}
           onChange={e => onChange({ ...period, month: parseInt(e.target.value, 10) })}
           style={{ ...numInputStyle, width: 64 }}

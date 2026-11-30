@@ -35,6 +35,7 @@ export function UnmatchedBulkRulePanel({
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 100 }}>
         <span style={{ fontSize: 11, color: 'var(--text-3)' }}>카테고리</span>
         <select
+          aria-label="카테고리"
           className="form-input"
           style={{ fontSize: 12 }}
           value={category}

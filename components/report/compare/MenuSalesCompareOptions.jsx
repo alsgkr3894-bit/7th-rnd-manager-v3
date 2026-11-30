@@ -5,6 +5,7 @@ const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 function YearSelect({ value, years, onChange }) {
   return (
     <select
+      aria-label="연도"
       className="period-select num"
       value={value}
       onChange={event => onChange(event.target.value)}
@@ -21,6 +22,7 @@ function YearSelect({ value, years, onChange }) {
 function MonthSelect({ value, onChange }) {
   return (
     <select
+      aria-label="월"
       className="period-select num"
       value={value}
       onChange={event => onChange(event.target.value)}

@@ -157,6 +157,7 @@ export function MonthlyClosePackageModal({ open, onClose }) {
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <select
+              aria-label="마감 연도"
               value={year}
               onChange={e => setYear(Number(e.target.value))}
               style={{
@@ -175,6 +176,7 @@ export function MonthlyClosePackageModal({ open, onClose }) {
               ))}
             </select>
             <select
+              aria-label="마감 월"
               value={month}
               onChange={e => setMonth(Number(e.target.value))}
               style={{

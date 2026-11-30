@@ -166,6 +166,7 @@ export function SampleBasicInfoCard({
       <div className="sample-date-round-grid">
         <Field label="샘플 작성 날짜">
           <input
+            aria-label="샘플 작성 날짜"
             className="form-input"
             type="date"
             value={form.testDate}

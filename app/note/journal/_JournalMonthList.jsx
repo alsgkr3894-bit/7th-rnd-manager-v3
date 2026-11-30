@@ -83,6 +83,7 @@ export function JournalMonthList({
             이전 달
           </button>
           <input
+            aria-label="보는 달"
             className="form-input"
             type="month"
             value={safeMonth(month)}

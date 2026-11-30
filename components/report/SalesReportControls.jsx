@@ -116,6 +116,7 @@ export default function SalesReportControls({
         />
         <div className="opt-period-row">
           <select
+            aria-label="연도"
             className="period-select num"
             value={safeYear}
             onChange={e => {
@@ -135,6 +136,7 @@ export default function SalesReportControls({
           </select>
           {periodMode === 'month' && (
             <select
+              aria-label="월"
               className="period-select num"
               value={safeMonth}
               onChange={e => onMonth?.(parseInt(e.target.value, 10))}
@@ -148,6 +150,7 @@ export default function SalesReportControls({
           )}
           {periodMode === 'quarter' && (
             <select
+              aria-label="분기"
               className="period-select num"
               value={safeQuarter}
               onChange={e => onQuarter?.(parseInt(e.target.value, 10))}
@@ -167,6 +170,7 @@ export default function SalesReportControls({
             </div>
             <div className="opt-period-row">
               <select
+                aria-label="비교 연도"
                 className="period-select num"
                 value={safeCmpYear}
                 onChange={e => {
@@ -186,6 +190,7 @@ export default function SalesReportControls({
               </select>
               {periodMode === 'month' && (
                 <select
+                  aria-label="비교 월"
                   className="period-select num"
                   value={safeCmpMonth}
                   onChange={e => onCmpMonth?.(parseInt(e.target.value, 10))}
@@ -199,6 +204,7 @@ export default function SalesReportControls({
               )}
               {periodMode === 'quarter' && (
                 <select
+                  aria-label="비교 분기"
                   className="period-select num"
                   value={safeCmpQuarter}
                   onChange={e => onCmpQuarter?.(parseInt(e.target.value, 10))}
@@ -222,6 +228,7 @@ export default function SalesReportControls({
 
       <OptGroup label="대상 범위">
         <select
+          aria-label="대상 범위"
           className="period-select"
           value={scope}
           onChange={e => onScope?.(e.target.value)}

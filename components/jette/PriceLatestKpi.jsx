@@ -49,6 +49,7 @@ export function PriceLatestKpi({
             </div>
             <div className="trend">
               <select
+                aria-label="기준일 가격 파일"
                 value={latestFileId ?? ''}
                 onChange={e => {
                   const id = Number(e.target.value);

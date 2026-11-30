@@ -39,6 +39,7 @@ export function UnmatchedFilterBar({
       <div style={{ flex: 1 }} />
 
       <select
+        aria-label="월 필터"
         value={safeMonthFilter}
         onChange={e => handleMonthChange(e.target.value)}
         style={{

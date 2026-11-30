@@ -162,6 +162,7 @@ export function SavedViewSelector({ screen, currentFilters, onApply, onLoad }) {
               {renaming === v.name ? (
                 <>
                   <input
+                    aria-label="저장한 보기 이름"
                     autoFocus
                     value={renameVal}
                     onChange={e => setRenameVal(e.target.value)}
