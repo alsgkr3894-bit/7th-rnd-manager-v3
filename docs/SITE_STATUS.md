@@ -2,7 +2,9 @@
 
 > 작성일: 2026-06-17  
 > ⚠️ 설명 본문은 2026-06 시점 탐색 결과다. 최신 전체 안내는 [`AI_SITE_GUIDE.md`](../AI_SITE_GUIDE.md)(2026-10-08).  
-> 수치 갱신: 2026-11-30 — 점검 6단계(시스템 상태 화면·테스트 2개).
+> 수치 갱신: 2026-11-30 — 점검 7단계(CSS 정리·지연 로딩·화면 자동 검사·배포 전 검사, 테스트 3개).
+>
+> 이전 갱신: 2026-11-30 — 점검 6단계(시스템 상태 화면·테스트 2개).
 >
 > 이전 갱신: 2026-11-26 — 페이지·화면·훅·useDBLoad·테스트 수치(`npm run audit:docs`)와 빠져 있던 화면 6개, 기술 스택 버전.  
 > 탐색 방식: 7개 영역 병렬 에이전트 → 종합 정리  
@@ -394,7 +396,9 @@ ui/ 폴더에 22개 공통 컴포넌트, icons.jsx에 자체 SVG 아이콘 32개
 ### `app/globals.css — CSS 임포트 허브`
 `app/globals.css`
 
-tokens.css + base + layout + overlay + palette + chrome + features(upload/sales/ingredient/cost/note/nutrition/settings/report 3종) + motion 4종 + home 관련 2종 등 총 24개 CSS 파일을 @import로 조합. 직접 스타일 없이 임포트 진입점 역할
+tokens.css + base + layout + overlay + palette + chrome + features(upload/sales/ingredient/cost/note/settings/report 3종) + motion 4종 + home 관련 2종 등 총 23개 CSS 파일을 @import로 조합. 직접 스타일 없이 임포트 진입점 역할
+
+보고서·노트 화면에서만 쓰는 규칙은 `app/styles/routes/`에 두고 `app/report/layout.jsx`·`app/note/layout.jsx`가 불러온다.
 
 ### `components/TopBar.jsx + components/topbar/ — 상단바`
 `components/TopBar.jsx`
@@ -511,12 +515,12 @@ isAdmin 아닌 경우 편집 불가(권한 가드). 브랜드 추가/수정 폼(
 
 ## 8. 테스트 및 QA 현황
 
-Jest 단위 테스트 520개 파일(lib 482, hooks 23, scripts 13), QA 명령 6종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA) + 문서 수치 검증(audit:docs). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
+Jest 단위 테스트 523개 파일(lib 484, hooks 23, scripts 14), QA 명령 7종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA, qa:screens 실데이터 전 화면 검사) + 문서 수치 검증(audit:docs)·화면 크기 예산(audit:bundle)·배포 전 검사(check:release). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
 
 ### Jest 단위 테스트 — lib
 `__tests__/lib/`
 
-__tests__/lib/ 하위 482개 .test.mjs 파일. 유틸, 컴포넌트 구조, DB 가드, 정책 검증 등 도메인 전 영역 커버. jest.config.mjs: testEnvironment=node, transform={}, testMatch=**/__tests__/**/*.test.mjs
+__tests__/lib/ 하위 484개 .test.mjs 파일. 유틸, 컴포넌트 구조, DB 가드, 정책 검증 등 도메인 전 영역 커버. jest.config.mjs: testEnvironment=node, transform={}, testMatch=**/__tests__/**/*.test.mjs
 
 ### Jest 단위 테스트 — hooks
 `__tests__/hooks/`
@@ -526,7 +530,7 @@ __tests__/hooks/ 하위 23개 .test.mjs 파일. use-db-load, use-pagination, use
 ### Jest 단위 테스트 — scripts
 `__tests__/scripts/`
 
-__tests__/scripts/ 하위 13개 파일(backup-copy, clean-build-script, cost-baseline, perf-app-baseline, db-restore-verify, dev-sandbox-distdir, full-rt-script, local-db-backup, qa-browser-utils, qa-orchestration, smoke-qa-utils, workflow-qa-utils, site-status-audit). QA 스크립트 유틸, 전체 QA 오케스트레이션, DB 백업·복원 검증
+__tests__/scripts/ 하위 14개 파일(backup-copy, clean-build-script, cost-baseline, perf-app-baseline, db-restore-verify, dev-sandbox-distdir, full-rt-script, local-db-backup, qa-browser-utils, qa-orchestration, smoke-qa-utils, workflow-qa-utils, site-status-audit, release-checks). QA 스크립트 유틸, 전체 QA 오케스트레이션, DB 백업·복원 검증
 
 ### 실데이터 감사 테스트
 `__tests__/audit/`
@@ -577,6 +581,21 @@ scripts/qa-full.mjs — dev 서버가 떠 있는 상태에서 `qa:smoke → qa:m
 `scripts/qa-prod.mjs`
 
 scripts/qa-prod.mjs — `.next` 삭제 후 `next build`, `next start` 기동, 서버 대기, `qa:smoke → qa:mobile → qa:runtime → qa:workflow`를 프로덕션 빌드 기준으로 순차 실행한다. 하나라도 실패하면 실패 코드로 종료하고 finally에서 prod 서버를 중지한다.
+
+### qa:screens (npm run qa:screens)
+`scripts/qa-screens.mjs`
+
+최신 DB 백업을 임시 DB에 복원하고 별도 빌드(`.next-qa`)를 띄워, 실데이터를 불러온 브라우저로 모든 화면을 검사한다. PC(화면 오류·main/h1·이름 없는 입력·키보드 초점), 200% 확대·320px·390px 가로 넘침, 보고서 인쇄 화면. `--styles <이름>`·`--compare <a> <b>`로 CSS 변경 전후의 계산된 스타일을 비교한다. 운영 DB와 평소 사이트는 건드리지 않는다.
+
+### audit:bundle (npm run audit:bundle)
+`scripts/bundle-budget.mjs`
+
+화면별 첫 로딩 JS·CSS(압축 후)를 `scripts/bundle-budget.json` 기준과 비교한다. 10% 이상 증가는 경고, 20% 이상은 실패(3KB 미만 증가는 제외). 의도한 증가는 `--update`로 기준을 갱신한다.
+
+### check:release (npm run check:release)
+`scripts/check-release.mjs`
+
+변경을 올리기 전에 직접 실행한다: 코드 형식 → lint → 테스트 → 문서 수치 → 화면 크기 예산 → 화면 간 원가 일치(DB 읽기만) → 최신 백업 복원 검증. `--screens`를 붙이면 화면 자동 검사까지 한다.
 
 ### 커버리지 설정
 `jest.config.mjs`
