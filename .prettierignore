@@ -2,6 +2,9 @@
 .next.stale-*
 node_modules
 public
+.claude
+.ops-e2e
+.baseline
 *.md
 
 # 스크립트가 만든 파일(scripts/build-font-slices.py)

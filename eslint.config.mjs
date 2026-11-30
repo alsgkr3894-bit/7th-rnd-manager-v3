@@ -34,5 +34,9 @@ export default defineConfig([
     '.db-backups/**',
     '.pgdata/**',
     '.postgresql/**',
+    // 다른 작업 브랜치의 사본(git worktree)과 검사용 임시 파일은 검사하지 않는다
+    '.claude/**',
+    '.ops-e2e/**',
+    '.baseline/**',
   ]),
 ]);

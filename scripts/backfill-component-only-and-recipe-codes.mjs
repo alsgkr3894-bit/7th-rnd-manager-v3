@@ -44,7 +44,10 @@ try {
 
   for (const row of byStore('menu_master')) {
     const menu = row.data;
-    if (menu?.menuCode !== 'S-SNK-003' && normName(menu?.menuName) !== normName('시나몬츄러스 2PCS'))
+    if (
+      menu?.menuCode !== 'S-SNK-003' &&
+      normName(menu?.menuName) !== normName('시나몬츄러스 2PCS')
+    )
       continue;
     if (menu.componentOnly === true) continue;
     operations.push({
@@ -59,18 +62,23 @@ try {
   for (const row of byStore('menu_recipes')) {
     const recipe = row.data;
     let changed = false;
-    const components = (Array.isArray(recipe?.components) ? recipe.components : []).map(component => {
-      if (String(component?.productCode ?? '').trim()) return component;
-      const name = normName(component?.ingredientName || component?.productName);
-      const key = keysByName.get(name);
-      if (!key) {
-        unresolved.push({ menuCode: recipe?.menuCode, ingredientName: component?.ingredientName });
-        return component;
+    const components = (Array.isArray(recipe?.components) ? recipe.components : []).map(
+      component => {
+        if (String(component?.productCode ?? '').trim()) return component;
+        const name = normName(component?.ingredientName || component?.productName);
+        const key = keysByName.get(name);
+        if (!key) {
+          unresolved.push({
+            menuCode: recipe?.menuCode,
+            ingredientName: component?.ingredientName,
+          });
+          return component;
+        }
+        changed = true;
+        linkedComponents++;
+        return { ...component, productCode: key };
       }
-      changed = true;
-      linkedComponents++;
-      return { ...component, productCode: key };
-    });
+    );
     if (!changed) continue;
     changedRecipes++;
     operations.push({

@@ -8,7 +8,7 @@ describe('오류 화면 내부정보 노출 방지', () => {
     const source = readFileSync(file, 'utf8');
 
     expect(source).not.toMatch(/\{\s*error(?:\?\.)?\.message\s*\}/);
-    expect(source).not.toContain('wordBreak: \'break-all\'');
+    expect(source).not.toContain("wordBreak: 'break-all'");
   });
 
   test('DB API 실패 응답은 내부 오류 객체 대신 일반 안내문을 반환한다', () => {

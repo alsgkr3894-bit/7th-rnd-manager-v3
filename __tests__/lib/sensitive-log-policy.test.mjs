@@ -14,6 +14,8 @@ const SENSITIVE_FILES = [
 describe('민감 기능 로그 정책', () => {
   test.each(SENSITIVE_FILES)('%s는 오류 객체 전체를 콘솔에 기록하지 않는다', file => {
     const source = readFileSync(file, 'utf8');
-    expect(source).not.toMatch(/console\.(?:error|warn)\([^\n]*(?:,\s*(?:err|error|bkErr)|restoreErrors)/);
+    expect(source).not.toMatch(
+      /console\.(?:error|warn)\([^\n]*(?:,\s*(?:err|error|bkErr)|restoreErrors)/
+    );
   });
 });

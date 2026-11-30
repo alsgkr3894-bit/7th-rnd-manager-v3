@@ -10,7 +10,7 @@ function slot(init) {
   if (!(index in fiber.slots)) fiber.slots[index] = init();
   return fiber.slots[index];
 }
-function useMemo(factory, deps) {
+function memoSlot(factory, deps) {
   const cell = slot(() => ({}));
   if (!sameDeps(cell.deps, deps)) Object.assign(cell, { value: factory(), deps });
   return cell.value;
@@ -27,8 +27,8 @@ jest.unstable_mockModule('react', () => ({
     return [cell.value, cell.set];
   },
   useRef: initial => slot(() => ({ current: initial })),
-  useMemo,
-  useCallback: (fn, deps) => useMemo(() => fn, deps),
+  useMemo: memoSlot,
+  useCallback: (fn, deps) => memoSlot(() => fn, deps),
   useEffect(effect, deps) {
     const cell = slot(() => ({}));
     if (sameDeps(cell.deps, deps)) return;

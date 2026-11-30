@@ -41,9 +41,8 @@ jest.unstable_mockModule('@/lib/db', () => ({
 
 jest.unstable_mockModule('@/lib/auth/guard', () => ({ assertActiveAdmin }));
 
-const { excludeIngredientByCode, restoreIngredientByCode } = await import(
-  '../../lib/ingredient/destructive.js'
-);
+const { excludeIngredientByCode, restoreIngredientByCode } =
+  await import('../../lib/ingredient/destructive.js');
 
 describe('excludeIngredientByCode — 빈 productCode 가드', () => {
   beforeEach(() => {

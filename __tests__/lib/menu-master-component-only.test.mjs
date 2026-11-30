@@ -21,7 +21,7 @@ describe('메뉴마스터 구성품 전용 연결', () => {
       'if (menu?.componentOnly === true) return false'
     );
     const readiness = readSource('lib/menu-master/readiness.js');
-    expect(readiness).toContain("구성품 전용 — 판매가 비대상");
-    expect(readiness).toContain("구성품 전용 — 원가율 비대상");
+    expect(readiness).toContain('구성품 전용 — 판매가 비대상');
+    expect(readiness).toContain('구성품 전용 — 원가율 비대상');
   });
 });

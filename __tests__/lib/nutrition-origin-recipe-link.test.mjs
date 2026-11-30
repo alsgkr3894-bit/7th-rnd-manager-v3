@@ -1,10 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
 import { buildIngredientMenuMap } from '@/lib/cost/ingredient-menu-map';
 import { tagDetailRecipes } from '@/lib/cost/recipe-categories';
-import {
-  buildOriginMenuRows,
-  buildOriginsFromIngredients,
-} from '@/lib/nutrition/origin/build';
+import { buildOriginMenuRows, buildOriginsFromIngredients } from '@/lib/nutrition/origin/build';
 
 describe('메뉴마스터 레시피 → 원산지 출력 연결', () => {
   const ingredients = [
@@ -14,14 +11,20 @@ describe('메뉴마스터 레시피 → 원산지 출력 연결', () => {
       origin: [{ displayName: '돼지고기', country: '미국산' }],
     },
   ];
-  const detailRecipes = tagDetailRecipes([], [], [], [], [
-    {
-      menuCode: 'T-001',
-      menuName: '페퍼로니 추가',
-      // 과거 수기 데이터처럼 식자재 마스터와 코드 대소문자가 다른 경우
-      components: [{ productCode: 'pep-001', ingredientName: '페퍼로니' }],
-    },
-  ]);
+  const detailRecipes = tagDetailRecipes(
+    [],
+    [],
+    [],
+    [],
+    [
+      {
+        menuCode: 'T-001',
+        menuName: '페퍼로니 추가',
+        // 과거 수기 데이터처럼 식자재 마스터와 코드 대소문자가 다른 경우
+        components: [{ productCode: 'pep-001', ingredientName: '페퍼로니' }],
+      },
+    ]
+  );
   const mapData = buildIngredientMenuMap({ detailRecipes });
 
   test('추가토핑 레시피의 원산지가 메뉴별 화면에 표시된다', () => {

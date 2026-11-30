@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 
 // 2026-10-01 주임님 요청: 보고서 PDF에서 카테고리가 페이지 중간에 잘리지 않게, 판매량 보고서의
 // '미등록' 표시를 '비정규'로. (같은 점검에서 '상승 TOP 5'에 +-475가 나오던 부호 문제도 고침)
-const read = p => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+// 작업 폴더의 줄바꿈(CRLF/LF)과 무관하게 같은 문장을 찾는다
+const read = p =>
+  readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 describe('보고서 PDF — 카테고리 구획이 페이지 사이에서 잘리지 않는다', () => {
   test('판매량·제때 가격·출고량 보고서의 구획에 print-keep-together가 붙는다', () => {
