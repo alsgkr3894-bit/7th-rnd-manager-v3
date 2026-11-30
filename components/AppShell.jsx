@@ -27,6 +27,7 @@ import ProgressBar from './ProgressBar';
 import OfflineIndicator from './OfflineIndicator';
 import DbVersionNotice from './DbVersionNotice';
 import SyncGuardNotice from './SyncGuardNotice';
+import OpsAlertBanner from './OpsAlertBanner';
 import { RestoreJournalNotice } from './settings/restore/RestoreJournalNotice';
 import { UnsavedLinkGuard } from './UnsavedLinkGuard';
 import { confirmUnsavedLeave } from '@/lib/ui/unsaved-changes';
@@ -201,6 +202,7 @@ function WorkShell({ children }) {
       <OfflineIndicator />
       <DbVersionNotice />
       <SyncGuardNotice />
+      <OpsAlertBanner />
       <UnsavedLinkGuard />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} canEdit={canEdit} />
       {shortcutsOpen && <ShortcutsHelp onClose={() => setShortcutsOpen(false)} canEdit={canEdit} />}

@@ -5,6 +5,8 @@ import {
 } from '@/lib/server/local-db-backups';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
 import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import { measureApi } from '@/lib/server/ops/metrics';
+import { nudgeOpsTick } from '@/lib/server/ops/runtime';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -17,7 +19,7 @@ function unauthorized() {
   return Response.json({ ok: false, error: '로그인이 필요합니다.' }, { status: 401 });
 }
 
-export async function GET(request) {
+async function handleGET(request) {
   try {
     assertLocalRequest(request);
     assertAuthenticatedRequest(request);
@@ -37,11 +39,13 @@ export async function GET(request) {
   }
 }
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     assertLocalRequest(request);
     assertAuthenticatedRequest(request);
     const result = await createLocalDbBackup();
+    // 새 백업은 곧바로 복원 검증한다(운영 작업이 켜진 서버에서만)
+    nudgeOpsTick();
     return Response.json(result, { status: 201 });
   } catch (error) {
     if (error instanceof RequestNotLocalError) return forbidden();
@@ -62,4 +66,12 @@ export async function POST(request) {
       { status: 500 }
     );
   }
+}
+
+export async function GET(request) {
+  return measureApi('db/backups GET', () => handleGET(request));
+}
+
+export async function POST(request) {
+  return measureApi('db/backups POST', () => handlePOST(request));
 }

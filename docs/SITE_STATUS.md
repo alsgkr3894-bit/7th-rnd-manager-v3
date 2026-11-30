@@ -2,7 +2,9 @@
 
 > 작성일: 2026-06-17  
 > ⚠️ 설명 본문은 2026-06 시점 탐색 결과다. 최신 전체 안내는 [`AI_SITE_GUIDE.md`](../AI_SITE_GUIDE.md)(2026-10-08).  
-> 수치 갱신: 2026-11-26 — 페이지·화면·훅·useDBLoad·테스트 수치(`npm run audit:docs`)와 빠져 있던 화면 6개, 기술 스택 버전.  
+> 수치 갱신: 2026-11-30 — 점검 6단계(시스템 상태 화면·테스트 2개).
+>
+> 이전 갱신: 2026-11-26 — 페이지·화면·훅·useDBLoad·테스트 수치(`npm run audit:docs`)와 빠져 있던 화면 6개, 기술 스택 버전.  
 > 탐색 방식: 7개 영역 병렬 에이전트 → 종합 정리  
 > 대상 브랜치: master (HEAD)
 
@@ -38,7 +40,7 @@
 
 ## 2. 라우트 및 화면 목록
 
-총 62개 page 파일 (실제 화면 49개 + 리다이렉트 13개). 홈·메뉴마스터·원가계산(허브+공통원가+원가마진+전체원가+추가토핑)·보고서(허브+4종 빌더)·메뉴판매량(허브+분석+업로드+미매칭+설정)·제때(허브+출고+단가+설정)·식자재(허브+관리+사용량)·영양성분(허브+메뉴+알레르기+원산지+표출력)·설정(브랜드·계정·백업·복원·시스템·서버 불러오기·시제품 복구)·노트(목록+작성+상세+캘린더+보드+일지+시제품+시장조사)·R&D(법인카드+로그인정보) 총 11개 섹션 구성.
+총 63개 page 파일 (실제 화면 50개 + 리다이렉트 13개). 홈·메뉴마스터·원가계산(허브+공통원가+원가마진+전체원가+추가토핑)·보고서(허브+4종 빌더)·메뉴판매량(허브+분석+업로드+미매칭+설정)·제때(허브+출고+단가+설정)·식자재(허브+관리+사용량)·영양성분(허브+메뉴+알레르기+원산지+표출력)·설정(브랜드·계정·백업·시스템 상태·복원·시스템·서버 불러오기·시제품 복구)·노트(목록+작성+상세+캘린더+보드+일지+시제품+시장조사)·R&D(법인카드+로그인정보) 총 11개 섹션 구성.
 
 ### 홈 / 인증
 
@@ -118,6 +120,7 @@
 | `/settings/account` | 계정 설정 — 프로필 편집·핀 설정·비밀번호 변경·세션 정보, 멤버 관리·권한 매트릭스(관리자) | `app/settings/account/page.jsx` |
 | `/settings/backup` | 데이터 백업 — JSON 백업 다운로드와 저장 파일 확인, 서버 백업 목록·복원 검증 결과, 백업 이력·핀 고정 | `app/settings/backup/page.jsx` |
 | `/settings/restore` | 데이터 복원 — 백업 JSON 파일 업로드, 영향 스토어 미리보기·충돌 경고 후 복원 실행 | `app/settings/restore/page.jsx` |
+| `/settings/status` | 시스템 상태 — 인터넷·앱 서버·DB·브라우저 저장소·미전송 작업·백업·복원 검증·디스크·자동 작업을 따로 표시, 진단 파일 내려받기 | `app/settings/status/page.jsx` |
 | `/settings/sync` | 서버 데이터 불러오기 — 서버 DB의 데이터를 이 브라우저로 내려받음, 동기화 상태 확인 | `app/settings/sync/page.jsx` |
 | `/settings/sample-recovery` | 시제품 기록 복구 (사이드바에 없는 내부 화면) | `app/settings/sample-recovery/page.jsx` |
 | `/settings/system` | 시스템 설정 — DB 버전·스토어별 레코드 수·스토리지 사용량 확인, 테마·각종 알림 토글, 스토어 초기화·DB 삭제(위험) | `app/settings/system/page.jsx` |
@@ -211,12 +214,12 @@ dbNameFor(brandId): main → 'rnd_manager_v3', 기타 → 'rnd_manager_v3__<bran
 
 ## 4. 상태 관리 및 훅 패턴
 
-총 70개 커스텀 훅 파일(5,577줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
+총 70개 커스텀 훅 파일(5,578줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
 
 ### `hooks/ 디렉터리 전체 현황`
 `hooks/`
 
-총 70개 파일(69 .js + 1 .jsx), 5,577줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
+총 70개 파일(69 .js + 1 .jsx), 5,578줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
 
 ### `useDBLoad — IndexedDB 데이터 로드 패턴`
 `hooks/useDBLoad.js`
@@ -508,12 +511,12 @@ isAdmin 아닌 경우 편집 불가(권한 가드). 브랜드 추가/수정 폼(
 
 ## 8. 테스트 및 QA 현황
 
-Jest 단위 테스트 518개 파일(lib 480, hooks 23, scripts 13), QA 명령 6종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA) + 문서 수치 검증(audit:docs). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
+Jest 단위 테스트 520개 파일(lib 482, hooks 23, scripts 13), QA 명령 6종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA) + 문서 수치 검증(audit:docs). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
 
 ### Jest 단위 테스트 — lib
 `__tests__/lib/`
 
-__tests__/lib/ 하위 480개 .test.mjs 파일. 유틸, 컴포넌트 구조, DB 가드, 정책 검증 등 도메인 전 영역 커버. jest.config.mjs: testEnvironment=node, transform={}, testMatch=**/__tests__/**/*.test.mjs
+__tests__/lib/ 하위 482개 .test.mjs 파일. 유틸, 컴포넌트 구조, DB 가드, 정책 검증 등 도메인 전 영역 커버. jest.config.mjs: testEnvironment=node, transform={}, testMatch=**/__tests__/**/*.test.mjs
 
 ### Jest 단위 테스트 — hooks
 `__tests__/hooks/`

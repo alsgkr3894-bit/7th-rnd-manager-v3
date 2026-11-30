@@ -7,6 +7,7 @@ import { getPrismaClient } from '@/lib/server/prisma';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
 import { readLimitedJson, RequestBodyTooLargeError } from '@/lib/server/request-body-limit';
 import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import { measureApi } from '@/lib/server/ops/metrics';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -26,7 +27,7 @@ function failureOf(error, action) {
   return fail(`설정 ${action}에 실패했습니다.`, 503);
 }
 
-export async function GET(request) {
+async function handleGET(request) {
   try {
     assertLocalRequest(request);
     assertAuthenticatedRequest(request);
@@ -36,7 +37,7 @@ export async function GET(request) {
   }
 }
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     assertLocalRequest(request);
     assertAuthenticatedRequest(request);
@@ -49,4 +50,12 @@ export async function POST(request) {
   } catch (error) {
     return failureOf(error, '저장');
   }
+}
+
+export async function GET(request) {
+  return measureApi('db/settings GET', () => handleGET(request));
+}
+
+export async function POST(request) {
+  return measureApi('db/settings POST', () => handlePOST(request));
 }

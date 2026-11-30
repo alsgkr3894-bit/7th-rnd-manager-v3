@@ -14,7 +14,8 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = (Resolve-Path (Join-Path $scriptDir '..')).Path
 $dbStartScript = Join-Path $scriptDir 'start-local-postgres.ps1'
 $siteUrl = 'http://localhost:3000/login'
-$healthUrl = 'http://localhost:3000/api/db/health'
+# Public liveness endpoint: /api/db/health requires login (401), so it always warned.
+$healthUrl = 'http://localhost:3000/api/ping'
 $stdoutLog = Join-Path $root '.local-site.out.log'
 $stderrLog = Join-Path $root '.local-site.err.log'
 $node = (Get-Command node -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
@@ -191,9 +192,9 @@ if (Test-UrlReady $siteUrl) {
 }
 
 if (Test-UrlReady $healthUrl) {
-  Write-Status 'DB health API is responding.'
+  Write-Status 'Site ping is responding.'
 } else {
-  Write-Status 'Warning: site is open, but DB health API did not respond yet.'
+  Write-Status 'Warning: site is open, but the ping endpoint did not respond yet.'
 }
 
 if ($OpenBrowser) {

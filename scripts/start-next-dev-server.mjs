@@ -9,7 +9,8 @@ const child = spawn(
   ['node_modules/next/dist/bin/next', 'dev', '-H', host, '-p', '3000'],
   {
     cwd: process.cwd(),
-    env: process.env,
+    // 평소 시작 스크립트로 켠 서버만 자동 백업·복원 검증을 돌린다(RND_OPS_SCHEDULER=0이면 끔)
+    env: { ...process.env, RND_OPS_SCHEDULER: process.env.RND_OPS_SCHEDULER ?? '1' },
     stdio: ['pipe', 'inherit', 'inherit'],
     windowsHide: true,
   }

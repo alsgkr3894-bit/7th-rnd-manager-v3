@@ -1,6 +1,13 @@
 'use client';
+import { useEffect, useMemo } from 'react';
+import { classifyError } from '@/lib/ops/classify-error';
+import { recordClientError } from '@/lib/ops/client-errors';
 
 export default function RouteError({ error, reset }) {
+  const info = useMemo(() => classifyError(error), [error]);
+  useEffect(() => {
+    recordClientError(error, 'route');
+  }, [error]);
   return (
     <div
       style={{
@@ -14,9 +21,13 @@ export default function RouteError({ error, reset }) {
         textAlign: 'center',
       }}
     >
-      <p style={{ color: 'var(--text-2)', fontSize: 14, margin: 0 }}>
-        이 화면에서 오류가 발생했습니다.
+      <p style={{ color: 'var(--text-1)', fontSize: 14, fontWeight: 700, margin: 0 }}>
+        이 화면에서 {info.title}가 발생했습니다.
       </p>
+      <p style={{ color: 'var(--text-2)', fontSize: 13, margin: 0, maxWidth: 420 }}>
+        {info.action}
+      </p>
+      <p style={{ color: 'var(--text-4)', fontSize: 11, margin: 0 }}>{info.code}</p>
       <div style={{ display: 'flex', gap: 8 }}>
         <button
           onClick={reset}

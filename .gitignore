@@ -52,6 +52,11 @@ yarn-error.log*
 /.db-backups/
 /.runtime-auth.json
 /.runtime-auth.json.*
+# 운영 작업 상태·로그
+/.runtime-ops.json
+/.runtime-ops.json.*
+/.ops-log.jsonl
+/.ops-log.jsonl.*
 /.pgpass-*
 
 # vercel

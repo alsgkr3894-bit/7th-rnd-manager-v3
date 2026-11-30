@@ -19,6 +19,7 @@ import {
   SessionAuthenticationError,
   verifyLoginChallenge,
 } from '@/lib/server/session-auth';
+import { measureApi } from '@/lib/server/ops/metrics';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -54,7 +55,7 @@ function errorResponse(error, fallback, fallbackStatus = 401) {
   return fail(fallback, fallbackStatus);
 }
 
-export async function GET(request) {
+async function handleGET(request) {
   try {
     assertLocalRequest(request);
     return json({ ok: true, ...createLoginChallenge() });
@@ -63,7 +64,7 @@ export async function GET(request) {
   }
 }
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     assertLocalRequest(request);
     const body = await readLimitedJson(request, AUTH_BODY_LIMIT);
@@ -81,7 +82,7 @@ export async function POST(request) {
   }
 }
 
-export async function PUT(request) {
+async function handlePUT(request) {
   try {
     assertLocalRequest(request);
     // 새 비밀번호 원문이 실려 오므로 HTTPS 없이는 운영 PC에서만 받는다
@@ -99,7 +100,7 @@ export async function PUT(request) {
   }
 }
 
-export async function DELETE(request) {
+async function handleDELETE(request) {
   try {
     assertLocalRequest(request);
     if (new URL(request.url).searchParams.get('all') === '1') revokeAllSessions(request);
@@ -107,4 +108,20 @@ export async function DELETE(request) {
   } catch (error) {
     return errorResponse(error, '로그아웃하지 못했습니다.');
   }
+}
+
+export async function GET(request) {
+  return measureApi('auth/session GET', () => handleGET(request));
+}
+
+export async function POST(request) {
+  return measureApi('auth/session POST', () => handlePOST(request));
+}
+
+export async function PUT(request) {
+  return measureApi('auth/session PUT', () => handlePUT(request));
+}
+
+export async function DELETE(request) {
+  return measureApi('auth/session DELETE', () => handleDELETE(request));
 }

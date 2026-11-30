@@ -24,6 +24,7 @@ import { getNoteKpi, getRecentActivities } from '@/lib/stats';
 import { useHomeDashboardData } from '@/hooks/useHomeDashboardData';
 import { refreshToast } from '@/lib/home/refresh-summary';
 import { ActionCenterWidget } from '@/components/home/ActionCenterWidget';
+import { WidgetBoundary } from '@/components/WidgetBoundary';
 import { readPendingPriceRise } from '@/lib/cost/price-rise-pending';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 
@@ -285,15 +286,17 @@ export default function HomePage() {
 
       {initialLoaded ? (
         <>
-          <ActionCenterWidget
-            unmatchedCount={unmatchedAlertEnabled ? openIssueCount : 0}
-            uploadFreshness={uploadFreshness}
-            backupReminder={backupReminder}
-            ingredientHealth={ingredientHealth}
-            priceRisePending={priceRisePending}
-            isMain={isMain}
-            canEdit={canEdit}
-          />
+          <WidgetBoundary name="action-center">
+            <ActionCenterWidget
+              unmatchedCount={unmatchedAlertEnabled ? openIssueCount : 0}
+              uploadFreshness={uploadFreshness}
+              backupReminder={backupReminder}
+              ingredientHealth={ingredientHealth}
+              priceRisePending={priceRisePending}
+              isMain={isMain}
+              canEdit={canEdit}
+            />
+          </WidgetBoundary>
 
           <HomeDashboardRows
             rowsToRender={rowsToRender}

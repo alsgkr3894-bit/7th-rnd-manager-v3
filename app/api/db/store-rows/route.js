@@ -8,6 +8,7 @@ import { getPrismaClient } from '@/lib/server/prisma';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
 import { readLimitedJson, RequestBodyTooLargeError } from '@/lib/server/request-body-limit';
 import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import { measureApi } from '@/lib/server/ops/metrics';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -17,7 +18,7 @@ export const runtime = 'nodejs';
  * - `?manifest=1&brandId=…` → 스토어별 행 수/분기행 수 요약
  * - `?brandId=…&storeName=…&after=…` → recordKey 커서 기반 한 페이지
  */
-export async function GET(request) {
+async function handleGET(request) {
   try {
     assertLocalRequest(request);
     assertAuthenticatedRequest(request);
@@ -46,7 +47,8 @@ export async function GET(request) {
         error: '스토어 데이터 조회에 실패했습니다.',
         checkedAt: new Date().toISOString(),
       },
-      { status: 400 }
+      // 잘못된 요청은 400, DB 장애 등은 503 — 화면이 원인을 구분하고 다시 시도할 수 있게
+      { status: error instanceof StoreRowValidationError ? 400 : 503 }
     );
   }
 }
@@ -59,7 +61,7 @@ function isSandboxWriteRejected() {
   return process.env.RND_SANDBOX_REJECT_WRITES === '1';
 }
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     assertLocalRequest(request);
     assertAuthenticatedRequest(request);
@@ -104,4 +106,12 @@ export async function POST(request) {
       { status: badRequest ? 400 : 503 }
     );
   }
+}
+
+export async function GET(request) {
+  return measureApi('db/store-rows GET', () => handleGET(request));
+}
+
+export async function POST(request) {
+  return measureApi('db/store-rows POST', () => handlePOST(request));
 }

@@ -2,11 +2,12 @@ import { readDbHealth } from '@/lib/server/db-health';
 import { getPrismaClient } from '@/lib/server/prisma';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
 import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import { measureApi } from '@/lib/server/ops/metrics';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function GET(request) {
+async function handleGET(request) {
   try {
     assertLocalRequest(request);
     assertAuthenticatedRequest(request);
@@ -29,4 +30,8 @@ export async function GET(request) {
       { status: 503 }
     );
   }
+}
+
+export async function GET(request) {
+  return measureApi('db/health GET', () => handleGET(request));
 }

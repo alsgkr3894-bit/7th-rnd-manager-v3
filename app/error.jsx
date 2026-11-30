@@ -2,10 +2,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './error.module.css';
 import { PARENT_COMPANY } from '@/lib/companies';
+import { classifyError } from '@/lib/ops/classify-error';
+import { recordClientError } from '@/lib/ops/client-errors';
 
 export default function ErrorPage({ error, reset }) {
   const [countdown, setCountdown] = useState(null);
   const timerRef = useRef(null);
+
+  const info = classifyError(error);
+  useEffect(() => {
+    recordClientError(error, 'app');
+  }, [error]);
 
   useEffect(() => {
     return () => {
@@ -30,7 +37,9 @@ export default function ErrorPage({ error, reset }) {
     }, 1000);
   }, [reset]);
 
-  const digits = ['5', '0', '5'];
+  // 서버가 알려 준 상태코드가 있으면 그 숫자, 아니면 'ERR'
+  const status = Number(error?.status);
+  const digits = status >= 100 && status < 600 ? String(status).split('') : ['E', 'R', 'R'];
   const delays = [
     { enter: '.18s', float: '1.0s', duration: '4.8s' },
     { enter: '.32s', float: '1.1s', duration: '5.2s' },
@@ -55,10 +64,10 @@ export default function ErrorPage({ error, reset }) {
 
         <div className={styles.errBadge}>
           <div className={styles.pulseDot} aria-hidden="true" />
-          서버 연결 오류 감지됨
+          {info.title}
         </div>
 
-        <div className={styles.errorNum} role="img" aria-label="505 오류">
+        <div className={styles.errorNum} role="img" aria-label={`${info.title} (${info.code})`}>
           {digits.map((d, i) => (
             <span
               aria-hidden="true"
@@ -80,9 +89,9 @@ export default function ErrorPage({ error, reset }) {
 
         <h1 className={styles.heading}>오류가 발생했어요</h1>
         <p className={styles.desc}>
-          예기치 않은 오류가 발생했어요. 아래 버튼으로 다시 시도해 주세요.
+          {info.action}
           <br />
-          문제가 지속되면 시스템 관리자에게 문의해 주세요.
+          오류 코드: {info.code}
         </p>
         <div className={styles.actions}>
           <button

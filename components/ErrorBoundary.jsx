@@ -1,5 +1,7 @@
 'use client';
 import { Component } from 'react';
+import { classifyError } from '@/lib/ops/classify-error';
+import { recordClientError } from '@/lib/ops/client-errors';
 
 export class ErrorBoundary extends Component {
   constructor(props) {
@@ -14,6 +16,7 @@ export class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('[ErrorBoundary]', error, info.componentStack);
+    recordClientError(error, 'page');
   }
 
   componentDidMount() {
@@ -29,13 +32,15 @@ export class ErrorBoundary extends Component {
     console.error('[ErrorBoundary] unhandledrejection:', err);
     // 심각한 DB 오류만 UI에 표시 (일반 네트워크 오류는 무시)
     if (err?.name === 'QuotaExceededError' || err?.message?.includes('IndexedDB')) {
+      recordClientError(err, 'rejection');
       this.setState({ hasError: true, error: err });
     }
   }
 
   render() {
     if (this.state.hasError) {
-      const msg = this.state.error?.message;
+      // 원본 메시지는 화면에 내지 않고 원인 범주·할 일·코드만 보여준다
+      const info = classifyError(this.state.error);
       return (
         <main
           style={{
@@ -61,15 +66,11 @@ export class ErrorBoundary extends Component {
           >
             오류
           </div>
-          <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-1)' }}>
-            오류가 발생했어요
-          </div>
+          <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-1)' }}>{info.title}</div>
           <div style={{ fontSize: 13, color: 'var(--text-3)', maxWidth: 380, lineHeight: 1.6 }}>
-            예기치 않은 오류가 발생했어요.
-            <br />
-            다시 시도하거나 페이지를 새로 고침해 주세요.
+            {info.action}
           </div>
-          {msg && (
+          {info.code && (
             <div
               style={{
                 fontSize: 11,
@@ -82,7 +83,7 @@ export class ErrorBoundary extends Component {
                 wordBreak: 'break-all',
               }}
             >
-              {msg}
+              {info.code}
             </div>
           )}
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
