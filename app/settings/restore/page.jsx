@@ -14,6 +14,7 @@ import { formatNumber } from '@/lib/format';
 import { useModuleScopes } from '@/hooks/useModuleScopes';
 import { useRestoreImpact } from '@/hooks/useRestoreImpact';
 import { useRestoreFile } from '@/hooks/useRestoreFile';
+import { useRestoreHealth } from '@/hooks/useRestoreHealth';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { getActiveBrand } from '@/lib/active-brand';
 import { pickLocalStorageForScopes } from '@/lib/backup/local-storage-keys';
@@ -49,11 +50,13 @@ export default function Page() {
   const [allowFailedStoreRestore, setAllowFailedStoreRestore] = useState(false);
   const { scopes, toggleScope, setAllScopes } = useModuleScopes();
   const fileRef = useRef(null);
+  const health = useRestoreHealth();
 
   const { parsed, setParsed, handleFile, reading, cancelRead } = useRestoreFile({
     onReset: () => {
       setConfirming(false);
       setRestoreDone(null);
+      health.reset();
       setBackupFailed(false);
       setAllowFailedStoreRestore(false);
     },
@@ -144,6 +147,9 @@ export default function Page() {
         localStorage: pickLocalStorageForScopes(parsed.localStorage, selectedKeys),
       };
       const restoreTotal = Object.keys(partialData.stores).length || 1;
+      // 건강검사에서 전후를 비교할 수 있게 지금 상태를 읽어 둔다(실패해도 복원은 계속한다)
+      setRestoreProgress({ label: '복원 전 상태 확인 중', current: 0, total: restoreTotal });
+      await health.captureBefore();
       setRestoreProgress({ label: 'store 복원 시작', current: 0, total: restoreTotal });
       const result = await importAll(partialData, {
         safetyBackupFileName,
@@ -184,6 +190,14 @@ export default function Page() {
         showToast(sharedSkip.error, 'ok', 7000);
       }
 
+      // 건강검사의 행 수는 작업 로그가 행을 더하기 전에 센다
+      const counts = await import('@/lib/backup/restore-health-data')
+        .then(m => m.readRestoredCounts())
+        .catch(error => {
+          console.warn('[Restore] 행 수 확인 실패', error);
+          return null;
+        });
+
       // 작업 로그 — 복원 이벤트
       import('@/lib/work-log')
         .then(m =>
@@ -208,6 +222,8 @@ export default function Page() {
       setConfirming(false);
       if (fileRef.current) fileRef.current.value = '';
       reloadStats();
+      // 기다리지 않는다 — 완료 카드를 먼저 보여 주고 검사 결과는 이어서 표시한다
+      health.start({ backupStores: partialData.stores, counts, errors: restoreErrors });
     } catch (err) {
       console.error('[Restore] 복원 실패:', err);
       const isSchemaIssue = String(err.message || '').includes('object stores was not found');
@@ -277,7 +293,15 @@ export default function Page() {
 
       {/* ── 완료 상태 카드 ─────────────────────────────────── */}
       {restoreDone && (
-        <RestoreDoneCard restoreDone={restoreDone} onReset={() => setRestoreDone(null)} />
+        <RestoreDoneCard
+          restoreDone={restoreDone}
+          health={health.state}
+          onRecheck={health.recheck}
+          onReset={() => {
+            health.reset();
+            setRestoreDone(null);
+          }}
+        />
       )}
 
       {/* ── 상단 경고 배너 ─────────────────────────────────── */}

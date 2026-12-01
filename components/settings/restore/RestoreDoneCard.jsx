@@ -1,15 +1,17 @@
 'use client';
 import { Icon } from '@/components/icons';
 import { RestoreModuleChip } from './RestoreModuleChip';
+import { RestoreHealthPanel } from './RestoreHealthPanel';
 
 const SHARED_SKIP_STORE = '__shared_skipped__';
 
 /**
  * 복원 완료 결과 카드.
  *
- * @param {{ restoreDone: object, onReset: () => void }} props
+ * @param {{ restoreDone: object, onReset: () => void, health?: object|null,
+ *   onRecheck?: () => void }} props
  */
-export function RestoreDoneCard({ restoreDone, onReset }) {
+export function RestoreDoneCard({ restoreDone, onReset, health = null, onRecheck }) {
   const restoreMessages = Array.isArray(restoreDone.errors) ? restoreDone.errors : [];
   const infoMessages = restoreMessages.filter(item => item?.store === SHARED_SKIP_STORE);
   const errors = restoreMessages.filter(item => item?.store !== SHARED_SKIP_STORE);
@@ -170,6 +172,7 @@ export function RestoreDoneCard({ restoreDone, onReset }) {
               </div>
             </div>
           )}
+          <RestoreHealthPanel health={health} onRecheck={onRecheck} />
           <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 10 }}>
             변경된 데이터를 화면에 반영하려면 새로고침이 필요합니다.
           </div>
