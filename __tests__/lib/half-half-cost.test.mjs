@@ -221,11 +221,8 @@ describe('배선', () => {
     expect(src).toContain('const discontinuedCodes = buildDiscontinuedMenuCodeSet(masters)');
   });
 
-  test('원가 보고서 두 화면(보고서·표)이 하프앤하프 행 아래에 설명 문구를 그린다', () => {
-    for (const file of [
-      'components/report/cost/report-view/CostReportCategorySections.jsx',
-      'components/report/cost/CostTableView.jsx',
-    ]) {
+  test('원가 보고서 표가 하프앤하프 행 아래에 설명 문구를 그린다', () => {
+    for (const file of ['components/report/cost/report-view/CostReportCategorySections.jsx']) {
       const src = read(file);
       expect(src).toContain('<HalfHalfNote sizes={');
     }
@@ -240,10 +237,7 @@ describe('배선', () => {
     // 일반 .paper-section(auto) 규칙보다 뒤에 있어야 덮어쓴다
     expect(keep).toBeGreaterThan(print.indexOf('.paper-section {'));
     expect(print).toContain('.print-keep-together .paper-section-title {');
-    for (const file of [
-      'components/report/cost/report-view/CostReportCategorySections.jsx',
-      'components/report/cost/CostTableView.jsx',
-    ]) {
+    for (const file of ['components/report/cost/report-view/CostReportCategorySections.jsx']) {
       expect(read(file)).toContain('paper-cat-section print-keep-together');
     }
   });

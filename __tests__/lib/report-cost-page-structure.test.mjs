@@ -4,7 +4,6 @@ import { resolve } from 'path';
 const pageSource = readFileSync(resolve('app/report/cost/page.jsx'), 'utf8');
 const optionsSource = readFileSync(resolve('components/report/cost/CostReportOptions.jsx'), 'utf8');
 const previewSource = readFileSync(resolve('components/report/cost/CostReportPreview.jsx'), 'utf8');
-const costTableSource = readFileSync(resolve('components/report/cost/CostTableView.jsx'), 'utf8');
 const reportViewSource = readFileSync(resolve('components/report/cost/CostReportView.jsx'), 'utf8');
 const summaryStatsSource = readFileSync(
   resolve('components/report/cost/report-view/CostReportSummaryStats.jsx'),
@@ -73,17 +72,12 @@ describe('cost report page structure', () => {
     expect(previewSource).toContain('export function CostReportPreview');
     expect(previewSource).toContain('paper-head');
     expect(previewSource).toContain('<CostReportView');
-    expect(previewSource).toContain('<CostTableView');
+    expect(previewSource).toContain('<CostReportChangeSection');
     expect(previewSource).toContain('<RecipePrintView');
     expect(previewSource).toContain('recipe-print-appendix');
     expect(previewSource).toContain('hideOverview');
     // 선택된 레시피가 없으면(카테고리/메뉴 전부 해제) 빈 부록 페이지를 강제로 넣지 않는다.
     expect(previewSource).toContain('opts.recipeAppendix && recipeSections.length > 0');
-
-    expect(costTableSource).toContain('cost-table-menu-row');
-    expect(costTableSource).toContain('menuRowStyle');
-    expect(costTableSource).toContain('구분');
-    expect(costTableSource).toContain('메뉴 {index + 1}');
 
     expect(reportViewSource).toContain('export function CostReportView');
     expect(reportViewSource).toContain('<CostReportSummaryStats');

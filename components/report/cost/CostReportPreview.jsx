@@ -1,7 +1,7 @@
 'use client';
 
 import { CostReportView } from './CostReportView';
-import { CostTableView } from './CostTableView';
+import { CostReportChangeSection } from './report-view/CostReportChangeSection';
 import { RecipePrintView } from './RecipePrintView';
 import { useReportGeneratedMeta } from '@/hooks/useReportGeneratedMeta';
 import { PARENT_COMPANY } from '@/lib/companies';
@@ -26,6 +26,7 @@ export function CostReportPreview({
   viewLabel,
   costChange,
   cats,
+  onCostChangeBase,
 }) {
   const { spacedDateLabel, profileName } = useReportGeneratedMeta();
   const brandName = useActiveBrandName();
@@ -37,7 +38,9 @@ export function CostReportPreview({
         <h2 className="paper-title">
           {viewTab === 'recipe'
             ? reportTitleWithBrand(brandName, '레시피 출력')
-            : reportTitleWithBrand(brandName, '제품원가표 (단가 기준)')}
+            : viewTab === 'change'
+              ? reportTitleWithBrand(brandName, '원가 변동 비교')
+              : reportTitleWithBrand(brandName, '제품원가표 (단가 기준)')}
         </h2>
         <div className="paper-meta">
           <span>
@@ -64,10 +67,10 @@ export function CostReportPreview({
           원가계산 보고서
         </button>
         <button
-          className={`btn sm ${viewTab === 'costTable' ? 'primary' : 'ghost'}`}
-          onClick={() => onViewTab('costTable')}
+          className={`btn sm ${viewTab === 'change' ? 'primary' : 'ghost'}`}
+          onClick={() => onViewTab('change')}
         >
-          제품원가표
+          원가 변동
         </button>
         <button
           className={`btn sm ${viewTab === 'recipe' ? 'primary' : 'ghost'}`}
@@ -90,8 +93,6 @@ export function CostReportPreview({
             activeCats={activeCats}
             riskMenus={riskMenus}
             diagnostics={diagnostics}
-            costChange={costChange}
-            cats={cats}
           />
           {opts.recipeAppendix && recipeSections.length > 0 && (
             <div className="recipe-print-appendix">
@@ -102,8 +103,8 @@ export function CostReportPreview({
         </>
       )}
 
-      {viewTab === 'costTable' && (
-        <CostTableView activeCats={activeCats} riskThreshold={riskThreshold} />
+      {viewTab === 'change' && (
+        <CostReportChangeSection change={costChange} cats={cats} onBaseChange={onCostChangeBase} />
       )}
 
       {viewTab === 'recipe' && <RecipePrintView sections={recipeSections} />}

@@ -8,11 +8,47 @@ const signed = (value, digits = 0) =>
 const toneOf = delta => ({ fontWeight: 700, color: delta > 0 ? RISE : FALL });
 const rateText = rate => (rate > 0 ? `${rate.toFixed(1)}%` : '—');
 
+const S_SELECT = {
+  padding: '6px 8px',
+  borderRadius: 6,
+  border: '1px solid var(--border)',
+  background: 'var(--surface)',
+  color: 'var(--text-1)',
+  fontSize: 12,
+};
+
+/** 비교 기준일 — 화면에서만 보이고 인쇄에는 제목의 날짜가 남는다 */
+function BaseDateSelect({ change, onChange }) {
+  const autoDate = change.options.find(option => option.id === change.autoId)?.date;
+  return (
+    <label
+      className="no-print"
+      style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, marginBottom: 8 }}
+    >
+      비교 기준일
+      <select
+        aria-label="원가 변동 비교 기준일"
+        style={S_SELECT}
+        value={change.baseFileId === change.autoId ? '' : String(change.baseFileId)}
+        onChange={event => onChange(event.target.value)}
+      >
+        <option value="">자동 — 단가가 달랐던 가장 최근 날 ({autoDate})</option>
+        {change.options.map(option => (
+          <option key={option.id} value={String(option.id)}>
+            {option.date}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /**
  * 원가 변동 비교 — 기준일의 제때 단가로 계산한 원가와 현재 원가의 차이.
- * @param {{ change: object|null, cats: Record<string, boolean> }} props
+ * @param {{ change: object|null, cats: Record<string, boolean>,
+ *   onBaseChange: (fileId: string) => void }} props
  */
-export function CostReportChangeSection({ change, cats }) {
+export function CostReportChangeSection({ change, cats, onBaseChange }) {
   if (!change) {
     return (
       // 비교할 것이 없다는 안내는 화면에서만 — 인쇄물에는 넣지 않는다
@@ -34,6 +70,7 @@ export function CostReportChangeSection({ change, cats }) {
       <div className="paper-section-title">
         원가 변동 비교 ({change.baseDate} → {change.latestDate} 단가)
       </div>
+      <BaseDateSelect change={change} onChange={onBaseChange} />
       <p style={{ fontSize: 12, margin: '0 0 8px' }}>
         {menus.length === 0
           ? '선택한 카테고리에서 원가가 달라진 메뉴가 없습니다.'

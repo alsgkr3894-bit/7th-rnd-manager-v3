@@ -1,6 +1,5 @@
 import { CostReportCategoryComparison } from './report-view/CostReportCategoryComparison';
 import { CostReportCategorySections } from './report-view/CostReportCategorySections';
-import { CostReportChangeSection } from './report-view/CostReportChangeSection';
 import { CostReportDiagnostics } from './report-view/CostReportDiagnostics';
 import { CostReportRiskList } from './report-view/CostReportRiskList';
 import { CostReportSummaryStats } from './report-view/CostReportSummaryStats';
@@ -20,8 +19,6 @@ export function CostReportView({
   activeCats,
   riskMenus,
   diagnostics,
-  costChange = null,
-  cats = {},
 }) {
   return (
     <>
@@ -49,8 +46,6 @@ export function CostReportView({
       {opts.perCategory && (
         <CostReportCategorySections catStats={catStats} riskThreshold={riskThreshold} />
       )}
-
-      {opts.costChange && <CostReportChangeSection change={costChange} cats={cats} />}
 
       {opts.riskList && <CostReportRiskList riskMenus={riskMenus} riskThreshold={riskThreshold} />}
 

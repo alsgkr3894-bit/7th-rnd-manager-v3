@@ -14,8 +14,6 @@ export function CostReportOptions({
   onRecipeMenuChange,
   onRecipeGroupSelectAll,
   onRecipePagePerMenu,
-  costChange = null,
-  onCostChangeBase,
 }) {
   return (
     <>
@@ -77,42 +75,6 @@ export function CostReportOptions({
           value={opts.perCategory}
           onChange={value => onOptionChange('perCategory', value)}
         />
-        <Check
-          label="원가 변동 비교 (기준일 대비)"
-          value={opts.costChange === true}
-          onChange={value => onOptionChange('costChange', value)}
-          hint="기준일의 제때 단가로 계산한 원가와 현재 원가를 비교합니다"
-        />
-        {opts.costChange === true && costChange && (
-          <label style={{ display: 'grid', gap: 4, fontSize: 12, margin: '2px 0 8px 28px' }}>
-            비교 기준일
-            <select
-              aria-label="원가 변동 비교 기준일"
-              style={{
-                padding: '6px 8px',
-                borderRadius: 6,
-                border: '1px solid var(--border)',
-                background: 'var(--surface)',
-                color: 'var(--text-1)',
-                fontSize: 12,
-              }}
-              value={
-                costChange.baseFileId === costChange.autoId ? '' : String(costChange.baseFileId)
-              }
-              onChange={event => onCostChangeBase(event.target.value)}
-            >
-              <option value="">
-                자동 — 단가가 달랐던 가장 최근 날 (
-                {costChange.options.find(option => option.id === costChange.autoId)?.date})
-              </option>
-              {costChange.options.map(option => (
-                <option key={option.id} value={String(option.id)}>
-                  {option.date}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <Check
           label="위험 메뉴 부록 (원가율 높은 순)"
           value={opts.riskList}

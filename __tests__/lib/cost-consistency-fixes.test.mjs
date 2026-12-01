@@ -27,7 +27,6 @@ describe('원가율 위험 판정 — 모든 화면이 "N% 초과"(>)로 같다'
       'app/cost/margin/useMarginFilters.js',
       'app/report/cost/page.jsx',
       'lib/report/export-cost-xlsx.js',
-      'components/report/cost/CostTableView.jsx',
       'components/report/cost/report-view/CostReportCategorySections.jsx',
       'components/menu-master/MenuRecipeSectionHeader.jsx',
     ]) {
@@ -205,11 +204,8 @@ describe('배선', () => {
   });
 
   test('원가 보고서 피자 표는 L/R이 아닌 단일 메뉴도 보여 준다', () => {
-    for (const file of [
-      'components/report/cost/CostTableView.jsx',
-      'components/report/cost/report-view/CostReportCategorySections.jsx',
-    ]) {
-      expect(read(file)).toContain("? ' (단일)' : ''");
-    }
+    expect(read('components/report/cost/report-view/CostReportCategorySections.jsx')).toContain(
+      "? ' (단일)' : ''"
+    );
   });
 });

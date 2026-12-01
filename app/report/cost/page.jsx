@@ -126,8 +126,6 @@ function CostReportBuilderContent({ onReportModeChange }) {
       perCategory: true,
       riskList: false,
       recipeAppendix: false,
-      // 원가 변동 비교는 달라진 메뉴가 있을 때만 표가 나온다
-      costChange: true,
       recipePagePerMenu: true,
       recipeSelection: {},
     },
@@ -238,7 +236,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
   }, [data?.prices, data?.ctx]);
 
   const costChange = useMemo(() => {
-    if (!opts.costChange || !data?.ctx) return null;
+    if (!data?.ctx) return null;
     try {
       return buildCostChange({
         prices: data.prices,
@@ -255,7 +253,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
       console.warn('[cost report] 원가 변동 비교 계산 실패', err);
       return null;
     }
-  }, [opts.costChange, data, costByCategory, costChangeBaseId]);
+  }, [data, costByCategory, costChangeBaseId]);
   // 엑셀에는 화면과 같이 선택한 카테고리의 메뉴만 넣는다
   const costChangeForExport = useMemo(
     () => costChange && { ...costChange, menus: costChange.menus.filter(m => cats[m.catId]) },
@@ -371,8 +369,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
   );
 
   const viewLabel =
-    viewTab === 'costTable'
-      ? '제품원가표'
+    viewTab === 'change'
+      ? '원가 변동 비교'
       : viewTab === 'recipe'
         ? '레시피 출력'
         : '원가계산 보고서';
@@ -442,8 +440,6 @@ function CostReportBuilderContent({ onReportModeChange }) {
             onRecipeMenuChange={updRecipeMenuChange}
             onRecipeGroupSelectAll={updRecipeGroupSelectAll}
             onRecipePagePerMenu={updRecipePagePerMenu}
-            costChange={costChange}
-            onCostChangeBase={setCostChangeBaseId}
           />
         </>
       }
@@ -466,6 +462,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
           viewLabel={viewLabel}
           costChange={costChange}
           cats={cats}
+          onCostChangeBase={setCostChangeBaseId}
         />
       }
     />

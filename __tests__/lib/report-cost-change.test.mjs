@@ -234,14 +234,15 @@ describe('원가 변동 비교', () => {
     expect(rows('단가 변동 식자재')[1].slice(0, 5)).toEqual(['치즈', 12345, 20000, 7655, 62]);
   });
 
-  test('보고서 화면에 연결돼 있다', () => {
+  test('보고서의 별도 탭에 연결돼 있고, 겹치던 제품원가표 탭은 없다', () => {
     const read = path => readFileSync(resolve(path), 'utf8');
-    expect(read('components/report/cost/CostReportView.jsx')).toContain(
-      '{opts.costChange && <CostReportChangeSection change={costChange} cats={cats} />}'
+    const preview = read('components/report/cost/CostReportPreview.jsx');
+    expect(preview).toContain("onViewTab('change')");
+    expect(preview).toContain('<CostReportChangeSection');
+    expect(preview).not.toContain("onViewTab('costTable')");
+    expect(read('components/report/cost/report-view/CostReportChangeSection.jsx')).toContain(
+      'aria-label="원가 변동 비교 기준일"'
     );
-    expect(read('components/report/cost/CostReportOptions.jsx')).toContain(
-      '원가 변동 비교 (기준일 대비)'
-    );
-    expect(read('app/report/cost/page.jsx')).toContain('costChange: true');
+    expect(read('app/report/cost/page.jsx')).toContain('onCostChangeBase={setCostChangeBaseId}');
   });
 });
