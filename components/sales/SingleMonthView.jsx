@@ -10,10 +10,19 @@ import { asDisplayText, asObjectArray, asStringArray } from '@/lib/ui/prop-guard
  *
  * 구성:
  *   1. 상단 KPI 카드 (전체 판매량 + 총 매출액)
- *   2. 메뉴 순위 테이블 (검색 + 카테고리 필터 + 판매 비중)
+ *   2. 메뉴 순위 테이블 (검색 + 카테고리 필터 + 지난달 대비 순위 변동 + 판매 비중)
  *   3. 카테고리별 판매 비중 그리드 (각 카드에 TOP 3)
  */
-export function SingleMonthView({ period, detail, menus, categories, category, onCategoryChange }) {
+export function SingleMonthView({
+  period,
+  detail,
+  menus,
+  categories,
+  category,
+  onCategoryChange,
+  previousMenus,
+  previousPeriod,
+}) {
   const safePeriod = period && typeof period === 'object' ? period : null;
   const safeDetail = detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : null;
   const total = Number.isFinite(Number(safeDetail?.total)) ? Number(safeDetail.total) : 0;
@@ -22,6 +31,7 @@ export function SingleMonthView({ period, detail, menus, categories, category, o
   const handleCategoryChange = typeof onCategoryChange === 'function' ? onCategoryChange : () => {};
   const safeMenus = asObjectArray(menus);
   const safeCategories = asStringArray(categories);
+  const previousMonth = asDisplayText(previousPeriod?.month);
 
   return (
     <>
@@ -67,6 +77,8 @@ export function SingleMonthView({ period, detail, menus, categories, category, o
         category={selectedCategory}
         onCategoryChange={handleCategoryChange}
         total={total}
+        previousMenus={previousMenus}
+        previousLabel={previousMonth ? `${previousMonth}월` : ''}
       />
     </>
   );

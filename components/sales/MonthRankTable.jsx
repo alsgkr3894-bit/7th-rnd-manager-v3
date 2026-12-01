@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { RankRow } from './RankRow';
 import { asDisplayText, asObjectArray, asStringArray } from '@/lib/ui/prop-guards';
+import { buildRankMap, findRank } from '@/lib/sales/ranking';
 
 /**
  * MonthRankTable — 중분류 단위 순위 + 클릭 시 사이즈별 상세 펼치기
@@ -12,8 +13,18 @@ import { asDisplayText, asObjectArray, asStringArray } from '@/lib/ui/prop-guard
  * @param {string|null} category — 선택된 카테고리
  * @param {(c) => void} onCategoryChange
  * @param {number} total — 전체 판매량 (비중% 계산용)
+ * @param {Array} [previousMenus] — 지난달 buildGroupRanking 결과 (순위 변동 비교용)
+ * @param {string} [previousLabel] — 지난달 이름 ('10월')
  */
-export function MonthRankTable({ menus, categories, category, onCategoryChange, total }) {
+export function MonthRankTable({
+  menus,
+  categories,
+  category,
+  onCategoryChange,
+  total,
+  previousMenus,
+  previousLabel,
+}) {
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(new Set());
   const safeMenus = useMemo(() => asObjectArray(menus), [menus]);
@@ -33,6 +44,15 @@ export function MonthRankTable({ menus, categories, category, onCategoryChange, 
     }
     return ranked;
   }, [safeMenus, selectedCategory, query]);
+
+  // 지난달 순위도 같은 카테고리 안에서 매긴다. 지난달 자료가 아예 없으면 변동을 표시하지 않는다
+  const safePrevious = useMemo(() => asObjectArray(previousMenus), [previousMenus]);
+  const previousRanks = useMemo(
+    () => buildRankMap(safePrevious, selectedCategory),
+    [safePrevious, selectedCategory]
+  );
+  const monthName = asDisplayText(previousLabel);
+  const changeLabel = safePrevious.length > 0 ? monthName : '';
 
   // 비중 기준: 전체 탭이면 전체 total, 카테고리 선택 시 그 카테고리 합계 (검색 무관)
   const shareBase = useMemo(() => {
@@ -64,6 +84,13 @@ export function MonthRankTable({ menus, categories, category, onCategoryChange, 
               <b style={{ color: 'var(--accent-text)' }}>전체 중 비중</b>
             )}
           </div>
+          {monthName && (
+            <div className="card-sub">
+              {changeLabel
+                ? `순위 변동은 ${changeLabel} 순위와 비교${selectedCategory ? ` (${selectedCategory} 안의 순위)` : ''}`
+                : `${monthName} 판매 자료가 없어 순위 변동은 표시하지 않아요`}
+            </div>
+          )}
         </div>
       </div>
 
@@ -133,6 +160,8 @@ export function MonthRankTable({ menus, categories, category, onCategoryChange, 
               total={shareBase}
               expanded={expanded.has(asDisplayText(m.name))}
               onToggle={() => toggleExpand(asDisplayText(m.name))}
+              prevRank={findRank(previousRanks, m)}
+              previousLabel={changeLabel}
             />
           ))}
         </div>

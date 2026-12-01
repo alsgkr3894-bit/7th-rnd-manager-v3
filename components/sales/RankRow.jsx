@@ -9,6 +9,7 @@ import { useIrregularMenuNames } from '@/hooks/useIrregularMenuNames';
 import { isDiscontinuedMenuName } from '@/lib/menu-master/discontinued-lookup';
 import { isIrregularMenuName } from '@/lib/sales/irregular-menu';
 import { DiscontinuedBadge } from '@/components/sales/DiscontinuedBadge';
+import { RankChange } from '@/components/sales/RankChange';
 
 function normalizeShare(value) {
   const share = Number(value);
@@ -24,8 +25,18 @@ function normalizeShare(value) {
  * @param {number} total — 비중% 계산 기준
  * @param {boolean} expanded
  * @param {() => void} onToggle
+ * @param {number|null} [prevRank] — 지난달 순위 (없으면 신규 진입)
+ * @param {string} [previousLabel] — 지난달 이름. 비어 있으면 변동 칸을 그리지 않는다
  */
-export const RankRow = memo(function RankRow({ rank, row, total, expanded, onToggle }) {
+export const RankRow = memo(function RankRow({
+  rank,
+  row,
+  total,
+  expanded,
+  onToggle,
+  prevRank = null,
+  previousLabel = '',
+}) {
   const safeRow = row && typeof row === 'object' ? row : {};
   const name = asDisplayText(safeRow.name, '-');
   const category = asDisplayText(safeRow.category, '-');
@@ -58,7 +69,9 @@ export const RankRow = memo(function RankRow({ rank, row, total, expanded, onTog
         style={{
           width: '100%',
           display: 'grid',
-          gridTemplateColumns: '50px 1.4fr 90px 110px 120px 1.2fr 30px',
+          gridTemplateColumns: previousLabel
+            ? '50px 96px 1.4fr 90px 110px 120px 1.2fr 30px'
+            : '50px 1.4fr 90px 110px 120px 1.2fr 30px',
           gap: 12,
           alignItems: 'center',
           padding: '14px 12px',
@@ -73,6 +86,9 @@ export const RankRow = memo(function RankRow({ rank, row, total, expanded, onTog
         <div className="num sales-rank-pos" style={{ fontWeight: 700, color: 'var(--text-2)' }}>
           {asDisplayText(rank, '-')}
         </div>
+        {previousLabel && (
+          <RankChange rank={rank} prevRank={prevRank} previousLabel={previousLabel} />
+        )}
         <div className="sales-rank-name" style={{ fontWeight: 700 }}>
           {name}
           {isDiscontinued && <DiscontinuedBadge />}

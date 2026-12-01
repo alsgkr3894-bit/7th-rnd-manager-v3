@@ -99,6 +99,16 @@ export default function Page() {
     return buildGroupRanking(safeRows, safePeriodA);
   }, [safeRows, safePeriodA, safeMode]);
 
+  // 월별 순위의 순위 변동은 항상 바로 전 달과 비교한다
+  const previousPeriod = useMemo(
+    () => (safeMode === 'single' && safePeriodA ? deriveCompareB(safePeriodA, 'mom') : null),
+    [safePeriodA, safeMode]
+  );
+  const previousMenus = useMemo(
+    () => (previousPeriod ? buildGroupRanking(safeRows, previousPeriod) : []),
+    [safeRows, previousPeriod]
+  );
+
   const singleCategories = useMemo(
     () =>
       buildOrderedCategories(
@@ -213,6 +223,8 @@ export default function Page() {
               categories={singleCategories}
               category={selectedSingleCategory}
               onCategoryChange={setSingleCategory}
+              previousMenus={previousMenus}
+              previousPeriod={previousPeriod}
             />
           ) : (
             <CompareView

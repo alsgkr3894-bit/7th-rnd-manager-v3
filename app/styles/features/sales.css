@@ -30,10 +30,24 @@
     grid-row: 2;
     justify-self: start;
   }
+  .sales-rank-change {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-self: end;
+    flex-direction: row !important;
+    align-items: baseline;
+    gap: 6px !important;
+  }
   .sales-rank-quantity {
     grid-column: 1 / 3;
     grid-row: 3;
     text-align: left !important;
+  }
+  .sales-rank-revenue {
+    grid-column: 2 / 4;
+    grid-row: 3;
+    justify-self: end;
+    white-space: nowrap;
   }
   .sales-rank-share {
     grid-column: 1 / 4;
