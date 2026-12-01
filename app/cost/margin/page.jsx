@@ -104,7 +104,8 @@ export default function Page() {
   const { page, goTo, totalPages, paged, total } = usePagination(sortedFiltered, ROW_PAGE_SIZE);
   const tableSections = useMemo(() => buildMarginTableSections(paged), [paged]);
 
-  if (loading)
+  // 다시 불러오는 동안에는 표와 열어 둔 창을 그대로 둔다
+  if (loading && rows.length === 0)
     return (
       <main className="main page-enter">
         <PageHeader
@@ -152,10 +153,18 @@ export default function Page() {
         breadcrumb={['원가계산', '원가마진표']}
         title="메뉴 원가마진표"
         masterSource
-        sub="레시피 원가 기준 메뉴별 원가율 · 플랫폼·할인 시뮬레이션 지원"
+        sub={
+          loading
+            ? '최신 값 반영 중…'
+            : '레시피 원가 기준 메뉴별 원가율 · 플랫폼·할인 시뮬레이션 지원'
+        }
         actions={
           <>
-            <button className="btn" onClick={handleSaveSnapshot} disabled={!stats || !canEdit}>
+            <button
+              className="btn"
+              onClick={handleSaveSnapshot}
+              disabled={!stats || !canEdit || loading}
+            >
               <Icon.plus style={{ width: 13, height: 13 }} /> 추이 저장
             </button>
             <button className="btn" onClick={() => setShowTrend(true)}>

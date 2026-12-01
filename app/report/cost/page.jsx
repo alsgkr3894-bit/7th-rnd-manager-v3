@@ -182,7 +182,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
     },
     {
       initialData: null,
-      keepDataOnReload: false,
+      // 다시 계산하는 동안에도 보던 미리보기를 두고, 보고서 생성만 막는다
+      keepDataOnReload: true,
       mapErrorMessage: err => err.message || '메뉴 가격 데이터를 불러오는 중 오류가 발생했어요.',
       onError: err => {
         // "메뉴 가격 없음"은 빈 DB 안내 메시지이므로 콘솔 에러 제외
@@ -362,7 +363,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
       }
       reportMeta={reportMeta}
       dataError={dataError}
-      isLoading={isLoading}
+      isLoading={isLoading && !data}
+      refreshing={isLoading && Boolean(data)}
       onRetry={reload}
       docFormat={docFormat}
       onExcelExport={handleExcelExport}

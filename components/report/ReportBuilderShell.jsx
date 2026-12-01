@@ -106,6 +106,7 @@ export default function ReportBuilderShell({
   reportMeta = {},
   dataError,
   isLoading = false,
+  refreshing = false,
   docFormat = { pdf: true, excel: false },
   onExcelExport,
   onBeforeGenerate,
@@ -166,7 +167,8 @@ export default function ReportBuilderShell({
             <button
               className="btn primary"
               onClick={handleGenerate}
-              disabled={generating || isLoading}
+              // 옛 값이 출력되지 않게, 다시 계산 중이거나 조회에 실패한 동안은 막는다
+              disabled={generating || isLoading || refreshing || Boolean(safeDataError)}
             >
               <Icon.download style={{ width: 14, height: 14 }} />
               {generating ? '생성 중…' : '보고서 생성'}
@@ -185,7 +187,9 @@ export default function ReportBuilderShell({
           <div className="report-preview-head no-print">
             <div>
               <div className="card-title">미리보기</div>
-              <div className="card-sub">실제 보고서 1쪽 시안 — 옵션 변경 시 자동 갱신</div>
+              <div className="card-sub" role="status">
+                {refreshing ? '최신 값 반영 중…' : '실제 보고서 1쪽 시안 — 옵션 변경 시 자동 갱신'}
+              </div>
             </div>
             <div className="report-paper-meta">
               <span className="mono muted" style={{ fontSize: 12 }}>

@@ -135,7 +135,8 @@ export function useIngredientManageData() {
     setRows,
     prevPriceMap: data?.prevPriceMap ?? null,
     priceDate: data?.priceDate ?? null,
-    loading,
+    // 처음 읽을 때만 로딩으로 알린다 — 다시 불러올 때 탭·안내가 사라졌다 나타나지 않게
+    loading: loading && !data,
     load: reload,
     brokenRefs: data?.brokenRefs ?? [],
     productCodeDupes: data?.productCodeDupes ?? null,

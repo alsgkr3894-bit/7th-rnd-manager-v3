@@ -35,6 +35,8 @@ export default function Page() {
   const [critPct] = useLocalStorage(KEYS.MARGIN_COST_CRIT, 40, normalizeCritPercentSetting);
   const rows = useMemo(() => rawData ?? [], [rawData]);
   const dbError = dbErrorObj?.message ?? null;
+  // 다시 불러오는 동안에는 보던 표를 그대로 둔다
+  const initialLoading = loading && !rawData;
   const stats = useMemo(() => buildAllSummaryStats(rows, critPct), [rows, critPct]);
   const categories = useMemo(() => buildAllSummaryCategories(rows), [rows]);
   const filtered = useMemo(() => filterAllSummaryRows(rows, catFilter), [rows, catFilter]);
@@ -50,19 +52,27 @@ export default function Page() {
         breadcrumb={['원가계산', '종합전메뉴원가']}
         title="종합전메뉴원가"
         masterSource
-        sub="모든 메뉴(피자/1인피자/사이드/세트박스/추가토핑)의 원가를 한 화면에서 비교"
+        sub={
+          loading && !initialLoading
+            ? '최신 값 반영 중…'
+            : '모든 메뉴(피자/1인피자/사이드/세트박스/추가토핑)의 원가를 한 화면에서 비교'
+        }
         actions={
           hasAnyData && (
-            <button className="btn" onClick={() => exportAllSummaryCsv(filtered)}>
+            <button
+              className="btn"
+              onClick={() => exportAllSummaryCsv(filtered)}
+              disabled={loading}
+            >
               <Icon.download style={{ width: 13, height: 13 }} /> 엑셀로 내보내기
             </button>
           )
         }
       />
 
-      {!loading && hasAnyData && <AllSummaryStats stats={stats} />}
+      {!initialLoading && hasAnyData && <AllSummaryStats stats={stats} />}
 
-      {!loading && hasAnyData && (
+      {!initialLoading && hasAnyData && (
         <AllSummaryCategoryFilter
           categories={categories}
           activeCategory={catFilter}
@@ -70,10 +80,10 @@ export default function Page() {
         />
       )}
 
-      {loading && <AllSummaryLoadingSkeleton />}
-      {!loading && !hasAnyData && <AllSummaryEmptyState />}
-      {!loading && hasAnyData && !hasRecipeData && <AllSummaryRecipeNotice />}
-      {!loading && hasAnyData && (
+      {initialLoading && <AllSummaryLoadingSkeleton />}
+      {!initialLoading && !hasAnyData && <AllSummaryEmptyState />}
+      {!initialLoading && hasAnyData && !hasRecipeData && <AllSummaryRecipeNotice />}
+      {!initialLoading && hasAnyData && (
         <AllSummaryTable
           rows={paged}
           page={page}

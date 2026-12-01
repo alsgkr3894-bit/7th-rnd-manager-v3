@@ -74,7 +74,7 @@ describe('margin 훅 분리 구조', () => {
   test('원가마진 쓰기 UI는 viewer에서 먼저 비활성화된다', () => {
     expect(pageSrc).toContain("from '@/hooks/useCurrentRole'");
     expect(pageSrc).toContain('const canEdit = roleReady && isAdmin');
-    expect(pageSrc).toContain('disabled={!stats || !canEdit}');
+    expect(pageSrc).toContain('disabled={!stats || !canEdit || loading}');
     expect(pageSrc).toContain('canEdit={canEdit}');
     expect(actionsSrc).toContain('if (!canEdit) return');
     expect(tableCardSrc).toContain('canEdit={canEdit}');

@@ -83,6 +83,14 @@ jest.unstable_mockModule('@/lib/db', () => ({
   }),
 }));
 
+const emitPriceChange = jest.fn();
+jest.unstable_mockModule('@/lib/price/price-events', () => ({
+  emitPriceChange,
+  emitPriceUpload: emitPriceChange,
+  onPriceChange: jest.fn(),
+  onPriceUpload: jest.fn(),
+}));
+
 jest.unstable_mockModule('@/lib/work-log', () => ({
   logWork: jest.fn().mockResolvedValue(undefined),
 }));
@@ -150,6 +158,21 @@ describe('deleteIngredient cascade (B-15)', () => {
     expect(result.removed).toHaveLength(2);
     expect(result.failures).toEqual([{ id: 999, message: '항목을 찾을 수 없습니다' }]);
     expect(result.removed.every(item => item.cascadeErrors.length === 0)).toBe(true);
+  });
+
+  test('일괄 삭제는 단가 알림을 끝난 뒤 한 번만 보낸다', async () => {
+    stores.cost_ingredients.push({ id: 2, productCode: 'PC-002', ingredientName: '소스' });
+    emitPriceChange.mockClear();
+    await bulkDeleteIngredients([1, 2]);
+    expect(emitPriceChange).toHaveBeenCalledTimes(1);
+  });
+
+  test('지운 것이 없으면 알리지 않고, 단건 삭제는 바로 알린다', async () => {
+    emitPriceChange.mockClear();
+    await bulkDeleteIngredients([999]);
+    expect(emitPriceChange).not.toHaveBeenCalled();
+    await deleteIngredient(1);
+    expect(emitPriceChange).toHaveBeenCalledTimes(1);
   });
 
   test('productCode를 가진 식자재 삭제 시 레시피/세트그룹/엣지도우에 남은 참조를 제거한다', async () => {

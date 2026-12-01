@@ -128,7 +128,8 @@ export function MarginReportBuilderContent({ onReportModeChange }) {
       exportNote="원가마진표 엑셀 출력은 카테고리와 메뉴명만 유지하고, 중분류 컬럼은 제외됩니다."
       reportMeta={reportMeta}
       dataError={dbError}
-      isLoading={loading}
+      isLoading={loading && rows.length === 0}
+      refreshing={loading && rows.length > 0}
       onRetry={load}
       docFormat={docFormat}
       onExcelExport={handleExcelExport}
