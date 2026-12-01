@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useRef, useState } from 'react';
-import { compareRestoredCounts, evaluateRestoreHealth } from '@/lib/backup/restore-health';
 
 /** 복원 전후에 비교할 숫자를 읽는다. 업무 자료 전체를 읽으므로 필요할 때만 불러온다 */
 async function readMetrics() {
@@ -30,10 +29,13 @@ export function useRestoreHealth() {
     const run = (runRef.current += 1);
     setState({ phase: 'running' });
     try {
-      const [{ readSyncState }, after] = await Promise.all([
-        import('@/lib/backup/restore-health-data'),
-        readMetrics(),
-      ]);
+      const [{ readSyncState }, { compareRestoredCounts, evaluateRestoreHealth }, after] =
+        await Promise.all([
+          import('@/lib/backup/restore-health-data'),
+          // 판정 코드도 검사할 때 받는다 — 복원 화면의 첫 로딩을 늘리지 않는다
+          import('@/lib/backup/restore-health'),
+          readMetrics(),
+        ]);
       const syncState = await readSyncState();
       if (run !== runRef.current) return;
       const { backupStores, counts, errors } = appliedRef.current;
