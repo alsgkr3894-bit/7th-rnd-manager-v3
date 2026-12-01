@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useVisibilityRefresh } from '@/hooks/useVisibilityRefresh';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -37,6 +37,12 @@ export default function Page() {
   const [repairingOrphanMenus, setRepairingOrphanMenus] = useState(false);
   const { showConfirm, confirmElement } = useConfirmDialog();
   const { isAdmin } = useCurrentRole();
+
+  // 통합 이슈함·출시 준비 탭의 ?menuCode= 링크: 그 메뉴를 검색해 둔다(영양 목록은 사이즈를 합친 코드)
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('menuCode');
+    if (code) setMenuSearch(code.replace(/-(?:L|R)$/i, ''));
+  }, []);
 
   const { data, loading, error, reload } = useDBLoad(
     async () => {

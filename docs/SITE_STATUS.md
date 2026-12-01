@@ -42,7 +42,7 @@
 
 ## 2. 라우트 및 화면 목록
 
-총 63개 page 파일 (실제 화면 50개 + 리다이렉트 13개). 홈·메뉴마스터·원가계산(허브+공통원가+원가마진+전체원가+추가토핑)·보고서(허브+4종 빌더)·메뉴판매량(허브+분석+업로드+미매칭+설정)·제때(허브+출고+단가+설정)·식자재(허브+관리+사용량)·영양성분(허브+메뉴+알레르기+원산지+표출력)·설정(브랜드·계정·백업·시스템 상태·복원·시스템·서버 불러오기·시제품 복구)·노트(목록+작성+상세+캘린더+보드+일지+시제품+시장조사)·R&D(법인카드+로그인정보) 총 11개 섹션 구성.
+총 64개 page 파일 (실제 화면 51개 + 리다이렉트 13개). 홈·메뉴마스터·원가계산(허브+공통원가+원가마진+전체원가+추가토핑)·보고서(허브+4종 빌더)·메뉴판매량(허브+분석+업로드+미매칭+설정)·제때(허브+출고+단가+설정)·식자재(허브+관리+사용량)·영양성분(허브+메뉴+알레르기+원산지+표출력)·설정(브랜드·계정·백업·시스템 상태·복원·시스템·서버 불러오기·시제품 복구·통합 이슈함)·노트(목록+작성+상세+캘린더+보드+일지+시제품+시장조사)·R&D(법인카드+로그인정보) 총 11개 섹션 구성.
 
 ### 홈 / 인증
 
@@ -122,6 +122,7 @@
 | `/settings/account` | 계정 설정 — 프로필 편집·핀 설정·비밀번호 변경·세션 정보, 멤버 관리·권한 매트릭스(관리자) | `app/settings/account/page.jsx` |
 | `/settings/backup` | 데이터 백업 — JSON 백업 다운로드와 저장 파일 확인, 서버 백업 목록·복원 검증 결과, 백업 이력·핀 고정 | `app/settings/backup/page.jsx` |
 | `/settings/restore` | 데이터 복원 — 백업 JSON 파일 업로드, 영향 스토어 미리보기·충돌 경고 후 복원 실행 | `app/settings/restore/page.jsx` |
+| `/issues` | 통합 이슈함 — 복원·서버 저장·메뉴 레시피·식자재 연결·메뉴 품질·식자재·업로드/백업 경고를 한 목록에 모으고 해당 화면으로 바로 이동 | `app/issues/page.jsx` |
 | `/settings/status` | 시스템 상태 — 인터넷·앱 서버·DB·브라우저 저장소·미전송 작업·백업·복원 검증·디스크·자동 작업을 따로 표시, 진단 파일 내려받기 | `app/settings/status/page.jsx` |
 | `/settings/sync` | 서버 데이터 불러오기 — 서버 DB의 데이터를 이 브라우저로 내려받음, 동기화 상태 확인 | `app/settings/sync/page.jsx` |
 | `/settings/sample-recovery` | 시제품 기록 복구 (사이드바에 없는 내부 화면) | `app/settings/sample-recovery/page.jsx` |
@@ -216,17 +217,17 @@ dbNameFor(brandId): main → 'rnd_manager_v3', 기타 → 'rnd_manager_v3__<bran
 
 ## 4. 상태 관리 및 훅 패턴
 
-총 70개 커스텀 훅 파일(5,611줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
+총 70개 커스텀 훅 파일(5,612줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
 
 ### `hooks/ 디렉터리 전체 현황`
 `hooks/`
 
-총 70개 파일(69 .js + 1 .jsx), 5,611줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
+총 70개 파일(69 .js + 1 .jsx), 5,612줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
 
 ### `useDBLoad — IndexedDB 데이터 로드 패턴`
 `hooks/useDBLoad.js`
 
-fetchFn + options(initialData, deps, enabled, onError, mapErrorMessage, keepDataOnReload) 를 받아 { data, loading, error, errorMessage, reload } 반환. 내부에서 initDB() → fetchFn() 순으로 실행, cancelled 플래그로 언마운트 race condition 방지, reload()는 tick 카운터 증가 방식. keepDataOnReload=true가 기본값(로딩 중에도 기존 데이터 유지). 정의 파일 포함 33개 파일(소비 기준 32개): app 페이지 17곳 + app 내부 hook 4곳 + hooks 5곳 + components 6곳.
+fetchFn + options(initialData, deps, enabled, onError, mapErrorMessage, keepDataOnReload) 를 받아 { data, loading, error, errorMessage, reload } 반환. 내부에서 initDB() → fetchFn() 순으로 실행, cancelled 플래그로 언마운트 race condition 방지, reload()는 tick 카운터 증가 방식. keepDataOnReload=true가 기본값(로딩 중에도 기존 데이터 유지). 정의 파일 포함 34개 파일(소비 기준 33개): app 페이지 18곳 + app 내부 hook 4곳 + hooks 5곳 + components 6곳.
 
 ### `useLocalStorage — SSR 안전 영속 상태`
 `hooks/useLocalStorage.js`
@@ -280,7 +281,7 @@ document.visibilitychange 이벤트에서 visibilityState==='visible' 시 콜백
 
 ### `useDBLoad 적용 현황`
 
-소비 기준 32개 파일에서 사용. app/ 페이지 직접 사용 17곳(cost, ingredient, jette, menu-master, menu-sales, nutrition, report, settings/account|backup|restore|system 등), app 내부 hook 4곳, hooks/ 5곳(useIngredientPriceData, 메뉴 이름 집합 훅 등), components/ 6곳(SuppliersView, CommonManageView, menu-master 4곳). useIngredientPriceData는 useDBLoad + useVisibilityRefresh를 조합한 파생 데이터 훅 패턴의 대표 사례.
+소비 기준 33개 파일에서 사용. app/ 페이지 직접 사용 18곳(cost, ingredient, issues, jette, menu-master, menu-sales, nutrition, report, settings/account|backup|restore|system 등), app 내부 hook 4곳, hooks/ 5곳(useIngredientPriceData, 메뉴 이름 집합 훅 등), components/ 6곳(SuppliersView, CommonManageView, menu-master 4곳). useIngredientPriceData는 useDBLoad + useVisibilityRefresh를 조합한 파생 데이터 훅 패턴의 대표 사례.
 
 ### `useCurrentRole — 권한 상태 관리`
 `hooks/useCurrentRole.js`
@@ -515,7 +516,7 @@ isAdmin 아닌 경우 편집 불가(권한 가드). 브랜드 추가/수정 폼(
 
 ## 8. 테스트 및 QA 현황
 
-Jest 단위 테스트 527개 파일(lib 488, hooks 23, scripts 14), QA 명령 7종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA, qa:screens 실데이터 전 화면 검사) + 문서 수치 검증(audit:docs)·화면 크기 예산(audit:bundle)·배포 전 검사(check:release). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
+Jest 단위 테스트 528개 파일(lib 489, hooks 23, scripts 14), QA 명령 7종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA, qa:screens 실데이터 전 화면 검사) + 문서 수치 검증(audit:docs)·화면 크기 예산(audit:bundle)·배포 전 검사(check:release). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
 
 ### Jest 단위 테스트 — lib
 `__tests__/lib/`

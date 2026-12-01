@@ -53,6 +53,8 @@ export function useIngredientManagePageState() {
       if (queryParam) setSearch(queryParam);
       // 강조 대상은 한 쌍으로 바꿔야 직전 대상이 함께 남지 않는다.
       if (highlightParam || productCodeParam) {
+        // 태그 필터가 남아 있으면 강조할 행이 목록에서 빠질 수 있다
+        setTagFilter('all');
         setHighlightId(highlightParam);
         setHighlightProductCode(productCodeParam);
       }

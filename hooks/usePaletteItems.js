@@ -29,6 +29,7 @@ export const PALETTE_STATIC_ITEMS = [
   { kind: 'menu', label: '시스템 설정', href: '/settings/system' },
   { kind: 'menu', label: '데이터 백업', href: '/settings/backup' },
   { kind: 'menu', label: '시스템 상태', href: '/settings/status' },
+  { kind: 'menu', label: '통합 이슈함', href: '/issues' },
   { kind: 'action', label: '제때판매가 업로드', href: '/menu-sales/upload', requiresEdit: true },
   { kind: 'action', label: '새 테스트 노트 작성', href: '/note/write', requiresEdit: true },
   { kind: 'action', label: '새 샘플 작성', href: '/note/write?type=sample', requiresEdit: true },
