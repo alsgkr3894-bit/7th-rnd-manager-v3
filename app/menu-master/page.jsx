@@ -30,11 +30,7 @@ import {
 } from '@/lib/menu-master/recipe-summary';
 import { buildRecipeIssues } from '@/lib/menu-master/recipe-issues';
 import { isRecipeSummaryExcludedFromTracking } from '@/lib/menu-master/recipe-issues';
-import {
-  normalizeMenuCodeCategories,
-  normalizePersonalPizzaCodes,
-} from '@/lib/menu-master/normalize';
-import { splitEdgeMenuSizes } from '@/lib/menu-master/edge-size-split';
+import { runMenuMasterNormalizers } from '@/lib/menu-master/load-normalizers';
 import {
   buildMenuReadinessMap,
   buildNutritionLinkedMenuCodeSet,
@@ -92,13 +88,7 @@ export default function Page() {
 
   const { data, loading, error, reload } = useDBLoad(
     async () => {
-      await normalizePersonalPizzaCodes().catch(e =>
-        console.warn('[menu-master] 코드 정규화 실패', e)
-      );
-      await normalizeMenuCodeCategories().catch(e =>
-        console.warn('[menu-master] 코드 분류 정규화 실패', e)
-      );
-      await splitEdgeMenuSizes().catch(e => console.warn('[menu-master] 엣지 사이즈 분리 실패', e));
+      await runMenuMasterNormalizers();
       const nextRows = await getAllMenuMaster();
       let nextRecipeSummaryMap = new Map();
       try {
@@ -131,6 +121,8 @@ export default function Page() {
   const recipeSummaryMap = data?.recipeSummaryMap ?? EMPTY_RECIPE_SUMMARY_MAP;
   const nutritionLinkedCodes = data?.nutritionLinkedCodes ?? EMPTY_NUTRITION_LINKED_CODES;
   const menuAllergenMap = data?.menuAllergenMap ?? EMPTY_MENU_ALLERGEN_MAP;
+  // 다시 불러오는 동안에는 보던 화면을 그대로 둔다 — 뼈대·"로딩 중"은 처음 한 번만
+  const initialLoading = loading && !data;
   useVisibilityRefresh(reload);
   useEffect(() => onPriceChange(reload), [reload]);
 
@@ -236,7 +228,7 @@ export default function Page() {
         breadcrumb={['메뉴', '메뉴 마스터']}
         title="메뉴 마스터"
         sub={
-          loading
+          initialLoading
             ? '로딩 중…'
             : `총 ${rows.length}개 · 원가·영양·원산지·알레르기 전 모듈의 기준 데이터`
         }
@@ -259,7 +251,7 @@ export default function Page() {
 
       <MenuRecipeOrphanBanner isViewer={isViewer} />
 
-      {!loading && (
+      {!initialLoading && (
         <MenuDiscontinuedIngredientBanner
           rows={rows}
           recipeSummaryMap={recipeSummaryMap}
@@ -281,7 +273,7 @@ export default function Page() {
         recipeNeedsCheck={recipeNeedsCheck}
       />
 
-      {loading && <MenuMasterLoadingTable />}
+      {initialLoading && <MenuMasterLoadingTable />}
 
       {!loading && error && (
         <div
@@ -295,7 +287,7 @@ export default function Page() {
         </div>
       )}
 
-      {!loading && rows.length === 0 && (
+      {!initialLoading && rows.length === 0 && (
         <MenuMasterEmptyState
           isMain={isMain}
           isViewer={isViewer}
@@ -343,14 +335,14 @@ export default function Page() {
               rows={rows}
               recipeSummaryMap={recipeSummaryMap}
               readinessMap={readinessMap}
-              loading={readinessLoading}
+              loading={readinessLoading && readinessMap.size === 0}
               isViewer={isViewer}
               onEdit={openEdit}
             />
           ) : viewMode === 'readiness' ? (
             <MenuReadinessPanel
               readinessMap={readinessMap}
-              loading={readinessLoading}
+              loading={readinessLoading && readinessMap.size === 0}
               catFilter={catFilter}
               isViewer={isViewer}
               onEdit={openEdit}
