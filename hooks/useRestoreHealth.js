@@ -34,6 +34,7 @@ export function useRestoreHealth() {
         import('@/lib/backup/restore-health-data'),
         readMetrics(),
       ]);
+      const syncState = await readSyncState();
       if (run !== runRef.current) return;
       const { backupStores, counts, errors } = appliedRef.current;
       const result = evaluateRestoreHealth({
@@ -41,7 +42,7 @@ export function useRestoreHealth() {
         errors,
         before: beforeRef.current,
         after,
-        ...readSyncState(),
+        ...syncState,
       });
       setState({ phase: 'done', result });
     } catch (error) {

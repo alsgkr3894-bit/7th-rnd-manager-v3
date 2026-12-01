@@ -150,6 +150,15 @@ describe('복원 화면 연결', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  test('서버 상태는 쌓인 작업을 보낸 뒤에 읽는다', () => {
+    const data = read('lib/backup/restore-health-data.js');
+    expect(data.indexOf('await drainServerStoreSyncQueue()')).toBeGreaterThan(0);
+    expect(data.indexOf('await drainServerStoreSyncQueue()')).toBeLessThan(
+      data.indexOf('sync: getServerStoreSyncStatus()')
+    );
+    expect(read('hooks/useRestoreHealth.js')).toContain('await readSyncState()');
+  });
+
   test('검사 실패는 복원 결과와 따로 알린다', () => {
     const panel = read('components/settings/restore/RestoreHealthPanel.jsx');
     expect(panel).toContain('검사 못 함 — 복원 결과와는 별개입니다');
