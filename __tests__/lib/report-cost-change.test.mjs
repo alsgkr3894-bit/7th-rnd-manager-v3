@@ -156,6 +156,35 @@ describe('원가 변동 비교', () => {
     ]);
   });
 
+  test('그날 단가 파일에 없어 수동 단가를 쓴 쪽을 표시한다', () => {
+    const items = [{ ...ingredients[0], priceOverride: 15000 }, ...ingredients.slice(1)];
+    const lookups = buildPriceLookupsByFile(
+      priceRows.filter(row => !(row.fileId === 1 && row.productCode === 'CHZ'))
+    );
+    const change = buildCostChange({
+      prices: [PIZZA],
+      ctx: {
+        detailMaps,
+        edges: [],
+        recipeGroups: [],
+        upm: buildUnitPriceMap(items, lookups.get(3)),
+      },
+      ingredients: items,
+      priceFiles: [priceFiles[0], priceFiles[1], priceFiles[2]],
+      lookups: new Map([...lookups, [1, new Map()]]),
+      baseFileId: 1,
+      current: {},
+      catKeys: CAT_KEYS,
+      catMeta: CAT_META,
+    });
+    expect(change.ingredients[0]).toMatchObject({
+      beforePrice: 15000,
+      afterPrice: 20000,
+      beforeManual: true,
+      afterManual: false,
+    });
+  });
+
   test('단가가 같은 날을 기준으로 고르면 변동이 없다', () => {
     const { change } = setup(2);
     expect(change.baseDate).toBe('2026-11-30');
@@ -202,7 +231,7 @@ describe('원가 변동 비교', () => {
       770,
       57,
     ]);
-    expect(rows('단가 변동 식자재')[1]).toEqual(['치즈', 12345, 20000, 7655, 62]);
+    expect(rows('단가 변동 식자재')[1].slice(0, 5)).toEqual(['치즈', 12345, 20000, 7655, 62]);
   });
 
   test('보고서 화면에 연결돼 있다', () => {

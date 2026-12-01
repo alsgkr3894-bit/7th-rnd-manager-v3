@@ -92,8 +92,12 @@ export function CostReportChangeSection({ change, cats }) {
               {change.ingredients.map(item => (
                 <tr key={item.key}>
                   <td style={{ fontWeight: 700 }}>{item.name}</td>
-                  <td className="num right muted">{formatNumber(item.beforePrice)}원</td>
-                  <td className="num right">{formatNumber(item.afterPrice)}원</td>
+                  <td className="num right muted">
+                    {formatNumber(item.beforePrice)}원{item.beforeManual && ' (수동)'}
+                  </td>
+                  <td className="num right">
+                    {formatNumber(item.afterPrice)}원{item.afterManual && ' (수동)'}
+                  </td>
                   <td className="num right" style={toneOf(item.delta)}>
                     {signed(item.delta)}원
                     {item.deltaPct != null && ` (${signed(item.deltaPct, 1)}%)`}
@@ -107,7 +111,8 @@ export function CostReportChangeSection({ change, cats }) {
 
       <p className="muted" style={{ fontSize: 11, marginTop: 8 }}>
         현재 레시피에 기준일의 제때 단가를 넣어 계산한 값입니다. 수동으로 입력한 단가와 레시피를
-        고친 내용은 이 비교에 나타나지 않습니다.
+        고친 내용은 이 비교에 나타나지 않습니다. (수동) 표시는 그날 단가 파일에 없어 지금 입력된
+        수동 단가를 쓴 값입니다.
         {aligned.length > 0 &&
           ` 두 날짜 중 한쪽에만 단가가 있는 식자재 ${aligned.length}개(${aligned.slice(0, 5).join(', ')}${aligned.length > 5 ? ' 등' : ''})는 변동이 없는 것으로 계산했습니다.`}
       </p>
