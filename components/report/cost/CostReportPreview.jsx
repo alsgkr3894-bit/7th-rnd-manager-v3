@@ -24,6 +24,8 @@ export function CostReportPreview({
   riskMenus,
   diagnostics,
   viewLabel,
+  costChange,
+  cats,
 }) {
   const { spacedDateLabel, profileName } = useReportGeneratedMeta();
   const brandName = useActiveBrandName();
@@ -88,6 +90,8 @@ export function CostReportPreview({
             activeCats={activeCats}
             riskMenus={riskMenus}
             diagnostics={diagnostics}
+            costChange={costChange}
+            cats={cats}
           />
           {opts.recipeAppendix && recipeSections.length > 0 && (
             <div className="recipe-print-appendix">

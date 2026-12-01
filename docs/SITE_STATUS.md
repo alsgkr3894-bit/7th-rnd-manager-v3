@@ -516,7 +516,7 @@ isAdmin 아닌 경우 편집 불가(권한 가드). 브랜드 추가/수정 폼(
 
 ## 8. 테스트 및 QA 현황
 
-Jest 단위 테스트 529개 파일(lib 490, hooks 23, scripts 14), QA 명령 7종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA, qa:screens 실데이터 전 화면 검사) + 문서 수치 검증(audit:docs)·화면 크기 예산(audit:bundle)·배포 전 검사(check:release). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
+Jest 단위 테스트 530개 파일(lib 491, hooks 23, scripts 14), QA 명령 7종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA, qa:screens 실데이터 전 화면 검사) + 문서 수치 검증(audit:docs)·화면 크기 예산(audit:bundle)·배포 전 검사(check:release). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
 
 ### Jest 단위 테스트 — lib
 `__tests__/lib/`

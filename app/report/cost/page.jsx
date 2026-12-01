@@ -10,6 +10,9 @@ import { showToast } from '@/components/Toast';
 import { exportCostXlsx } from '@/lib/report/export-cost-xlsx';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { getAllMenuPrices } from '@/lib/cost/menu-price/store';
+import { getAll, hasStore } from '@/lib/db';
+import { getPriceFiles } from '@/lib/price';
+import { buildCostChange, buildPriceLookupsByFile } from '@/lib/report/cost-change';
 import { buildUnitPriceMap } from '@/lib/recipe';
 import { getAllIngredients } from '@/lib/ingredient';
 import { getAllEdges } from '@/lib/cost/edge-dough';
@@ -123,6 +126,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
       perCategory: true,
       riskList: false,
       recipeAppendix: false,
+      // 원가 변동 비교는 달라진 메뉴가 있을 때만 표가 나온다
+      costChange: true,
       recipePagePerMenu: true,
       recipeSelection: {},
     },
@@ -133,6 +138,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
     }
   );
   const [viewTab, setViewTab] = useState('report');
+  // 원가 변동 비교의 기준 단가 파일 — 비우면 자동(단가가 달랐던 가장 최근 날)
+  const [costChangeBaseId, setCostChangeBaseId] = useState('');
   const strictPostingEnabled = useSettingValue('strictPosting') === 'on';
 
   const {
@@ -142,16 +149,28 @@ function CostReportBuilderContent({ onReportModeChange }) {
     reload,
   } = useDBLoad(
     async () => {
-      const [prices, ingredients, recipeMaps, edges, latestPriceLookup, recipeGroups, masters] =
-        await Promise.all([
-          getAllMenuPrices(),
-          getAllIngredients(),
-          loadMenuRecipeMaps(),
-          getAllEdges(),
-          buildLatestPriceLookup(),
-          getAllRecipeGroups(),
-          getAllMenuMaster(),
-        ]);
+      const [
+        prices,
+        ingredients,
+        recipeMaps,
+        edges,
+        latestPriceLookup,
+        recipeGroups,
+        masters,
+        priceFiles,
+        priceRows,
+      ] = await Promise.all([
+        getAllMenuPrices(),
+        getAllIngredients(),
+        loadMenuRecipeMaps(),
+        getAllEdges(),
+        buildLatestPriceLookup(),
+        getAllRecipeGroups(),
+        getAllMenuMaster(),
+        // 원가 변동 비교용 — 못 읽어도 보고서는 그대로 보여 준다
+        getPriceFiles().catch(() => []),
+        hasStore('price_rows') ? getAll('price_rows').catch(() => []) : [],
+      ]);
 
       if (prices.length === 0) {
         throw new Error('메뉴 가격 데이터가 없어요. 원가계산 → 판매가를 먼저 등록해 주세요.');
@@ -178,7 +197,14 @@ function CostReportBuilderContent({ onReportModeChange }) {
         // 단종 메뉴의 레시피는 남아 있어도 레시피 출력·엑셀에 내지 않는다
         excludeMenuCodes: discontinuedCodes,
       });
-      return { prices, ctx, recipeRows };
+      return {
+        prices,
+        ctx,
+        recipeRows,
+        ingredients,
+        priceFiles,
+        priceLookups: buildPriceLookupsByFile(priceRows),
+      };
     },
     {
       initialData: null,
@@ -210,6 +236,31 @@ function CostReportBuilderContent({ onReportModeChange }) {
     }
     return buildCostReportData(data.prices, data.ctx, CAT_KEYS, CAT_META);
   }, [data?.prices, data?.ctx]);
+
+  const costChange = useMemo(() => {
+    if (!opts.costChange || !data?.ctx) return null;
+    try {
+      return buildCostChange({
+        prices: data.prices,
+        ctx: data.ctx,
+        ingredients: data.ingredients,
+        priceFiles: data.priceFiles,
+        lookups: data.priceLookups,
+        baseFileId: data.priceFiles.find(file => String(file.id) === costChangeBaseId)?.id,
+        current: costByCategory,
+        catKeys: CAT_KEYS,
+        catMeta: CAT_META,
+      });
+    } catch (err) {
+      console.warn('[cost report] 원가 변동 비교 계산 실패', err);
+      return null;
+    }
+  }, [opts.costChange, data, costByCategory, costChangeBaseId]);
+  // 엑셀에는 화면과 같이 선택한 카테고리의 메뉴만 넣는다
+  const costChangeForExport = useMemo(
+    () => costChange && { ...costChange, menus: costChange.menus.filter(m => cats[m.catId]) },
+    [costChange, cats]
+  );
 
   const periodLabel = PERIOD_LABEL;
 
@@ -346,7 +397,13 @@ function CostReportBuilderContent({ onReportModeChange }) {
   }, [strictPostingEnabled, strictPostingIssues]);
 
   const handleExcelExport = () =>
-    exportCostXlsx(periodLabel, activeCats, selectedRecipeRows, riskThreshold).catch(err =>
+    exportCostXlsx(
+      periodLabel,
+      activeCats,
+      selectedRecipeRows,
+      riskThreshold,
+      costChangeForExport
+    ).catch(err =>
       showToast('엑셀 내보내기 실패: ' + (err?.message || '알 수 없는 오류'), 'error')
     );
 
@@ -385,6 +442,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
             onRecipeMenuChange={updRecipeMenuChange}
             onRecipeGroupSelectAll={updRecipeGroupSelectAll}
             onRecipePagePerMenu={updRecipePagePerMenu}
+            costChange={costChange}
+            onCostChangeBase={setCostChangeBaseId}
           />
         </>
       }
@@ -405,6 +464,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
           riskMenus={riskMenus}
           diagnostics={diagnostics}
           viewLabel={viewLabel}
+          costChange={costChange}
+          cats={cats}
         />
       }
     />
