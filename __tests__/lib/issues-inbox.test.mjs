@@ -36,7 +36,8 @@ describe('통합 이슈함 항목', () => {
 
   test('식자재에 없는 제품코드는 판매 중인 메뉴·공통묶음·엣지에서 찾는다', () => {
     const refs = findBrokenRecipeRefs({
-      ingredients: [{ productCode: 'a1' }],
+      // 제품코드 없는 수동 식자재는 id로 연결된다
+      ingredients: [{ id: 1, productCode: 'a1' }, { id: 105 }],
       menuMasters: [
         { menuCode: 'M1', menuName: '판매중' },
         { menuCode: 'M2', status: 'discontinued' },
@@ -48,6 +49,7 @@ describe('통합 이슈함 항목', () => {
         { id: 3, menuCode: 'M3', components: [{ productCode: 'Z9' }] },
         { id: 4, menuCode: 'GONE', components: [{ productCode: 'Z9' }] },
         { id: 5, menuCode: 'M1', components: [{ ingredientName: '코드 없음' }] },
+        { id: 6, menuCode: 'M1', components: [{ productCode: '105' }] },
       ],
       recipeGroups: [{ id: 7, name: '묶음', ingredients: [{ productCode: 'Z9' }] }],
       edges: [{ id: 8, edgeType: '치즈', size: 'L', components: [{ productCode: 'Z9' }] }],
@@ -88,6 +90,7 @@ describe('통합 이슈함 항목', () => {
       'missing-allergen',
     ]);
     expect(items[1].href).toBe('/nutrition/menu?menuCode=P-1-L');
+    expect(items[1].detail).toContain('+ 버튼으로 추가');
   });
 
   test('식자재는 행마다 한 항목이고 단가 변동만 있으면 참고로 둔다', () => {
