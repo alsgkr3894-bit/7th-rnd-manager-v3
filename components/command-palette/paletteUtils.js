@@ -1,5 +1,6 @@
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 import { SAMPLE_RECORD_LABEL } from '@/lib/sample/constants';
+import { chosungQuery, toChosung } from '@/lib/search/hangul';
 
 /** 검색어 없을 때 기본 목록에 노출하는 최대 항목 수 */
 export const DEFAULT_RESULT_LIMIT = 9;
@@ -9,6 +10,7 @@ export const PALETTE_GROUPS = [
   { kind: 'sample', label: SAMPLE_RECORD_LABEL },
   { kind: 'note', label: '메뉴개발 노트' },
   { kind: 'ingredient', label: '식자재' },
+  { kind: 'menuRecord', label: '메뉴마스터 메뉴' },
   { kind: 'menu', label: '메뉴' },
   { kind: 'action', label: '빠른 작업' },
   { kind: 'work', label: '최근 작업' },
@@ -20,6 +22,7 @@ export const PALETTE_ICON_STYLE = {
   note: { bg: 'var(--warn-soft)', color: 'var(--warn)' },
   ingredient: { bg: 'var(--positive-soft)', color: 'var(--positive)' },
   menu: { bg: 'var(--accent-soft)', color: 'var(--accent-text)' },
+  menuRecord: { bg: 'var(--accent-soft)', color: 'var(--accent-text)' },
   action: { bg: 'var(--note-ico-bg)', color: 'var(--note-ico-color)' },
   work: { bg: 'var(--surface-2)', color: 'var(--text-2)' },
   nav: { bg: 'var(--accent-soft)', color: 'var(--accent-text)' },
@@ -83,7 +86,7 @@ export function isSearchingQuery(query) {
 }
 
 /**
- * 검색 중이면 label/sub 부분일치, 아니면 기본 항목 상위 N개.
+ * 검색 중이면 label/sub 부분일치(자음만 입력하면 이름의 초성도 비교), 아니면 기본 항목 상위 N개.
  * @param {object[]} searchableItems 검색 대상(기본 항목 + 최근 작업)
  * @param {object[]} defaultItems 검색어 없을 때 보여줄 기본 항목
  * @param {string} query
@@ -91,10 +94,15 @@ export function isSearchingQuery(query) {
 export function filterPaletteItems(searchableItems, defaultItems, query) {
   if (!isSearchingQuery(query)) return asObjectArray(defaultItems).slice(0, DEFAULT_RESULT_LIMIT);
   const needle = normalizeQuery(query);
-  return asObjectArray(searchableItems).filter(
-    x =>
-      normalizeQuery(x.label).includes(needle) || (x.sub && normalizeQuery(x.sub).includes(needle))
-  );
+  const initials = chosungQuery(needle);
+  return asObjectArray(searchableItems).filter(x => {
+    const label = normalizeQuery(x.label);
+    return (
+      label.includes(needle) ||
+      (x.sub && normalizeQuery(x.sub).includes(needle)) ||
+      (initials !== null && toChosung(label).includes(initials))
+    );
+  });
 }
 
 /** 그룹(PALETTE_GROUPS) 순서로 평탄화 — 실제 렌더 순서와 동일 */

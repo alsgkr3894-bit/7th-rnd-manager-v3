@@ -4,9 +4,10 @@ import { COST_COMMON_GROUPS_ROUTE, COST_MARGIN_ROUTE, MENU_MASTER_ROUTE } from '
 import { MENU_SALES_ANALYSIS_ROUTE } from '@/lib/sales/navigation';
 import { asDisplayText, asObjectArray, clampInteger } from '@/lib/ui/prop-guards';
 import { isRoleItemVisible } from '@/lib/navigation/role-visibility';
+import { menuMasterHref } from '@/lib/menu-master/links';
 
 const CACHE_TTL = 30_000;
-let _cache = { notes: null, samples: null, ingredients: null, at: 0 };
+let _cache = { notes: null, samples: null, ingredients: null, menus: null, at: 0 };
 
 export const PALETTE_STATIC_ITEMS = [
   { kind: 'menu', label: '홈', href: '/' },
@@ -59,6 +60,22 @@ export function isPaletteItemVisibleForRole(item, canEdit = false) {
   return isRoleItemVisible(item, canEdit);
 }
 
+/** 판매 중인 메뉴만 — 단종·숨김은 목록에서도 따로 봐야 하는 항목이다 */
+export function mapPaletteMenus(menus) {
+  const byCode = new Map();
+  for (const menu of asObjectArray(menus)) {
+    const menuCode = asDisplayText(menu.menuCode);
+    if (!menuCode || menu.status === 'discontinued' || menu.hidden === true) continue;
+    byCode.set(menuCode, {
+      kind: 'menuRecord',
+      label: asDisplayText(menu.menuName, menuCode),
+      sub: [asDisplayText(menu.category), menuCode].filter(Boolean).join(' · '),
+      href: menuMasterHref(menuCode),
+    });
+  }
+  return [...byCode.values()];
+}
+
 function detailPath(basePath, id) {
   const safeId = asDisplayText(id);
   return safeId ? `${basePath}/${safeId}` : basePath;
@@ -69,6 +86,7 @@ export function usePaletteItems(open, { canEdit = false } = {}) {
   const [noteItems, setNoteItems] = useState(() => _cache.notes || []);
   const [sampleItems, setSampleItems] = useState(() => _cache.samples || []);
   const [ingredientItems, setIngredientItems] = useState(() => _cache.ingredients || []);
+  const [menuItems, setMenuItems] = useState(() => _cache.menus || []);
   const loadedRef = useRef(false);
 
   useEffect(() => {
@@ -153,12 +171,27 @@ export function usePaletteItems(open, { canEdit = false } = {}) {
         if (alive) console.warn('[palette] 식자재 로드 실패:', e);
       });
 
+    import('@/lib/menu-master')
+      .then(({ getAllMenuMaster }) => getAllMenuMaster())
+      .then(menus => {
+        if (!alive) return;
+        _cache.menus = mapPaletteMenus(menus);
+        setMenuItems(_cache.menus);
+      })
+      .catch(e => {
+        if (alive) console.warn('[palette] 메뉴 로드 실패:', e);
+      });
+
     return () => {
       alive = false;
     };
   }, [open]);
 
-  return [...PALETTE_STATIC_ITEMS, ...noteItems, ...sampleItems, ...ingredientItems].filter(item =>
-    isPaletteItemVisibleForRole(item, canEdit)
-  );
+  return [
+    ...PALETTE_STATIC_ITEMS,
+    ...noteItems,
+    ...sampleItems,
+    ...ingredientItems,
+    ...menuItems,
+  ].filter(item => isPaletteItemVisibleForRole(item, canEdit));
 }

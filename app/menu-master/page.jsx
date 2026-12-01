@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { usePagination } from '@/hooks/usePagination';
 import { showToast } from '@/components/Toast';
@@ -40,6 +40,8 @@ import { MenuDataQualityPanel } from '@/components/menu-master/MenuDataQualityPa
 import { MenuReadinessPanel } from '@/components/menu-master/MenuReadinessPanel';
 import { useMenuMasterActions } from './useMenuMasterActions';
 import { exportMenuMasterCsv } from './menuMasterExport';
+import { MenuMasterUrlSync } from './MenuMasterUrlSync';
+import { planMenuLink } from '@/lib/menu-master/links';
 
 // 7번가(main) 전용 피자 카테고리 프리셋. 다른 브랜드는 빈 프리셋 → 자유 입력,
 // 칩·통계는 실제 데이터에 존재하는 카테고리에서 동적으로 도출한다.
@@ -62,7 +64,7 @@ const EMPTY_MENU_ALLERGEN_MAP = new Map();
 /* ── 메인 페이지 ── */
 export default function Page() {
   const isMain = useIsMainBrand();
-  const { isViewer } = useCurrentRole();
+  const { isViewer, ready: roleReady } = useCurrentRole();
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'issues' | 'readiness' | 'quality'
   // 품질 점검 탭을 열 때 미리 걸어 둘 진단 종류(단종 식자재 배너에서 열면 그 종류만 보인다)
   const [qualityKind, setQualityKind] = useState('all');
@@ -175,6 +177,23 @@ export default function Page() {
     setEditRow(row);
   }
 
+  // 통합 검색·통합 이슈함에서 온 링크: 목록에서 그 메뉴만 보이게 하고, 위치가 있으면 수정 창을 연다
+  function handleMenuLink(query) {
+    const plan = planMenuLink({ query, rows, canEdit: !isViewer, editRow, addOpen });
+    if (!plan.found) {
+      showToast(`메뉴코드 ${plan.menuCode}를 찾지 못했습니다`, 'error');
+      return;
+    }
+    setViewMode('list');
+    setStatusFilter('all');
+    setCatFilter('all');
+    setSubFilter('all');
+    setSearch(plan.menuCode);
+    if (plan.row.hidden) setShowHidden(true);
+    if (plan.blocked) showToast('열려 있는 입력 창을 닫은 뒤 다시 눌러 주세요', 'warn');
+    else if (plan.openFocus) openEdit(plan.row, plan.openFocus);
+  }
+
   // 숨김 처리한 메뉴는 상단 통계/상태 탭 개수에서도 제외한다(완전 숨김 의도).
   const active = visibleRows.filter(r => r.status === 'active');
   const discontinued = visibleRows.filter(r => r.status === 'discontinued');
@@ -224,6 +243,9 @@ export default function Page() {
 
   return (
     <main className="main">
+      <Suspense fallback={null}>
+        <MenuMasterUrlSync ready={Boolean(data) && roleReady} onLink={handleMenuLink} />
+      </Suspense>
       <PageHeader
         breadcrumb={['메뉴', '메뉴 마스터']}
         title="메뉴 마스터"

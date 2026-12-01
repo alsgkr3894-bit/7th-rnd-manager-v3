@@ -26,7 +26,7 @@ export function PaletteKindIcon({ kind, item }) {
   if (kind === 'sample') return item.hasPhoto ? '📷' : '🧪';
   if (kind === 'note') return STATUS_ICON[item.status] || '📝';
   if (kind === 'ingredient') return <Icon.tag style={SMALL_ICON} />;
-  if (kind === 'menu') return <Icon.chevRight style={SMALL_ICON} />;
+  if (kind === 'menu' || kind === 'menuRecord') return <Icon.chevRight style={SMALL_ICON} />;
   if (kind === 'work') return <Icon.note style={SMALL_ICON} />;
   if (kind === 'nav') {
     const I = Icon[item.icon] || Icon.chevRight;

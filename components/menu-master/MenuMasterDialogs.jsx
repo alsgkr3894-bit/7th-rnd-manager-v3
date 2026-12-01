@@ -54,6 +54,8 @@ export function MenuMasterDialogs({
     <>
       {!isViewer && editRow && (
         <MenuMasterEditModal
+          // 다른 메뉴로 바뀌면 새로 연다 — 창이 처음 복사해 둔 값이 남으면 엉뚱한 값이 저장된다
+          key={editRow.id ?? editRow.menuCode}
           row={editRow}
           isNew={false}
           onSave={onSaveRow}

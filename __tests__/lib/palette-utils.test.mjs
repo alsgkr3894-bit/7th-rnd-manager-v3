@@ -128,6 +128,7 @@ describe('groupPaletteItems / buildPaletteNavItems', () => {
       'sample',
       'note',
       'ingredient',
+      'menuRecord',
       'menu',
       'action',
       'work',
