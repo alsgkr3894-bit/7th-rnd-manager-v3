@@ -139,7 +139,17 @@ describe('pruneBackups — 보관 개수 상한', () => {
     const unrelated = join(tempDir, '사용자메모.txt');
     writeFileSync(unrelated, '삭제하면 안 됨');
 
-    const result = pruneBackups(tempDir);
+    // 개발 PC의 .env에서 DB_BACKUP_KEEP를 별도로 지정해도 이 테스트는
+    // 제품 기본값(14개)을 검증해야 한다.
+    const originalKeep = process.env.DB_BACKUP_KEEP;
+    delete process.env.DB_BACKUP_KEEP;
+    let result;
+    try {
+      result = pruneBackups(tempDir);
+    } finally {
+      if (originalKeep === undefined) delete process.env.DB_BACKUP_KEEP;
+      else process.env.DB_BACKUP_KEEP = originalKeep;
+    }
 
     expect(result).toMatchObject({ keep: 14, remaining: 14 });
     expect(result.removed).toEqual(['rnd_local-02.dump', 'rnd_local-01.dump', 'rnd_local-00.dump']);
