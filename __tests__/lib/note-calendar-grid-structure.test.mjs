@@ -166,6 +166,9 @@ describe('note calendar grid structure', () => {
     expect(itemSource).toContain('SCHEDULE_COLORS');
     expect(itemSource).toContain('STATUS_COLORS');
     expect(itemSource).toContain('STATUS_BORDER');
+    expect(itemSource).not.toMatch(/\bborder:\s*['"`]/);
+    expect(itemSource).toContain("borderTop: '1px solid transparent'");
+    expect(itemSource).toContain('borderLeft: `2px solid ${color.border}`');
 
     expect(workLogDotsSource).toContain('export function WorkLogDots');
     expect(workLogDotsSource).toContain('WORK_LOG_TYPES');
