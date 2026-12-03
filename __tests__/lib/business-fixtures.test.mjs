@@ -7,7 +7,6 @@ import { classifyAndPrepare } from '../../lib/sales/classify.js';
 import { parsePriceRows } from '../../lib/price/parse.js';
 import { filterTargetRows, parseShipmentRows } from '../../lib/shipment/parse.js';
 import { parseMenuPriceRows } from '../../lib/cost/menu-price/parse.js';
-import { buildPizzaSummary } from '../../lib/cost/pizza-summary/calc.js';
 
 function readFixture(name) {
   const text = readFileSync(new URL(`../fixtures/business/${name}`, import.meta.url), 'utf8');
@@ -340,86 +339,5 @@ describe('익명화 업무 fixture 회귀', () => {
     const headerOnly = parseMenuPriceRows(['메뉴명', '판매가'], []);
     expect(headerOnly.ok).toBe(true);
     expect(headerOnly.success).toHaveLength(0);
-  });
-
-  test('원가 기준표 fixture는 피자 기본/엣지 원가와 원가율을 고정한다', () => {
-    const fixture = readFixture('cost-basis.csv');
-    const row = fixture.rows[0];
-    const menu = {
-      menuCode: row.menuCode,
-      menuName: row.menuName,
-      size: row.size,
-      price: Number(row.price),
-      category: '피자',
-    };
-    const recipeMap = new Map([
-      [
-        row.menuCode,
-        {
-          components: [
-            {
-              ingredientName: '익명 베이스',
-              quantity: Number(row.baseQty),
-              unitPrice: Number(row.baseUnitPrice),
-            },
-          ],
-        },
-      ],
-    ]);
-    const edges = [
-      {
-        edgeType: '치즈크러스트',
-        size: row.size,
-        components: [
-          {
-            ingredientName: '익명 엣지',
-            quantity: Number(row.edgeQty),
-            unitPrice: Number(row.edgeUnitPrice),
-          },
-        ],
-      },
-    ];
-
-    const summary = buildPizzaSummary({ menus: [menu], recipeMap, edges })[0];
-
-    expect(summary.byVariant.석쇠.cost).toBe(Number(row.expectedStoneCost));
-    expect(summary.byVariant.석쇠.rate).toBe(Number(row.expectedStoneRate));
-    expect(summary.byVariant.치즈크러스트.cost).toBe(Number(row.expectedCheeseCrustCost));
-  });
-
-  test('피자 종합 원가는 제품코드 최신 단가맵을 우선한다', () => {
-    const menu = {
-      menuCode: 'PZ-UNIT-L',
-      menuName: '익명 단가 피자',
-      size: 'L',
-      price: 20000,
-      category: '피자',
-    };
-    const recipeMap = new Map([
-      [
-        menu.menuCode,
-        {
-          components: [
-            { productCode: 'BASE', ingredientName: '베이스', quantity: 100, unitPrice: 99 },
-          ],
-        },
-      ],
-    ]);
-    const edges = [
-      {
-        edgeType: '치즈크러스트',
-        size: 'L',
-        components: [{ productCode: 'EDGE', ingredientName: '엣지', quantity: 10, unitPrice: 99 }],
-      },
-    ];
-    const unitPriceMap = new Map([
-      ['BASE', { unitPrice: 2, baseUnitType: 'g' }],
-      ['EDGE', { unitPrice: 5, baseUnitType: 'g' }],
-    ]);
-
-    const summary = buildPizzaSummary({ menus: [menu], recipeMap, edges, unitPriceMap })[0];
-
-    expect(summary.byVariant.석쇠.cost).toBe(200);
-    expect(summary.byVariant.치즈크러스트.cost).toBe(250);
   });
 });

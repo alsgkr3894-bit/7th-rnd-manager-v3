@@ -104,6 +104,48 @@ function ChangesTable({ changes }) {
   );
 }
 
+function UnitChangeWarning({ impacts, confirmed, onConfirm }) {
+  if (!impacts || impacts.items.length === 0) return null;
+  return (
+    <div
+      role="alert"
+      style={{
+        marginBottom: 16,
+        padding: '12px 14px',
+        borderRadius: 8,
+        border: '1px solid var(--warn)',
+        background: 'color-mix(in srgb, var(--warn) 10%, transparent)',
+        fontSize: 13,
+      }}
+    >
+      <div style={{ fontWeight: 700, color: 'var(--warn)', marginBottom: 6 }}>
+        단위(g↔개)가 바뀌는 식자재 {impacts.items.length}개가 레시피에서 쓰이고 있어요
+      </div>
+      <div style={{ color: 'var(--text-2)', marginBottom: 8, fontSize: 12 }}>
+        레시피 줄의 수량은 그대로라서 단위가 바뀌면 원가가 크게 달라질 수 있어요. 적용한 뒤 아래
+        레시피의 수량·단위를 확인해 주세요.
+      </div>
+      <ul style={{ margin: 0, paddingLeft: 18, maxHeight: 160, overflowY: 'auto' }}>
+        {impacts.items.map(item => (
+          <li key={item.id} style={{ marginBottom: 4 }}>
+            <strong>{item.name}</strong> ({item.oldUnit} → {item.newUnit}) — {item.usages.length}곳:{' '}
+            <span style={{ color: 'var(--text-3)' }}>
+              {item.usages.slice(0, 6).join(', ')}
+              {item.usages.length > 6 ? ` 외 ${item.usages.length - 6}곳` : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <label
+        style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10, fontWeight: 700 }}
+      >
+        <input type="checkbox" checked={confirmed} onChange={e => onConfirm(e.target.checked)} />위
+        레시피를 확인했고, 단위를 바꿔서 적용할게요
+      </label>
+    </div>
+  );
+}
+
 function EmptyChanges() {
   return (
     <div
@@ -132,13 +174,28 @@ function EmptyChanges() {
   );
 }
 
-export function SyncBaseQtyPreview({ plan, selectedFile, applying, onReset, onApply }) {
+export function SyncBaseQtyPreview({
+  plan,
+  selectedFile,
+  applying,
+  unitImpacts = null,
+  unitConfirmed = false,
+  onUnitConfirm,
+  onReset,
+  onApply,
+}) {
   const changes = plan?.changes || [];
+  const needsUnitConfirm = (unitImpacts?.items.length ?? 0) > 0 && !unitConfirmed;
 
   return (
     <>
       <SyncSummary plan={plan} selectedFile={selectedFile} />
       {changes.length > 0 ? <ChangesTable changes={changes} /> : <EmptyChanges />}
+      <UnitChangeWarning
+        impacts={unitImpacts}
+        confirmed={unitConfirmed}
+        onConfirm={onUnitConfirm}
+      />
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
         <button type="button" className="btn" onClick={onReset} disabled={applying}>
           다시 선택
@@ -147,7 +204,7 @@ export function SyncBaseQtyPreview({ plan, selectedFile, applying, onReset, onAp
           type="button"
           className="btn primary"
           onClick={onApply}
-          disabled={applying || changes.length === 0}
+          disabled={applying || changes.length === 0 || needsUnitConfirm}
         >
           {syncApplyButtonLabel(plan, applying)}
         </button>

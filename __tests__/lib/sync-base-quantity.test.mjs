@@ -5,7 +5,7 @@
  * applySyncPlan은 DB에 의존하므로 여기서 테스트하지 않음.
  */
 
-import { buildSyncPlan } from '../../lib/cost/sync-base-quantity.js';
+import { buildSyncPlan, findUnitChangeImpacts } from '../../lib/cost/sync-base-quantity.js';
 
 // ── 픽스처 ───────────────────────────────────────────────────
 
@@ -237,5 +237,82 @@ describe('buildSyncPlan', () => {
     const { changes } = buildSyncPlan(priceRows, ing);
     expect(changes).toHaveLength(1);
     expect(changes[0].id).toBe(1);
+  });
+});
+
+// ── findUnitChangeImpacts (정책 D10) ──────────────────────────
+
+describe('findUnitChangeImpacts', () => {
+  const changes = [
+    {
+      id: 1,
+      productCode: 'A001',
+      name: '모짜렐라',
+      oldQty: 5000,
+      newQty: 50,
+      unit: '개',
+      oldUnit: 'g',
+    },
+    {
+      id: 3,
+      productCode: 'B010',
+      name: '소금',
+      oldQty: 1000,
+      newQty: 2000,
+      unit: 'g',
+      oldUnit: 'g',
+    },
+    {
+      id: 4,
+      productCode: 'C001',
+      name: '버터',
+      oldQty: 2000,
+      newQty: 10,
+      unit: '개',
+      oldUnit: 'g',
+    },
+  ];
+
+  test('단위가 바뀌는 식자재를 쓰는 레시피·공통묶음·엣지를 찾는다', () => {
+    const result = findUnitChangeImpacts(changes, {
+      recipes: [
+        {
+          menuCode: 'P-1-L',
+          menuName: '시험 피자',
+          size: 'L',
+          components: [{ productCode: 'a001' }],
+        },
+        { menuCode: 'P-2-L', menuName: '소금빵', size: 'L', components: [{ productCode: 'B010' }] },
+      ],
+      recipeGroups: [{ name: '공통 토핑', ingredients: [{ productCode: 'A001' }] }],
+      edges: [{ edgeType: '치즈크러스트', size: 'L', components: [{ productCode: 'A001' }] }],
+    });
+    expect(result.unitChangeCount).toBe(2);
+    // 버터는 단위가 바뀌지만 어디서도 안 쓰이고, 소금은 단위가 그대로다
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toMatchObject({ id: 1, oldUnit: 'g', newUnit: '개' });
+    expect(result.items[0].usages).toEqual([
+      '레시피 시험 피자 L',
+      '공통묶음 공통 토핑',
+      '엣지 치즈크러스트 L',
+    ]);
+  });
+
+  test('같은 식자재를 한 레시피에서 여러 줄 써도 한 번만 센다', () => {
+    const result = findUnitChangeImpacts(changes, {
+      recipes: [
+        {
+          menuCode: 'P-1-L',
+          menuName: '시험 피자',
+          components: [{ productCode: 'A001' }, { productCode: 'A001' }],
+        },
+      ],
+    });
+    expect(result.items[0].usages).toEqual(['레시피 시험 피자']);
+  });
+
+  test('단위가 바뀌는 항목이 없거나 입력이 비어 있어도 던지지 않는다', () => {
+    expect(findUnitChangeImpacts([], {})).toEqual({ unitChangeCount: 0, items: [] });
+    expect(findUnitChangeImpacts(null)).toEqual({ unitChangeCount: 0, items: [] });
   });
 });

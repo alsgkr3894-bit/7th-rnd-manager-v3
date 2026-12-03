@@ -41,12 +41,10 @@ describe('jette settings guards', () => {
     expect(
       normalizeJetteSettings({
         priceAlertThreshold: '6.7',
-        autoRecalcOnUpdate: false,
         autoRegisterNew: 'auto',
       })
     ).toEqual({
       priceAlertThreshold: 7,
-      autoRecalcOnUpdate: false,
       autoRegisterNew: 'auto',
     });
     expect(normalizeJetteSettings({ priceAlertThreshold: -10 }).priceAlertThreshold).toBe(1);

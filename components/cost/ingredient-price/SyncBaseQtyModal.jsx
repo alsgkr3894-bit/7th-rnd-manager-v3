@@ -3,7 +3,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { ModalFrame } from '@/components/ui/ModalFrame';
 import { getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
 import { getAllIngredients } from '@/lib/ingredient';
-import { buildSyncPlan, applySyncPlan } from '@/lib/cost/sync-base-quantity';
+import { getAllMenuRecipes } from '@/lib/menu-recipes';
+import { getAllRecipeGroups } from '@/lib/cost/recipe-groups/store';
+import { getAllEdges } from '@/lib/cost/edge-dough';
+import { buildSyncPlan, applySyncPlan, findUnitChangeImpacts } from '@/lib/cost/sync-base-quantity';
 import { useMounted } from '@/hooks/useMounted';
 import { SyncBaseQtyDone } from './sync-base-qty/SyncBaseQtyDone';
 import { SyncBaseQtyError } from './sync-base-qty/SyncBaseQtyError';
@@ -25,6 +28,8 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
   const [fileId, setFileId] = useState(null); // 선택된 fileId
   const [phase, setPhase] = useState('loading'); // loading | pick | computing | preview | applying | done
   const [plan, setPlan] = useState(null); // buildSyncPlan 결과
+  const [unitImpacts, setUnitImpacts] = useState(null); // 단위(g↔개)가 바뀌는 식자재의 사용처
+  const [unitConfirmed, setUnitConfirmed] = useState(false);
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState(null);
   const mountedRef = useMounted();
@@ -37,7 +42,7 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
         if (!alive) return;
         setFiles(list);
         if (list.length > 0) setFileId(list[0].id); // 최신 파일 기본 선택
-        setPhase(list.length > 0 ? 'pick' : 'pick');
+        setPhase('pick');
       })
       .catch(err => {
         if (!alive) return;
@@ -60,8 +65,12 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
         getAllIngredients(),
       ]);
       const result = buildSyncPlan(priceRows, allIngredients);
+      // 단위(g↔개)가 바뀌는 식자재가 있으면 어디서 쓰이는지 같이 불러온다(정책 D10)
+      const impacts = await loadUnitChangeImpacts(result.changes);
       if (!mountedRef.current) return;
       setPlan(result);
+      setUnitImpacts(impacts);
+      setUnitConfirmed(false);
       setPhase('preview');
     } catch (err) {
       if (!mountedRef.current) return;
@@ -73,6 +82,7 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
   // ── 적용 ─────────────────────────────────────────────────
   const handleApply = useCallback(async () => {
     if (!plan || plan.changes.length === 0) return;
+    if (unitImpacts?.items.length > 0 && !unitConfirmed) return;
     setApplying(true);
     setError(null);
     try {
@@ -86,11 +96,13 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
     } finally {
       if (mountedRef.current) setApplying(false);
     }
-  }, [plan, onDone, mountedRef]);
+  }, [plan, unitImpacts, unitConfirmed, onDone, mountedRef]);
 
   // ── 다시 선택 ─────────────────────────────────────────────
   const handleReset = useCallback(() => {
     setPlan(null);
+    setUnitImpacts(null);
+    setUnitConfirmed(false);
     setError(null);
     setPhase('pick');
   }, []);
@@ -125,6 +137,9 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
           plan={plan}
           selectedFile={selectedFile}
           applying={applying}
+          unitImpacts={unitImpacts}
+          unitConfirmed={unitConfirmed}
+          onUnitConfirm={setUnitConfirmed}
           onReset={handleReset}
           onApply={handleApply}
         />
