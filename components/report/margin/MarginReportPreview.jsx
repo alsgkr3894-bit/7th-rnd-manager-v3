@@ -39,12 +39,16 @@ function PreviewTable({
   platforms,
   isAllPlatforms,
   discount,
+  skipEmptyRows = false,
 }) {
   const sheetRows = isAllPlatforms
     ? buildMarginExcelRowsAllPlatforms(rows, sizeLabels, viewMode, platforms, discount)
     : buildMarginExcelRows(rows, sizeLabels, viewMode, activePlatform, discount);
   const headers = sheetRows[0] || [];
-  const bodyRows = sheetRows.slice(1);
+  // 사이즈별로 나눈 표에서는 그 사이즈가 없는 메뉴(칸이 모두 빈 행)를 뺀다
+  const bodyRows = sheetRows
+    .slice(1)
+    .filter(row => !skipEmptyRows || row.slice(2).some(value => value !== '' && value != null));
   const widths = columnWidths(headers);
   const totalWidth = widths.reduce((sum, w) => sum + w, 0);
 
@@ -56,7 +60,10 @@ function PreviewTable({
 
   return (
     <div className="paper-table-scroll" style={{ overflowX: 'auto' }}>
-      <table className="paper-table" style={{ tableLayout: 'fixed', width: totalWidth }}>
+      <table
+        className="paper-table margin-print-table"
+        style={{ tableLayout: 'fixed', width: totalWidth }}
+      >
         <colgroup>
           {widths.map((width, index) => (
             <col key={index} style={{ width }} />
@@ -101,6 +108,11 @@ function PreviewTable({
       </table>
     </div>
   );
+}
+
+/** 전체 비교 모드에서만 사이즈마다 표를 따로 만든다 */
+function splitBySize(sizeLabels, isAllPlatforms) {
+  return isAllPlatforms && sizeLabels.length > 1 ? sizeLabels.map(label => [label]) : [sizeLabels];
 }
 
 function SummaryCard({ label, value, sub }) {
@@ -273,15 +285,29 @@ export function MarginReportPreview({
                 {section.rows.length}개 메뉴 · {section.sizeLabels.join(', ')}
               </span>
             </div>
-            <PreviewTable
-              rows={section.rows}
-              sizeLabels={section.sizeLabels}
-              viewMode={viewMode}
-              activePlatform={activePlatform}
-              platforms={platforms}
-              isAllPlatforms={isAllPlatforms}
-              discount={discount}
-            />
+            {/* 플랫폼 전체 비교는 열이 사이즈 수 × 플랫폼 수라 한 표에 담으면 인쇄 폭을 넘는다 — 사이즈마다 표를 나눈다 */}
+            {splitBySize(section.sizeLabels, isAllPlatforms).map(labels => (
+              <div key={labels.join('|')} className="margin-size-group">
+                {isAllPlatforms && section.sizeLabels.length > 1 && (
+                  <div
+                    className="muted"
+                    style={{ fontSize: 11, fontWeight: 700, margin: '10px 0 4px' }}
+                  >
+                    {labels[0]} 사이즈
+                  </div>
+                )}
+                <PreviewTable
+                  rows={section.rows}
+                  sizeLabels={labels}
+                  viewMode={viewMode}
+                  activePlatform={activePlatform}
+                  platforms={platforms}
+                  isAllPlatforms={isAllPlatforms}
+                  discount={discount}
+                  skipEmptyRows={labels.length < section.sizeLabels.length}
+                />
+              </div>
+            ))}
           </section>
         ))
       ) : (
