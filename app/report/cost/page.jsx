@@ -18,7 +18,10 @@ import { getAllIngredients } from '@/lib/ingredient';
 import { getAllEdges } from '@/lib/cost/edge-dough';
 import { getAllRecipeGroups } from '@/lib/cost/recipe-groups/store';
 import { getAllMenuMaster } from '@/lib/menu-master';
-import { buildDiscontinuedMenuCodeSet } from '@/lib/report/recipe-print-rows';
+import {
+  buildDiscontinuedMenuCodeSet,
+  buildHiddenMenuCodeSet,
+} from '@/lib/report/recipe-print-rows';
 import { buildLatestPriceLookup } from '@/lib/price/price-lookup';
 import { onPriceChange } from '@/lib/price/price-events';
 import { loadMenuRecipeMaps } from '@/lib/menu-recipes';
@@ -181,6 +184,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
         ])
       );
       const discontinuedCodes = buildDiscontinuedMenuCodeSet(masters);
+      const hiddenCodes = buildHiddenMenuCodeSet(masters);
       const ctx = {
         detailMaps: recipeMaps,
         edges,
@@ -196,7 +200,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
         excludeMenuCodes: discontinuedCodes,
       });
       return {
-        prices,
+        // 숨김 메뉴는 원가마진표와 같이 보고서에서도 뺀다
+        prices: prices.filter(price => !hiddenCodes.has(price.menuCode)),
         ctx,
         recipeRows,
         ingredients,

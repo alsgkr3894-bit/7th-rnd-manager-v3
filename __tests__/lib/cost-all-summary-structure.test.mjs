@@ -99,7 +99,7 @@ describe('cost all summary structure', () => {
   test('split all-summary files own loader, helper, and rendering responsibilities', () => {
     expect(dataSource).toContain('export async function loadAllSummaryRows');
     expect(dataSource).toContain('buildUnitPriceMap');
-    expect(dataSource).toContain('buildRows(allMenuPrices');
+    expect(dataSource).toContain('buildRows(visiblePrices');
     expect(dataSource).toContain('sortAllSummaryRows(rows)');
     expect(dataSource).toContain('getMenuCodeRank');
 

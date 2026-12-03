@@ -196,7 +196,7 @@ try {
       detailMapsForSummary,
       unitPriceMap,
       data.cost_recipe_groups
-    ).map(r => [r.menuName, r])
+    ).map(r => [r.menuCode, r])
   );
 
   // 홈: 메뉴마스터 기준 공용 계산(공통묶음·엣지 포함, 정책 D1)
@@ -232,7 +232,7 @@ try {
       원가마진표: marginCost.get(menu.menuCode) ?? null,
       원가계산보고서: reportCost.get(menu.menuCode) ?? null,
       레시피출력: printCost.get(menu.menuCode) ?? null,
-      전체요약: allSummary.get(menu.menuName)?.cost ?? null,
+      전체요약: allSummary.get(menu.menuCode)?.cost ?? null,
       홈: homeCost.get(menu.menuCode) ?? null,
       토핑: toppingCost.get(menu.menuCode) ?? null,
     };

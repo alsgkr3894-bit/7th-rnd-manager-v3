@@ -56,7 +56,14 @@ export function AllSummaryTable({
 function AllSummaryTableRow({ row }) {
   return (
     <tr>
-      <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{row.menuName}</td>
+      <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
+        {row.menuName}
+        {row.size && row.size !== '단일' ? (
+          <span style={{ marginLeft: 6, fontSize: 12, color: 'var(--text-3)', fontWeight: 400 }}>
+            {row.size}
+          </span>
+        ) : null}
+      </td>
       <td style={{ whiteSpace: 'nowrap' }}>
         <span className="chip">{row.rawCategory || row.category}</span>
       </td>
