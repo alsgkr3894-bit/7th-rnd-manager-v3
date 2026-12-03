@@ -306,7 +306,13 @@ describe('묶어서 적용 — 순서와 결과는 하나씩 적용할 때와 �
     type: 'upsert',
     storeName,
     recordKey: String(recordKey),
-    data: { id: recordKey, name },
+    // 형식 규칙이 있는 store(menu_master·price_rows)는 필수 필드를 채운다. 그 밖은 크기를 그대로 둔다
+    data:
+      storeName === 'menu_master'
+        ? { id: recordKey, name, menuCode: `C${recordKey}`, menuName: name }
+        : storeName === 'price_rows'
+          ? { id: recordKey, name, productCode: 'P', fileId: 1 }
+          : { id: recordKey, name },
   });
   const del = (recordKey, storeName = 'cost_ingredients') => ({
     type: 'delete',

@@ -35,7 +35,14 @@ describe('POST /api/db/store-rows 상태 코드', () => {
     const res = await POST(
       request({
         brandId: 'main',
-        operations: [{ type: 'upsert', storeName: 'menu_master', recordKey: '1', data: { id: 1 } }],
+        operations: [
+          {
+            type: 'upsert',
+            storeName: 'menu_master',
+            recordKey: '1',
+            data: { id: 1, menuCode: 'A', menuName: '메뉴' },
+          },
+        ],
       })
     );
     expect(res.status).toBe(503);
