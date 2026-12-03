@@ -77,6 +77,7 @@ const KIND_TO_MARGIN_MAP = {
 };
 
 const { buildRows: buildSummaryRows } = await imp('lib/cost/shared/buildSummaryRows.js');
+const { buildHomeCostRateItems } = await imp('lib/stats/home-cost-rate.js');
 const { buildCanonicalCostRateItems } = await imp('lib/stats/canonical-cost-rate.js');
 const { buildToppingCostRows } = await imp('lib/cost/topping/rows.js');
 const { effectiveComponentsRawCost } = await imp('lib/cost/shared/effective-cost.js');
@@ -198,11 +199,15 @@ try {
     ).map(r => [r.menuName, r])
   );
 
-  // 홈: menu_recipes 직접 구성품만(공통묶음·엣지·하프앤하프 제외)
-  const homeItems = buildCanonicalCostRateItems({
+  // 홈: 메뉴마스터 기준 공용 계산(공통묶음·엣지 포함, 정책 D1)
+  const homeItems = await buildHomeCostRateItems({
     recipes: data.menu_recipes,
     sellingPrices: data.cost_selling_prices,
     unitPriceMap,
+    menus: data.menu_master,
+    recipeGroups: data.cost_recipe_groups,
+    edges: data.cost_edge_dough,
+    ingredients: data.cost_ingredients,
   });
   const homeCost = new Map(homeItems.map(i => [i.menuCode, i.cost]));
 
@@ -386,12 +391,28 @@ try {
     )
     .map(p => `${p.menuCode} ${p.menuName}`);
 
+  // 홈 원가율: 예전 계산(레시피 직접 구성만)과 지금 계산(공용 계산)의 평균·경보 수
+  const legacyHome = buildCanonicalCostRateItems({
+    recipes: data.menu_recipes,
+    sellingPrices: data.cost_selling_prices,
+    unitPriceMap,
+  });
+  const homeSummary = items => ({
+    메뉴수: items.length,
+    평균원가율: items.length
+      ? Math.round((items.reduce((sum, i) => sum + i.costRate, 0) / items.length) * 10) / 10
+      : null,
+    '30%초과': items.filter(i => i.costRate > 30).length,
+    '35%초과': items.filter(i => i.costRate > 35).length,
+  });
+
   const report = {
     기준: {
       최신단가파일: `${file.updateDate} (${latestRows.length}행 / 원본 ${fileRowsRaw.length}행)`,
       메뉴수: data.menu_master.length,
       비교한메뉴수: comparedMenus,
     },
+    홈_원가율: { 예전계산: homeSummary(legacyHome), 지금계산: homeSummary(homeItems) },
     '7곳_원가_불일치': { 건수: compare.length, 목록: compare },
     단가_건강검진: health,
     판매가_불일치: priceMismatch,
