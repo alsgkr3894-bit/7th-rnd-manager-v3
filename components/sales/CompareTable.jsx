@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { RankChange } from '@/components/sales/RankChange';
 import { SortableTh } from '@/components/ui/SortableTh';
 import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/usePagination';
@@ -58,7 +59,9 @@ export function CompareTable({ rows }) {
     <div className="card table-card" style={{ marginTop: 16 }}>
       <div style={{ padding: '20px 22px 12px' }}>
         <div className="card-title">메뉴별 상세 비교</div>
-        <div className="card-sub">컬럼 헤더로 정렬 · 신규/단종 메뉴 포함</div>
+        <div className="card-sub">
+          컬럼 헤더로 정렬 · 신규/단종 메뉴 포함 · 순위 변동은 비교(B) 순위 대비 기준(A) 순위
+        </div>
       </div>
       {sorted.length === 0 ? (
         <div
@@ -124,6 +127,7 @@ export function CompareTable({ rows }) {
                 >
                   증감률
                 </SortableTh>
+                <th style={{ width: 120 }}>순위 변동</th>
               </tr>
             </thead>
             <tbody>
@@ -163,6 +167,8 @@ function Row({ r, rank }) {
   const bIsZero = Boolean(row.bIsZero);
   const isNew = bIsZero && !aIsZero;
   const isDropped = aIsZero && !bIsZero;
+  const rankA = asFiniteNumber(row.rankA, null);
+  const rankB = asFiniteNumber(row.rankB, null);
 
   return (
     <tr>
@@ -229,6 +235,13 @@ function Row({ r, rank }) {
           >
             {pct >= 0 ? '▲' : '▼'} {Math.abs(pct).toFixed(1)}%
           </span>
+        )}
+      </td>
+      <td>
+        {rankA == null ? (
+          <span style={{ color: 'var(--text-3)' }}>—</span>
+        ) : (
+          <RankChange table rank={rankA} prevRank={rankB} previousLabel="비교" />
         )}
       </td>
     </tr>

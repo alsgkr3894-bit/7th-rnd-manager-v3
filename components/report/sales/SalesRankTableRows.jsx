@@ -4,6 +4,7 @@ import { formatNumber } from '@/lib/format';
 import { safeQuantity } from '@/lib/report/period';
 import { safeRevenue } from '@/lib/sales/revenue';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
+import { describeRankChange, formatRankChange } from '@/lib/sales/ranking';
 import { DiscontinuedBadge } from '@/components/sales/DiscontinuedBadge';
 import { IrregularMenuBadge } from '@/components/sales/IrregularMenuBadge';
 import { UnregisteredBadge } from '@/components/sales/UnregisteredBadge';
@@ -31,6 +32,7 @@ export function SalesVariantRows({ item, opts }) {
       )}
       {opts.prevComp && <td />}
       {opts.prevComp && <td />}
+      {opts.prevComp && <td />}
     </tr>
   ));
 }
@@ -45,6 +47,19 @@ export function SalesRankDeltaCell({ delta }) {
       }}
     >
       {safeDelta !== 0 ? `${safeDelta > 0 ? '+' : ''}${formatNumber(safeDelta)}` : '—'}
+    </td>
+  );
+}
+
+const RANK_CHANGE_COLOR = { up: 'var(--positive)', down: 'var(--negative)' };
+
+/** 카테고리 안 순위 기준 순위 변동 칸 (순위표가 카테고리별로 1위부터 다시 센다) */
+export function SalesRankChangeCell({ rank, prevRank }) {
+  const text = formatRankChange(rank, prevRank);
+  const type = describeRankChange(rank, prevRank).type;
+  return (
+    <td className="num right" style={{ color: RANK_CHANGE_COLOR[type] ?? 'inherit' }}>
+      {text || '—'}
     </td>
   );
 }
@@ -118,6 +133,7 @@ export function SalesRankItemRows({
           </td>
         )}
         {opts.prevComp && <SalesRankDeltaCell delta={item.delta} />}
+        {opts.prevComp && <SalesRankChangeCell rank={index + 1} prevRank={item.prevCategoryRank} />}
       </tr>
       <SalesVariantRows item={item} opts={opts} />
     </Fragment>

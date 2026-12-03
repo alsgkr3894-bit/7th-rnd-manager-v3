@@ -1,8 +1,12 @@
+import { buildPeriodCompare } from '../../lib/sales/compare.js';
+import { buildSalesStats } from '../../lib/report/build-sales-report.js';
+import { formatShareText } from '../../lib/sales/share-formatter.js';
 import {
   buildGroupRanking,
   buildRankMap,
   describeRankChange,
   findRank,
+  formatRankChange,
 } from '../../lib/sales/ranking.js';
 
 const row = (month, groupName, quantity, category = '피자') => ({
@@ -65,5 +69,93 @@ describe('지난달 대비 판매 순위 변동', () => {
   test('이름이 같아도 카테고리가 다르면 다른 메뉴다', () => {
     const map = buildRankMap([{ name: '콤비', category: '1인피자', quantity: 5 }]);
     expect(findRank(map, { name: '콤비', category: '피자' })).toBeNull();
+  });
+});
+
+describe('순위 변동 — 전월 대비 탭·보고서·공유 글', () => {
+  const classified = (month, name, quantity, category = '피자') => ({
+    status: 'classified',
+    year: 2026,
+    month,
+    category,
+    mappedMenuName: name,
+    groupName: name,
+    quantity,
+  });
+
+  test('formatRankChange는 짧은 표기를 만들고, 비교 자료가 없으면 빈 문자열', () => {
+    expect(formatRankChange(2, 3)).toBe('▲1');
+    expect(formatRankChange(3, 2)).toBe('▼1');
+    expect(formatRankChange(2, 2)).toBe('–');
+    expect(formatRankChange(2, null)).toBe('신규');
+    expect(formatRankChange(2, undefined)).toBe('');
+  });
+
+  test('전월 대비 비교 행에 기준·비교 기간의 순위가 담긴다', () => {
+    const compare = buildPeriodCompare(
+      rows,
+      { year: 2026, month: 11 },
+      { year: 2026, month: 10 },
+      {
+        groupBy: 'group',
+      }
+    );
+    const byName = Object.fromEntries(compare.rows.map(r => [r.name, r]));
+    expect(byName['불고기']).toMatchObject({ rankA: 2, rankB: 4 });
+    expect(byName['고구마']).toMatchObject({ rankA: 4, rankB: null });
+    expect(byName['콜라']).toMatchObject({ rankA: 5, rankB: 1 });
+  });
+
+  test('판매 보고서 순위에 직전 기간 순위(전체·카테고리)가 붙는다', () => {
+    const stats = buildSalesStats(rows, { year: 2026, month: 11, scope: 'all' });
+    const bulgogi = stats.groupRanking.find(m => m.name === '불고기');
+    expect(bulgogi).toMatchObject({ categoryRank: 2, prevRank: 4, prevCategoryRank: 3 });
+    const sweet = stats.groupRanking.find(m => m.name === '고구마');
+    expect(sweet.prevRank).toBeNull();
+    expect(sweet.prevCategoryRank).toBeNull();
+  });
+
+  test('직전 기간 자료가 전혀 없으면 순위 변동을 비교하지 않는다(신규 처리 금지)', () => {
+    const stats = buildSalesStats(rows, { year: 2026, month: 10, scope: 'all' });
+    // 9월 자료 없음
+    expect(stats.groupRanking.every(m => m.prevRank === undefined)).toBe(true);
+  });
+
+  test('공유 글에 지난달 대비 순위 변동을 덧붙인다', () => {
+    const text = formatShareText({
+      mode: 'single',
+      periodA: { year: 2026, month: 11 },
+      singleMenus: current,
+      singleCategory: '피자',
+      previousMenus: previous,
+    });
+    expect(text).toContain('1위 페퍼로니 — 400개 (유지)');
+    expect(text).toContain('2위 불고기 — 300개 (▲1)');
+    expect(text).toContain('4위 고구마 — 100개 (신규)');
+
+    const withoutPrevious = formatShareText({
+      mode: 'single',
+      periodA: { year: 2026, month: 11 },
+      singleMenus: current,
+      singleCategory: '피자',
+    });
+    expect(withoutPrevious).toContain('2위 불고기 — 300개');
+    expect(withoutPrevious).not.toContain('▲');
+  });
+
+  test('비교 모드 공유 글에도 순위 변동이 붙는다', () => {
+    const compare = buildPeriodCompare(
+      rows,
+      { year: 2026, month: 11 },
+      { year: 2026, month: 10 },
+      { groupBy: 'group' }
+    );
+    const text = formatShareText({
+      mode: 'mom',
+      periodA: { year: 2026, month: 11 },
+      periodB: { year: 2026, month: 10 },
+      compare,
+    });
+    expect(text).toContain('불고기 — 300개 (▲200, 순위 ▲2)');
   });
 });

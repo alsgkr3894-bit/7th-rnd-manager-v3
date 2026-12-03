@@ -21,6 +21,7 @@ export function SalesRankTable({
           {opts.revenue && <th style={{ width: 100, textAlign: 'right' }}>매출액</th>}
           {opts.prevComp && <th style={{ width: 80, textAlign: 'right' }}>{compareLabel}</th>}
           {opts.prevComp && <th style={{ width: 80, textAlign: 'right' }}>증감</th>}
+          {opts.prevComp && <th style={{ width: 64, textAlign: 'right' }}>순위 변동</th>}
         </tr>
       </thead>
       <tbody>

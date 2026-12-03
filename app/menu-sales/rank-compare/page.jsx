@@ -160,6 +160,7 @@ export default function Page() {
         periodB: safePeriodB,
         singleMenus,
         singleCategory: selectedSingleCategory,
+        previousMenus,
         compare,
       });
       if (!(await copyText(text))) throw new Error('CLIPBOARD_UNAVAILABLE');

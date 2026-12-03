@@ -31,6 +31,8 @@ describe('sales report export helpers', () => {
           prevQty: 10,
           delta: 2,
           deltaPct: 20,
+          prevRank: 3,
+          prevCategoryRank: 2,
           sizes: [
             { size: 'L', quantity: 7 },
             { size: 'R', quantity: 3 },
@@ -56,11 +58,27 @@ describe('sales report export helpers', () => {
       '전월',
       '증감',
       '증감(%)',
+      '순위 변동',
       'L판매',
       'R판매',
       '기타',
     ]);
-    expect(sheets[2].rows[1]).toEqual([1, '슈퍼콤비네이션', '피자', 12, 10, 2, '+20.0%', 7, 3, 2]);
+    // 카테고리 시트는 카테고리 안 순위(1위) 기준: 지난달 2위 → ▲1
+    expect(sheets[3].rows[0]).toEqual(['순위', '메뉴명', '판매량', '전월', '증감', '순위 변동']);
+    expect(sheets[3].rows[1]).toEqual([1, '슈퍼콤비네이션', 12, 10, 2, '▲1']);
+    expect(sheets[2].rows[1]).toEqual([
+      1,
+      '슈퍼콤비네이션',
+      '피자',
+      12,
+      10,
+      2,
+      '+20.0%',
+      '▲2',
+      7,
+      3,
+      2,
+    ]);
   });
 
   test('매출액 옵션이 켜지면 요약과 순위 시트에 금액 컬럼을 포함한다', () => {
@@ -166,7 +184,7 @@ describe('sales report export helpers', () => {
     });
 
     expect(sheets[0].rows).toContainEqual(['대상', '전체']);
-    expect(sheets[2].rows[1]).toEqual([0, '—', longA, 5, 0, 0, '—']);
+    expect(sheets[2].rows[1]).toEqual([0, '—', longA, 5, 0, 0, '—', '']);
     const categorySheetNames = sheets.slice(3).map(sheet => sheet.name);
     expect(categorySheetNames).toHaveLength(2);
     expect(new Set(categorySheetNames).size).toBe(2);
