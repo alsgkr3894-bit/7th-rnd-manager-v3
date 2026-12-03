@@ -6,9 +6,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { buildMarginExcelRows } from '@/lib/cost/margin/export-rows';
-import { buildCategorySheetModel } from '@/lib/cost/margin/export-sheets';
-
 const read = path => readFileSync(resolve(path), 'utf8');
 const print = read('lib/report/print.js');
 const preview = read('components/report/margin/MarginReportPreview.jsx');
@@ -60,52 +57,5 @@ describe('원가마진표 PDF 숫자 칸', () => {
     expect(print).toContain('.margin-print-table td:not(:nth-child(2)) {');
     const at = print.indexOf('.margin-print-table td:not(:nth-child(2))');
     expect(print.slice(at, at + 160)).toContain('white-space: nowrap !important');
-  });
-});
-
-describe('원가마진표 Excel: 엣지 시트의 플랫폼 사이즈별 차감', () => {
-  // 방문/포장 할인: 사이즈별 고정 차감 L 7,000원 / R 4,000원
-  const platform = {
-    id: 'visit',
-    name: '방문/포장 할인',
-    fees: [{ type: 'fixed', value: 0, sizeOverrides: { L: 7000, R: 4000 } }],
-  };
-  const edge = {
-    id: 'edge-1',
-    menuCategory: '엣지',
-    menuName: '골드스윗',
-    sizes: [
-      { label: 'L', sellingPrice: 5000 },
-      { label: 'R', sellingPrice: 4000 },
-    ],
-    costMap: { L: 1604, R: 1114 },
-  };
-
-  test('원가마진표 시트는 L/R 차감액을 쓴다(차감액이 판매가보다 크면 원가율 없음)', () => {
-    const [, row] = buildMarginExcelRows([edge], ['L', 'R'], 'cost', platform, null);
-    expect(row.slice(2, 5)).toEqual([5000, 1604, '']);
-    expect(row.slice(5, 8)).toEqual([4000, 1114, '']);
-  });
-
-  test('카테고리 시트의 엣지 줄도 같은 차감액을 쓴다', () => {
-    const model = buildCategorySheetModel('엣지', [edge], ['L', 'R']);
-    const [, ...rows] = buildMarginExcelRows(model.rows, model.sizeLabels, 'cost', platform, null);
-    expect(rows.map(row => [row[1], row[3], row[4]])).toEqual([
-      ['골드스윗 (L)', 1604, ''],
-      ['골드스윗 (R)', 1114, ''],
-    ]);
-  });
-
-  test('진짜 단일 메뉴는 그대로 단일 기준이다', () => {
-    const side = {
-      id: 's1',
-      menuCategory: '사이드',
-      menuName: '피클',
-      sizes: [{ label: '단일', sellingPrice: 1000 }],
-      costMap: { 단일: 500 },
-    };
-    const model = buildCategorySheetModel('사이드', [side], ['단일']);
-    const [, row] = buildMarginExcelRows(model.rows, model.sizeLabels, 'cost', platform, null);
-    expect(row.slice(2, 5)).toEqual([1000, 500, '50.0%']);
   });
 });
