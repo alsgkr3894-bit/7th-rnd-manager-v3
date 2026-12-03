@@ -41,6 +41,11 @@ describe('sync base quantity modal structure', () => {
     expect(modalSource).toContain('<SyncBaseQtyDone');
     expect(modalSource).toContain('<SyncBaseQtyError');
     expect(modalSource).toContain('buildSyncPlan');
+    // 단위(g↔개)가 바뀌는 식자재의 사용처 확인(정책 D10) — import가 빠지면 미리보기에서 런타임 오류가 난다
+    expect(modalSource).toContain(
+      "import { loadUnitChangeImpacts } from '@/lib/cost/load-unit-change-impacts'"
+    );
+    expect(modalSource).toContain('await loadUnitChangeImpacts(result.changes)');
     expect(modalSource).toContain('applySyncPlan');
     expect(modalSource).toContain("from '@/hooks/useMounted'");
     expect(modalSource).toContain('const mountedRef = useMounted();');
