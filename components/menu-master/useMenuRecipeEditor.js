@@ -257,7 +257,7 @@ export function useMenuRecipeEditor({
           costRate: recipeSummary?.costRate,
           sellingPrice,
         }).catch(err => console.warn('[useMenuRecipeEditor] 버전 스냅샷 저장 실패', err));
-        logWork('RECIPE_SAVE', menuName || menuCode || '레시피');
+        logWork('RECIPE_SAVE', menuName || menuCode || '레시피', { ref: menuCode || null });
         if (runOnSaved) await onSaved?.();
         if (showSuccessToast) showToast('레시피 저장됨', 'ok');
         return { saved: true };

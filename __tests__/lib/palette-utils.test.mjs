@@ -1,4 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
+import { readFileSync } from 'node:fs';
 import {
   DEFAULT_RESULT_LIMIT,
   PALETTE_GROUPS,
@@ -12,6 +13,22 @@ import {
   sanitizePaletteItems,
   workLogHref,
 } from '../../components/command-palette/paletteUtils.js';
+
+describe('workLogHref — 단건 저장 이력은 그 항목을 바로 연다', () => {
+  test('식자재는 레코드 ID로 강조해 열고, ID 없는 이력은 목록으로 간다', () => {
+    expect(workLogHref({ type: 'INGREDIENT_SAVE', ref: 42 })).toBe(
+      '/ingredient/manage?catFilter=all&highlight=42'
+    );
+    expect(workLogHref({ type: 'INGREDIENT_SAVE', ref: null })).toBe('/ingredient/manage');
+  });
+
+  test('레시피는 메뉴코드로 메뉴마스터 레시피 편집을 연다', () => {
+    expect(workLogHref({ type: 'RECIPE_SAVE', ref: 'P-PR-004' })).toBe(
+      '/menu-master?menu=P-PR-004&focus=recipe'
+    );
+    expect(workLogHref({ type: 'RECIPE_SAVE' })).toBe('/cost/recipe');
+  });
+});
 
 describe('workLogHref', () => {
   test('노트/샘플은 ref 유무에 따라 상세·목록으로 간다', () => {
@@ -171,5 +188,25 @@ describe('groupPaletteItems / buildPaletteNavItems', () => {
     const set = buildFavoriteHrefSet([{ href: '/a' }, { href: '/b' }, null]);
     expect(set.has('/a')).toBe(true);
     expect(set.has('/c')).toBe(false);
+  });
+});
+
+describe('통합 검색 이동·작업 기록 구조', () => {
+  const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+  test('이동 확인(머무르기)을 먼저 처리한 뒤에만 최근 방문에 기록한다', () => {
+    const src = read('components/command-palette/useCommandPaletteState.js');
+    const pick = src.slice(src.indexOf('const pick = item'));
+    expect(pick.indexOf('confirmUnsavedLeave()')).toBeGreaterThan(-1);
+    expect(pick.indexOf('confirmUnsavedLeave()')).toBeLessThan(pick.indexOf('saveRecent('));
+  });
+
+  test('식자재 등록·수정과 레시피 저장 이력이 항목 식별자를 ref로 남긴다', () => {
+    const crud = read('lib/ingredient/crud.js');
+    expect(crud).toContain('ref: addRequest?.result ?? null');
+    expect(crud).toContain('ref: id,');
+    expect(read('components/menu-master/useMenuRecipeEditor.js')).toContain(
+      '{ ref: menuCode || null }'
+    );
   });
 });

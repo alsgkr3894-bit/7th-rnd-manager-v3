@@ -1,6 +1,7 @@
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 import { SAMPLE_RECORD_LABEL } from '@/lib/sample/constants';
 import { chosungQuery, toChosung } from '@/lib/search/hangul';
+import { menuMasterHref } from '@/lib/menu-master/links';
 
 /** 검색어 없을 때 기본 목록에 노출하는 최대 항목 수 */
 export const DEFAULT_RESULT_LIMIT = 9;
@@ -33,8 +34,14 @@ export function workLogHref(log) {
   const ref = asDisplayText(log?.ref);
   if (type.startsWith('NOTE')) return ref ? `/note/${ref}` : '/note';
   if (type.startsWith('SAMPLE')) return ref ? `/note/sample/${ref}` : '/note/sample';
-  if (type === 'INGREDIENT_SAVE') return '/ingredient/manage';
-  if (type === 'RECIPE_SAVE') return '/cost/recipe';
+  // 단건 저장 이력은 레코드 ID(식자재) / 메뉴코드(레시피)를 ref로 갖는다 — 그 항목을 바로 연다.
+  // ref가 없는 일괄 작업·과거 이력은 기존처럼 목록으로 간다(삭제돼 없는 항목도 목록이 열린다).
+  if (type === 'INGREDIENT_SAVE') {
+    return ref
+      ? `/ingredient/manage?catFilter=all&highlight=${encodeURIComponent(ref)}`
+      : '/ingredient/manage';
+  }
+  if (type === 'RECIPE_SAVE') return ref ? menuMasterHref(ref, 'recipe') : '/cost/recipe';
   if (type === 'ORIGIN_SAVE') return '/nutrition/origin';
   if (type === 'NUTRITION_SAVE') return '/nutrition/menu';
   if (type === 'BACKUP') return '/settings/backup';

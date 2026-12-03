@@ -103,8 +103,9 @@ export function useCommandPaletteState({ open, onClose, canEdit = false }) {
     const href = asDisplayText(item?.href);
     const label = asDisplayText(item?.label, href);
     if (!href) return;
-    saveRecent({ ...item, href, label, kind: asDisplayText(item?.kind, 'nav') });
+    // 저장 안 한 변경 때문에 '머무르기'를 고르면 이동하지 않은 것이므로 최근 방문에 남기지 않는다
     if (!confirmUnsavedLeave()) return;
+    saveRecent({ ...item, href, label, kind: asDisplayText(item?.kind, 'nav') });
     onClose?.();
     router.push(href);
   };
