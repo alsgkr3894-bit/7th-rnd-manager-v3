@@ -1,0 +1,29 @@
+'use client';
+import { SectionHubPage } from '@/components/ui/SectionHubPage';
+
+const GROUPS = [
+  {
+    label: '가격 자료',
+    items: [
+      {
+        href: '/archive/pizza-price',
+        icon: 'chart',
+        title: '피자 가격 추이',
+        sub: '메뉴별 L·R 판매가가 바뀐 시점을 한눈에 봅니다',
+        iconBg: 'var(--accent-soft)',
+        iconColor: 'var(--accent-text)',
+      },
+    ],
+  },
+];
+
+export default function Page() {
+  return (
+    <SectionHubPage
+      breadcrumb={['아카이브']}
+      title="아카이브"
+      sub="시간이 지나도 남겨 두어야 하는 자료를 보관하고 찾아봅니다."
+      groups={GROUPS}
+    />
+  );
+}

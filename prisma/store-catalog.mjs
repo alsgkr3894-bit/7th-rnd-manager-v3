@@ -330,6 +330,18 @@ const STORE_OPTIONS = {
       index('createdAt', 'createdAt'),
     ],
   },
+  archive_price_menus: {
+    keyPath: 'id',
+    indexes: [index('seriesKey', 'seriesKey'), index('displayOrder', 'displayOrder')],
+  },
+  archive_price_points: {
+    keyPath: 'id',
+    indexes: [
+      index('seriesKey', 'seriesKey'),
+      index('menuId', 'menuId'),
+      index('effectiveMonth', 'effectiveMonth'),
+    ],
+  },
 };
 
 function moduleForStore(storeName) {

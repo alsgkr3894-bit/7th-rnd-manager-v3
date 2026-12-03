@@ -42,7 +42,7 @@
 
 ## 2. 라우트 및 화면 목록
 
-총 64개 page 파일 (실제 화면 51개 + 리다이렉트 13개). 홈·메뉴마스터·원가계산(허브+공통원가+원가마진+전체원가+추가토핑)·보고서(허브+4종 빌더)·메뉴판매량(허브+분석+업로드+미매칭+설정)·제때(허브+출고+단가+설정)·식자재(허브+관리+사용량)·영양성분(허브+메뉴+알레르기+원산지+표출력)·설정(브랜드·계정·백업·시스템 상태·복원·시스템·서버 불러오기·시제품 복구·통합 이슈함)·노트(목록+작성+상세+캘린더+보드+일지+시제품+시장조사)·R&D(법인카드+로그인정보) 총 11개 섹션 구성.
+총 66개 page 파일 (실제 화면 53개 + 리다이렉트 13개). 홈·메뉴마스터·원가계산(허브+공통원가+원가마진+전체원가+추가토핑)·보고서(허브+4종 빌더)·메뉴판매량(허브+분석+업로드+미매칭+설정)·제때(허브+출고+단가+설정)·식자재(허브+관리+사용량)·영양성분(허브+메뉴+알레르기+원산지+표출력)·설정(브랜드·계정·백업·시스템 상태·복원·시스템·서버 불러오기·시제품 복구·통합 이슈함)·노트(목록+작성+상세+캘린더+보드+일지+시제품+시장조사)·R&D(법인카드+로그인정보)·아카이브(허브+피자 가격 추이) 총 12개 섹션 구성.
 
 ### 홈 / 인증
 
@@ -150,6 +150,13 @@
 | `/rnd/corporate-card` | 법인카드 내역서 (사이드바에서 숨김) | `app/rnd/corporate-card/page.jsx` |
 | `/rnd/login-info` | 계정 로그인정보 | `app/rnd/login-info/page.jsx` |
 
+### 아카이브
+
+| 경로 | 설명 | 파일 |
+|---|---|---|
+| `/archive` | 아카이브 허브 — 보관 자료 목록 | `app/archive/page.jsx` |
+| `/archive/pizza-price` | 피자 가격 추이 — 메뉴별 L·R 가격이 바뀐 시점 표(최초 자료 불러오기, 관리자 편집·시점/메뉴 추가) | `app/archive/pizza-price/page.jsx` |
+
 ### 레거시 리다이렉트 (13개)
 
 | 구 경로 | 신 경로 |
@@ -169,9 +176,9 @@
 
 ## 3. IndexedDB 스키마
 
-DB 버전 29, 총 48개 store(2026-10-08 기준). 멀티브랜드 구조는 7번가(main) = 'rnd_manager_v3', 그 외 = 'rnd_manager_v3__<brandId>'로 완전 분리. 노트 패밀리(menu_dev_notes 등 5개)와 RND 2개(rnd_corporate_card_entries·rnd_login_credentials)는 예외적으로 main DB에 공유 저장.
+DB 버전 30, 총 50개 store(2026-12-03 기준). 멀티브랜드 구조는 7번가(main) = 'rnd_manager_v3', 그 외 = 'rnd_manager_v3__<brandId>'로 완전 분리. 노트 패밀리(menu_dev_notes 등 5개)와 RND 2개(rnd_corporate_card_entries·rnd_login_credentials), 아카이브 2개(archive_price_menus·archive_price_points)는 예외적으로 main DB에 공유 저장.
 
-### 스토어 목록 (2026-06 시점 — 현재는 DB 버전 29, 총 48개. 최신 목록은 `AI_SITE_GUIDE.md` §9)
+### 스토어 목록 (2026-06 시점 — 현재는 DB 버전 30, 총 50개. 최신 목록은 `AI_SITE_GUIDE.md` §9)
 
 **공통 / 인프라 (3개)**
 
@@ -217,12 +224,12 @@ dbNameFor(brandId): main → 'rnd_manager_v3', 기타 → 'rnd_manager_v3__<bran
 
 ## 4. 상태 관리 및 훅 패턴
 
-총 71개 커스텀 훅 파일(5,689줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
+총 71개 커스텀 훅 파일(5690줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
 
 ### `hooks/ 디렉터리 전체 현황`
 `hooks/`
 
-총 71개 파일(70 .js + 1 .jsx), 5,689줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
+총 71개 파일(70 .js + 1 .jsx), 5690줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
 
 ### `useDBLoad — IndexedDB 데이터 로드 패턴`
 `hooks/useDBLoad.js`
@@ -281,7 +288,7 @@ document.visibilitychange 이벤트에서 visibilityState==='visible' 시 콜백
 
 ### `useDBLoad 적용 현황`
 
-소비 기준 33개 파일에서 사용. app/ 페이지 직접 사용 18곳(cost, ingredient, issues, jette, menu-master, menu-sales, nutrition, report, settings/account|backup|restore|system 등), app 내부 hook 4곳, hooks/ 5곳(useIngredientPriceData, 메뉴 이름 집합 훅 등), components/ 6곳(SuppliersView, CommonManageView, menu-master 4곳). useIngredientPriceData는 useDBLoad + useVisibilityRefresh를 조합한 파생 데이터 훅 패턴의 대표 사례.
+소비 기준 34개 파일에서 사용. app/ 페이지 직접 사용 18곳(cost, ingredient, issues, jette, menu-master, menu-sales, nutrition, report, settings/account|backup|restore|system 등), app 내부 hook 4곳, hooks/ 5곳(useIngredientPriceData, 메뉴 이름 집합 훅 등), components/ 6곳(SuppliersView, CommonManageView, menu-master 4곳). useIngredientPriceData는 useDBLoad + useVisibilityRefresh를 조합한 파생 데이터 훅 패턴의 대표 사례.
 
 ### `useCurrentRole — 권한 상태 관리`
 `hooks/useCurrentRole.js`
@@ -465,7 +472,7 @@ openNamed(name)이 이름별로 IDBDatabase 핸들을 Map에 캐싱(싱글톤/�
 ### lib/db/constants.js — DB 격리 방식
 `lib/db/constants.js`
 
-dbNameFor(brandId): main → 'rnd_manager_v3'(하위호환), 非main → 'rnd_manager_v3__<brandId>'. ALL_STORES에 48개 store 정의(DB_VERSION=29, 2026-10-08 기준). 비-main 브랜드는 처음 접근 시 빈 DB로 자동 생성됨.
+dbNameFor(brandId): main → 'rnd_manager_v3'(하위호환), 非main → 'rnd_manager_v3__<brandId>'. ALL_STORES에 50개 store 정의(DB_VERSION=30, 2026-12-03 기준). 비-main 브랜드는 처음 접근 시 빈 DB로 자동 생성됨.
 
 ### lib/db/shared.js — 노트 패밀리 공유 DB
 `lib/db/shared.js`
@@ -516,7 +523,7 @@ isAdmin 아닌 경우 편집 불가(권한 가드). 브랜드 추가/수정 폼(
 
 ## 8. 테스트 및 QA 현황
 
-Jest 단위 테스트 538개 파일(lib 499, hooks 23, scripts 14), QA 명령 7종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA, qa:screens 실데이터 전 화면 검사) + 문서 수치 검증(audit:docs)·화면 크기 예산(audit:bundle)·배포 전 검사(check:release). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
+Jest 단위 테스트 539개 파일(lib 500, hooks 23, scripts 14), QA 명령 7종(qa:smoke 22라우트 702px, qa:mobile 22라우트 390px, qa:runtime 전라우트 72개, qa:workflow 업무흐름 E2E 21시나리오, qa:full dev 전체 QA, qa:prod 프로덕션 전체 QA, qa:screens 실데이터 전 화면 검사) + 문서 수치 검증(audit:docs)·화면 크기 예산(audit:bundle)·배포 전 검사(check:release). 커버리지 수집 비활성화, playwright 기반 브라우저 QA 분리 운용.
 
 ### Jest 단위 테스트 — lib
 `__tests__/lib/`

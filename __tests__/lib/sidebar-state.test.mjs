@@ -45,6 +45,7 @@ describe('sidebar navigation order', () => {
       '원가계산',
       '영양성분',
       '메뉴 판매량',
+      '아카이브',
       '설정 / 백업',
     ]);
   });

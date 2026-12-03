@@ -1,0 +1,140 @@
+/* 아카이브 화면에서만 쓰는 스타일 — app/archive/layout.jsx가 불러온다. */
+.pt-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.pt-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 980px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #1b1f24;
+}
+.pt-table th,
+.pt-table td {
+  border: 1px solid #1b1f24;
+  padding: 5px 8px;
+  text-align: center;
+  white-space: nowrap;
+  background: #fff;
+}
+.pt-table .pt-note {
+  border: 0;
+  background: transparent;
+  color: #d92d20;
+  font-weight: 700;
+  padding: 6px 4px 8px;
+}
+.pt-table .pt-note.arrow {
+  border-bottom: 1px solid #5b8def;
+}
+.pt-table th.pt-head {
+  font-weight: 700;
+}
+.pt-table th.pt-month {
+  font-weight: 600;
+}
+.pt-table th.pt-month.change,
+.pt-table th.pt-month.origin {
+  background: #ffff00;
+  color: #1b1f24;
+}
+.pt-table th.pt-month.freeze {
+  background: #c00000;
+  color: #fff;
+}
+.pt-table th.pt-size {
+  font-weight: 500;
+  background: #fff;
+}
+.pt-table td.pt-group {
+  font-weight: 600;
+  line-height: 1.9;
+  white-space: normal;
+  width: 76px;
+}
+.pt-table td.pt-name {
+  text-align: left;
+  font-weight: 500;
+  min-width: 128px;
+}
+.pt-table td.pt-empty {
+  background: #d9d9d9;
+}
+.pt-table td.pt-changed {
+  background: #ffff00;
+}
+.pt-table td.pt-baserow {
+  background: #c00000;
+  color: #fff;
+}
+.pt-input {
+  width: 64px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 2px 4px;
+  font: inherit;
+  text-align: center;
+  background: #fff;
+  color: #1b1f24;
+}
+.pt-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.pt-foot {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.pt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 4px 0 14px;
+}
+.pt-toolbar .pt-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+}
+.pt-mini {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.pt-mini:hover {
+  color: var(--negative);
+}
+.pt-mini.on {
+  color: #c00000;
+  font-weight: 700;
+}
+.pt-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.pt-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #1b1f24;
+}
+
+.pt-toolbar .form-input {
+  width: auto;
+  min-width: 120px;
+}
+.pt-toolbar input[type='month'] {
+  min-width: 150px;
+}
