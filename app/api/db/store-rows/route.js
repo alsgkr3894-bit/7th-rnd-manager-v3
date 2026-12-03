@@ -9,6 +9,7 @@ import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-g
 import { readLimitedJson, RequestBodyTooLargeError } from '@/lib/server/request-body-limit';
 import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
 import { measureApi } from '@/lib/server/ops/metrics';
+import { appendAuditLog } from '@/lib/server/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -72,7 +73,14 @@ async function handlePOST(request) {
       );
     }
     const payload = await readLimitedJson(request);
-    const result = await applyStoreRowOperations(getPrismaClient(), payload);
+    const { auditEvents = [], ...result } = await applyStoreRowOperations(
+      getPrismaClient(),
+      payload
+    );
+    // 저장이 끝난 뒤에 적는다 — 중간에 실패한(롤백된) 작업은 이력에 남지 않는다
+    for (const { action, ...fields } of auditEvents) {
+      appendAuditLog(action, { ...fields, requestUpserts: result.upserted });
+    }
     return Response.json(result);
   } catch (error) {
     if (error instanceof RequestNotLocalError) {

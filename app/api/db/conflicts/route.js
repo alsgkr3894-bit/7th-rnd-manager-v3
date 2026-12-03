@@ -5,6 +5,7 @@ import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-g
 import { readLimitedJson, RequestBodyTooLargeError } from '@/lib/server/request-body-limit';
 import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
 import { measureApi } from '@/lib/server/ops/metrics';
+import { appendAuditLog } from '@/lib/server/audit-log';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -55,6 +56,12 @@ async function handlePOST(request) {
     }
     const payload = await readLimitedJson(request);
     const result = await resolveStoreRowConflict(getPrismaClient(), payload);
+    appendAuditLog('conflict.resolve', {
+      storeName: result.storeName,
+      brandId: result.brandId,
+      resolution: result.resolution,
+      baseKey: result.baseKey,
+    });
     return Response.json(result);
   } catch (error) {
     if (error instanceof RequestNotLocalError) return forbidden();

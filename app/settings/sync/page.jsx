@@ -28,6 +28,7 @@ import { pullSettingsFromServer } from '@/lib/settings-sync/client';
 import { formatNumber } from '@/lib/format';
 import { ServerRepushCard } from './_ServerRepushCard';
 import { ConflictCard } from './_ConflictCard';
+import { AuditLogCard } from './_AuditLogCard';
 
 function ModeBadge({ mode }) {
   const readonly = mode === SYNC_MODE.READONLY;
@@ -452,6 +453,8 @@ export default function ServerSyncPage() {
           onResolved={refresh}
         />
       )}
+
+      {isAdmin && !forcedReadonly && !isReadonly && <AuditLogCard />}
 
       {!forcedReadonly && !isReadonly && (
         <ServerRepushCard

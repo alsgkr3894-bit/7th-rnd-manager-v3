@@ -57,6 +57,9 @@ yarn-error.log*
 /.runtime-ops.json.*
 /.ops-log.jsonl
 /.ops-log.jsonl.*
+# 서버 삭제·복원·충돌 해결 감사 이력
+/.audit-log.jsonl
+/.audit-log.jsonl.*
 /.pgpass-*
 
 # vercel
