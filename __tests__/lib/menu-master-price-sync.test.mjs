@@ -133,6 +133,52 @@ describe('menu master price sync policy', () => {
     });
   });
 
+  test('판매가 반영은 바뀐 메뉴만 다시 쓴다 (메뉴 하나 저장에 전체가 전송되던 문제)', async () => {
+    const old = '2026-01-01T00:00:00.000Z';
+    const master = (id, menuCode, price) => ({
+      id,
+      menuCode,
+      menuName: `메뉴${id}`,
+      category: '피자',
+      size: 'L',
+      price,
+      status: 'active',
+    });
+    const selling = (id, menuCode, price) => ({
+      id,
+      menuCode,
+      menuName: `메뉴${id}`,
+      category: '피자',
+      size: 'L',
+      price,
+      note: '',
+      updatedAt: old,
+    });
+    stores.menu_master = [master(1, 'A-L', 10000), master(2, 'B-L', 12000), master(3, 'C-L', 9000)];
+    stores.cost_selling_prices = [
+      selling(1, 'A-L', 10000),
+      selling(2, 'B-L', 11000), // 마스터에서 12000으로 바뀜
+      selling(3, 'C-L', 9000),
+    ];
+
+    const result = await pushMasterToPrices({ skipAdminGuard: true });
+
+    expect(result).toEqual({ pushed: 1, removed: 0 });
+    const byCode = Object.fromEntries(stores.cost_selling_prices.map(r => [r.menuCode, r]));
+    expect(byCode['B-L'].price).toBe(12000);
+    expect(byCode['B-L'].updatedAt).not.toBe(old);
+    expect(byCode['A-L'].updatedAt).toBe(old);
+    expect(byCode['C-L'].updatedAt).toBe(old);
+
+    // 바뀐 게 없으면 저장 트랜잭션 자체를 열지 않는다
+    runTransaction.mockClear();
+    await expect(pushMasterToPrices({ skipAdminGuard: true })).resolves.toEqual({
+      pushed: 0,
+      removed: 0,
+    });
+    expect(runTransaction).not.toHaveBeenCalled();
+  });
+
   test('메뉴마스터 조회는 같은 메뉴의 규격을 L 다음 R 순서로 정렬한다', async () => {
     stores.menu_master = [
       {
