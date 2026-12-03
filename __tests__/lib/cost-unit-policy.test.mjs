@@ -30,9 +30,16 @@ describe('cost unit policy', () => {
     expect(normalizePurchaseQuantity(500, 'ml')).toBeNull();
   });
 
-  test('단위 단가는 소수점 1자리로 반올림한다', () => {
+  test('표시용 단위 단가는 소수점 1자리로 반올림한다', () => {
     expect(roundUnitPrice(12.34)).toBe(12.3);
     expect(roundUnitPrice(12.35)).toBe(12.4);
-    expect(calcUnitPrice(1234, 100)).toBe(12.3);
+  });
+
+  test('원가 계산용 단위 단가는 반올림하지 않는다(정책 D2)', () => {
+    expect(calcUnitPrice(1234, 100)).toBeCloseTo(12.34, 10);
+    // 양파 100g: 반올림 단가 4.7원이면 470원, 정확한 단가면 466.67원 — 합계에서 한 번만 반올림
+    expect(calcUnitPrice(14000, 3000) * 100).toBeCloseTo(466.6667, 3);
+    expect(calcUnitPrice(0, 100)).toBeNull();
+    expect(calcUnitPrice(1000, 0)).toBeNull();
   });
 });

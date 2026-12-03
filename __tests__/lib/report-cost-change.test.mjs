@@ -112,18 +112,18 @@ describe('원가 변동 비교', () => {
   test('기준일 원가와 현재 원가의 차이를 낸다', () => {
     const { change, current } = setup();
     expect(change).toMatchObject({ baseDate: '2026-11-20', latestDate: '2026-12-01' });
-    // 치즈 100g: 12.3원 → 20원, 상자 1개 120원(수동 단가는 양쪽 같음)
+    // 치즈 100g: 12.345원 → 20원(단가는 반올림하지 않는다), 상자 1개 120원(수동 단가는 양쪽 같음)
     expect(change.menus).toHaveLength(1);
     expect(change.menus[0]).toMatchObject({
       catId: 'pizza',
       code: 'P-OR-001-L',
-      beforeCost: 1350,
+      beforeCost: 1355,
       afterCost: 2120,
-      delta: 770,
+      delta: 765,
     });
     expect(change.menus[0].afterCost).toBe(current.pizza.menus[0].cost);
-    expect(change.menus[0].deltaPct).toBeCloseTo((770 / 1350) * 100, 5);
-    expect(change.menus[0].beforeRate).toBeCloseTo(6.75, 5);
+    expect(change.menus[0].deltaPct).toBeCloseTo((765 / 1355) * 100, 5);
+    expect(change.menus[0].beforeRate).toBeCloseTo(6.775, 5);
     expect(change.menus[0].afterRate).toBeCloseTo(10.6, 5);
   });
 
@@ -141,9 +141,9 @@ describe('원가 변동 비교', () => {
     try {
       // 새 재료 10g×10원 = 100원이 양쪽에 똑같이 들어간다
       expect(setup().change.menus[0]).toMatchObject({
-        beforeCost: 1450,
+        beforeCost: 1455,
         afterCost: 2220,
-        delta: 770,
+        delta: 765,
       });
     } finally {
       components.pop();
@@ -226,10 +226,10 @@ describe('원가 변동 비교', () => {
       'P-OR-001-L',
       '시험 피자',
       'L',
-      1350,
+      1355,
       2120,
-      770,
-      57,
+      765,
+      56.5,
     ]);
     expect(rows('단가 변동 식자재')[1].slice(0, 5)).toEqual(['치즈', 12345, 20000, 7655, 62]);
   });

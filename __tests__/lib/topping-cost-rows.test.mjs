@@ -253,7 +253,8 @@ describe('추가토핑 — 제품코드 없는 수동 식자재', () => {
   test('allIngredients를 안 주면 종전 동작 그대로', () => {
     const [row] = buildToppingCostRows({ menus, recipeMap, unitPriceMap: upm });
     expect(row.linkedProductCode).toBeNull();
-    expect(row.unitPrice).toBe(1);
+    // 단가표가 이름으로 유일하게 찾은 단가(12180/12750)를 반올림 없이 쓴다
+    expect(row.unitPrice).toBeCloseTo(12180 / 12750, 9);
   });
 
   test('수량만 고쳐 저장해도 기존 단가가 버려지지 않고, 이름으로 찾은 연결 키가 함께 저장된다', () => {

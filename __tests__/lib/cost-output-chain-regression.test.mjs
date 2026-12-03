@@ -150,8 +150,8 @@ async function outputsFor(cheesePrice) {
 
 describe('원가 연결 회귀', () => {
   test.each([
-    // 치즈 100g×12.3 + 소스 50g×10 + 허브 20g×3 + 상자 1개×120
-    [12345, 12.3, 1910],
+    // 치즈 100g×12.345 + 소스 50g×10 + 허브 20g×3 + 상자 1개×120
+    [12345, 12.345, 1915],
     [20000, 20, 2680],
   ])('치즈 포장가 %i원: 모든 화면·출력의 원가가 같다', async (price, cheeseUnit, expected) => {
     const result = await outputsFor(price);
@@ -159,7 +159,8 @@ describe('원가 연결 회귀', () => {
     expect(result.costs).toEqual(
       Object.fromEntries(Object.keys(result.costs).map(name => [name, expected]))
     );
-    expect(result.unitPrices).toEqual([cheeseUnit, 10, 3, 120]);
+    expect(result.unitPrices[0]).toBeCloseTo(cheeseUnit, 9);
+    expect(result.unitPrices.slice(1)).toEqual([10, 3, 120]);
     expect(result.excelUnitPrices).toEqual(result.unitPrices);
     expect(result.rate.summary).toBeCloseTo((expected / MENU.price) * 100, 5);
     expect(result.rate.report).toBeCloseTo(result.rate.summary, 5);

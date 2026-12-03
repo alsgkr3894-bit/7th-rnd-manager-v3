@@ -83,7 +83,7 @@ describe('edgePatchForIngredient — 식자재를 고를 때', () => {
       productCode: '152',
       unit: 'g',
     });
-    expect(Number(patch.unitPrice)).toBeCloseTo(10.5, 6);
+    expect(Number(patch.unitPrice)).toBeCloseTo(10.45, 6);
   });
 
   test('제품코드 식자재는 종전대로 제때 단가를 가져온다', () => {
@@ -112,13 +112,13 @@ describe('refreshEdgeComponentPrices — 편집 화면을 열 때', () => {
     { ingredientName: '까망베르', productCode: 'ZZZ', quantity: -35, unit: 'g', unitPrice: 10.9 },
   ];
 
-  test('코드 없는 옛 구성품은 이름으로 식자재에 연결하고 최신 단가로 바꾼다 (실데이터 11 → 10.5)', () => {
+  test('코드 없는 옛 구성품은 이름으로 식자재에 연결하고 최신 단가로 바꾼다 (실데이터 11 → 10.45)', () => {
     const { components, changed } = refreshEdgeComponentPrices(stored, allMeta, upm);
     expect(changed).toBe(1);
     expect(components[0].productCode).toBe('152');
-    expect(components[0].unitPrice).toBeCloseTo(10.5, 6);
+    expect(components[0].unitPrice).toBeCloseTo(10.45, 6);
     // 이후 다른 화면의 원가 계산도 이 키로 최신 단가를 따라간다
-    expect(upm.get(components[0].productCode).unitPrice).toBeCloseTo(10.5, 6);
+    expect(upm.get(components[0].productCode).unitPrice).toBeCloseTo(10.45, 6);
   });
 
   test('이미 최신인 구성품은 그대로(같은 객체), 단가를 못 찾는 구성품은 저장값을 지우지 않는다', () => {

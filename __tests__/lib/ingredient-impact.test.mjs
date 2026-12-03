@@ -109,12 +109,12 @@ describe('ingredient impact preview', () => {
       newBaseQuantity: 50,
     });
 
-    expect(result.oldUnitPrice).toBe(12.3);
-    expect(result.newUnitPrice).toBe(24.7);
+    expect(result.oldUnitPrice).toBeCloseTo(12.34, 6);
+    expect(result.newUnitPrice).toBeCloseTo(24.68, 6);
     expect(result.priceDelta).toBe(0);
-    expect(result.unitPriceDelta).toBeCloseTo(12.4);
-    expect(result.affectedMenus[0].oldCostRate).toBeCloseTo(1.23);
-    expect(result.affectedMenus[0].newCostRate).toBeCloseTo(2.47);
+    expect(result.unitPriceDelta).toBeCloseTo(12.34, 6);
+    expect(result.affectedMenus[0].oldCostRate).toBeCloseTo(1.234, 6);
+    expect(result.affectedMenus[0].newCostRate).toBeCloseTo(2.468, 6);
   });
 
   test('다른 재료는 최신 단가와 적용된 공통묶음까지 포함하고 단종 메뉴는 뺀다', async () => {
