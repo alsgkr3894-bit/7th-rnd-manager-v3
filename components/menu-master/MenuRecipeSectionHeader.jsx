@@ -15,7 +15,7 @@ import {
 function costRateToneOf(costRate, warnPct, critPct) {
   if (costRate == null) return null;
   if (isCostRateOverThreshold(costRate, critPct)) return 'danger';
-  if (costRate >= warnPct) return 'warn';
+  if (isCostRateOverThreshold(costRate, warnPct)) return 'warn';
   return 'ok';
 }
 

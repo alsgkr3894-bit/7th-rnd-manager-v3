@@ -3,27 +3,10 @@ import { memo, Fragment } from 'react';
 import { formatNumber } from '@/lib/format';
 import { applyDiscount, calcNetRevenue, calcPlatformMargin } from '@/lib/cost/margin/platforms';
 import { copyText } from '@/lib/ui/clipboard';
+import { MC } from '@/lib/cost/margin/rate-color';
 import { HALF_HALF_COST_NOTE, formatHalfHalfBasis } from '@/lib/cost/half-half';
 
-// 임계값(경고/비상) 기본 30/40 — 사용자 조절값을 받으면 그 값 사용
-const MC_COST = (pct, warn = 30, crit = 40) => {
-  if (pct == null) return 'var(--text-3)';
-  if (pct < 0) return 'var(--negative, #ef4444)';
-  if (pct < warn) return 'var(--positive, #10b981)';
-  if (pct < crit) return '#f59e0b';
-  return 'var(--negative, #ef4444)';
-};
-
-const MC_MARGIN = (pct, warn = 30, crit = 40) => {
-  if (pct == null) return 'var(--text-3)';
-  if (pct < 0) return 'var(--negative, #ef4444)';
-  if (pct >= 100 - warn) return 'var(--positive, #10b981)';
-  if (pct >= 100 - crit) return '#f59e0b';
-  return 'var(--negative, #ef4444)';
-};
-
-export const MC = (pct, mode, warn, crit) =>
-  mode === 'margin' ? MC_MARGIN(pct, warn, crit) : MC_COST(pct, warn, crit);
+export { MC };
 
 const GRP_BORDER = { borderLeft: '2px solid var(--divider)' };
 

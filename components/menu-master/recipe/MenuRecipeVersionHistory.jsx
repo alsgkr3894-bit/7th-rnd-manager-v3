@@ -69,7 +69,8 @@ function ChangedList({ items }) {
           <div key={c.key} style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
             <span>
               {c.label}: 수량 {c.before.quantity ?? '-'} → {c.after.quantity ?? '-'} · 단가{' '}
-              {formatUnitPrice(c.before.unitPrice) ?? '-'} → {formatUnitPrice(c.after.unitPrice) ?? '-'}
+              {formatUnitPrice(c.before.unitPrice) ?? '-'} →{' '}
+              {formatUnitPrice(c.after.unitPrice) ?? '-'}
               {c.subtotalDelta ? ` (소계 ${formatSignedCost(c.subtotalDelta)})` : ''}
             </span>
             {!c.quantityChanged && c.priceChanged && (
