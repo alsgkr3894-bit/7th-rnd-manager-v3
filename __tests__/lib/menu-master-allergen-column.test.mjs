@@ -65,7 +65,7 @@ describe('메뉴마스터 목록에 알레르기 열이 배선돼 있다', () =>
       "import { menuAllergenLabel } from '@/lib/menu-master/allergen-summary'"
     );
     expect(exportSrc).toContain('const includeAllergen = menuAllergenMap instanceof Map');
-    expect(exportSrc).toContain("'알레르기'");
+    expect(exportSrc).toContain("'기본 레시피 기준 알레르기'");
   });
 
   test('allergen-summary.js는 기본 레시피 전용(edges/compositions 미포함)으로 가볍게 계산한다', () => {

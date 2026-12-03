@@ -9,6 +9,7 @@ export function MenuMasterHeaderActions({
   seeding,
   resetting,
   importingToppings,
+  exportCount = 0,
   onExportCsv,
   onSeed,
   onImportToppings,
@@ -22,8 +23,9 @@ export function MenuMasterHeaderActions({
         onClick={onExportCsv}
         disabled={!hasRows}
         style={{ color: 'var(--text-2)' }}
+        title="현재 필터 결과 전체(모든 페이지)를 CSV 파일로 내려받습니다. Excel에서 열 수 있어요."
       >
-        <Icon.download style={{ width: 14, height: 14 }} /> 엑셀로 내보내기
+        <Icon.download style={{ width: 14, height: 14 }} /> 필터 결과 CSV · {exportCount}개
       </button>
       {isMain && (
         <button className="btn" onClick={onSeed} disabled={seeding || isViewer}>

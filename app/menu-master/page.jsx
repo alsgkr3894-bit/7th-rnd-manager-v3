@@ -262,6 +262,7 @@ export default function Page() {
             seeding={seeding}
             resetting={resetting}
             importingToppings={importingToppings}
+            exportCount={filtered.length}
             onExportCsv={handleExportCsv}
             onSeed={handleSeed}
             onImportToppings={handleImportToppings}

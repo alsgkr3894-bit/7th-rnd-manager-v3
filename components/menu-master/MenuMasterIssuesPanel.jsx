@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { exportMenuMasterIssuesCsv } from '@/app/menu-master/menuMasterExport';
 import {
   buildRecipeIssues,
   filterIssuesByKind,
@@ -72,6 +73,16 @@ export function MenuMasterIssuesPanel({ rows, recipeSummaryMap, isViewer, onEdit
             </button>
           );
         })}
+        <button
+          type="button"
+          className="btn sm ghost"
+          style={{ marginLeft: 'auto' }}
+          disabled={filtered.length === 0}
+          onClick={() => exportMenuMasterIssuesCsv(filtered)}
+          title="화면에 보이는 이슈 종류만 CSV로 내려받습니다"
+        >
+          이슈 목록 CSV · {filtered.length}건
+        </button>
       </div>
 
       {filtered.length === 0 ? (
