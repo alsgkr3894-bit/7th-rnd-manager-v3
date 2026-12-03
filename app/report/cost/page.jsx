@@ -47,13 +47,15 @@ import { isCostRateOverThreshold } from '@/lib/cost/risk-threshold';
 
 // ── 상수 ──────────────────────────────────────────────────────
 // 카테고리 순서: 원가마진표(app/cost/margin/marginTableSections.js CATEGORY_SECTIONS)와 동일
-const CAT_KEYS = ['피자', '1인피자', '세트박스', '사이드', '엣지', '추가토핑'];
+const CAT_KEYS = ['피자', '1인피자', '세트박스', '사이드', '소스', '음료', '엣지', '추가토핑'];
 
 const CAT_META = {
   피자: { id: 'pizza', color: '#3182F6', label: '피자' },
   '1인피자': { id: 'personal', color: '#10B981', label: '1인피자' },
   세트박스: { id: 'set', color: '#EC4899', label: '세트박스' },
   사이드: { id: 'side', color: '#F59E0B', label: '사이드' },
+  소스: { id: 'sauce', color: '#EF4444', label: '소스' },
+  음료: { id: 'drink', color: '#06B6D4', label: '음료' },
   엣지: { id: 'edge', color: '#8B5CF6', label: '엣지 & 도우' },
   추가토핑: { id: 'topping', color: '#14B8A6', label: '추가토핑' },
 };
@@ -108,6 +110,8 @@ function CostReportBuilderContent({ onReportModeChange }) {
     pizza: true,
     personal: true,
     side: true,
+    sauce: true,
+    drink: true,
     set: true,
     edge: true,
     topping: true,

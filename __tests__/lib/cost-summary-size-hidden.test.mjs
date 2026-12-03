@@ -59,3 +59,39 @@ describe('숨김 메뉴 코드 집합 (정책 D4)', () => {
     expect([...set]).toEqual(['A']);
   });
 });
+
+describe('원가보고서 — 소스·음료 카테고리 (정책 D5)', () => {
+  test('소스·음료 판매가 행도 카테고리 구역에 원가와 함께 담긴다', async () => {
+    const { buildCostReportData } = await import('@/lib/report/build-cost-report');
+    const sidePrices = [
+      { menuCode: 'S-SAU-001', menuName: '핫소스', category: '소스', size: '단일', price: 500 },
+      { menuCode: 'D-CC-001-500', menuName: '콜라', category: '음료', size: '단일', price: 2000 },
+    ];
+    const sideRecipe = (menuCode, quantity) => ({
+      menuCode,
+      components: [{ productCode: 'A', ingredientName: '치즈', quantity, unit: 'g' }],
+    });
+    const data = buildCostReportData(
+      sidePrices,
+      {
+        detailMaps: {
+          ...detailMaps,
+          side: new Map([
+            ['S-SAU-001', sideRecipe('S-SAU-001', 10)],
+            ['D-CC-001-500', sideRecipe('D-CC-001-500', 50)],
+          ]),
+        },
+        edges: [],
+        recipeGroups: [],
+        upm: unitPriceMap,
+      },
+      ['소스', '음료'],
+      {
+        소스: { id: 'sauce', color: '#EF4444', label: '소스' },
+        음료: { id: 'drink', color: '#06B6D4', label: '음료' },
+      }
+    );
+    expect(data.sauce.menus.map(menu => [menu.name, menu.cost])).toEqual([['핫소스', 100]]);
+    expect(data.drink.menus.map(menu => [menu.name, menu.cost])).toEqual([['콜라', 500]]);
+  });
+});

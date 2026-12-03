@@ -26,6 +26,8 @@ export function CostReportOptions({
         />
         <Check label="세트박스" value={cats.set} onChange={value => onCatChange('set', value)} />
         <Check label="사이드" value={cats.side} onChange={value => onCatChange('side', value)} />
+        <Check label="소스" value={cats.sauce} onChange={value => onCatChange('sauce', value)} />
+        <Check label="음료" value={cats.drink} onChange={value => onCatChange('drink', value)} />
         <Check
           label="엣지 & 도우"
           value={cats.edge}
