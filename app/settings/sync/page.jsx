@@ -27,6 +27,7 @@ import { hydratePlatformsFromDB } from '@/lib/cost/margin/platforms';
 import { pullSettingsFromServer } from '@/lib/settings-sync/client';
 import { formatNumber } from '@/lib/format';
 import { ServerRepushCard } from './_ServerRepushCard';
+import { ConflictCard } from './_ConflictCard';
 
 function ModeBadge({ mode }) {
   const readonly = mode === SYNC_MODE.READONLY;
@@ -442,6 +443,15 @@ export default function ServerSyncPage() {
           </>
         )}
       </section>
+
+      {isAdmin && !forcedReadonly && !isReadonly && (manifest?.totalForkedRows || 0) > 0 && (
+        <ConflictCard
+          brandId={brandId}
+          forkedTotal={manifest.totalForkedRows}
+          disabled={running || loading}
+          onResolved={refresh}
+        />
+      )}
 
       {!forcedReadonly && !isReadonly && (
         <ServerRepushCard
