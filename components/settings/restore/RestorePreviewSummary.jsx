@@ -52,6 +52,7 @@ export function RestorePreviewSummary({
 }) {
   const localStorageNotice = localStorageNoticeOf(localStorageSummary);
   const schemaIssues = parsed?._summary?.schemaIssues || [];
+  const formatIssues = parsed?._summary?.formatIssues || [];
 
   return (
     <div className="card" style={{ marginTop: 16 }}>
@@ -76,6 +77,29 @@ export function RestorePreviewSummary({
               .map(issue => `${issue.store}.${issue.field} ${formatNumber(issue.rows)}행`)
               .join(' · ')}
             {schemaIssues.length > 8 ? ` 외 ${formatNumber(schemaIssues.length - 8)}건` : ''}
+          </div>
+        </div>
+      )}
+      {formatIssues.length > 0 && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 16,
+            padding: '10px 12px',
+            borderRadius: 8,
+            background: 'var(--warn-soft)',
+            fontSize: 12,
+            lineHeight: 1.6,
+          }}
+        >
+          <b style={{ color: 'var(--warn)' }}>서버 저장 형식과 다른 행이 있습니다.</b> 복원은 되지만
+          이 행들은 서버로 올라가지 않고 동기화 경고로 표시됩니다.
+          <div className="num">
+            {formatIssues
+              .slice(0, 8)
+              .map(issue => `${issue.store}.${issue.field} ${formatNumber(issue.rows)}행`)
+              .join(' · ')}
+            {formatIssues.length > 8 ? ` 외 ${formatNumber(formatIssues.length - 8)}건` : ''}
           </div>
         </div>
       )}

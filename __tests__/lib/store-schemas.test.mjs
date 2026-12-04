@@ -1,4 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
+import { readFileSync } from 'node:fs';
 
 import { STORE_SCHEMAS, validateStoreRecord } from '../../lib/db/store-schemas.js';
 import { ALL_STORES } from '../../lib/db/constants.js';
@@ -88,3 +89,83 @@ function row(overrides = {}) {
     ...overrides,
   };
 }
+
+describe('브라우저 저장·복원 미리보기에도 같은 규칙 적용', () => {
+  const src = path => readFileSync(path, 'utf8');
+
+  test('assertStoreRecordFormat은 위반이면 던지고 값은 메시지에 담지 않는다', async () => {
+    const { assertStoreRecordFormat, assertStoreRecordsFormat, StoreRecordFormatError } =
+      await import('../../lib/db/store-schemas.js');
+    expect(() =>
+      assertStoreRecordFormat('menu_master', { menuCode: 'A', menuName: '불고기' })
+    ).not.toThrow();
+    expect(() => assertStoreRecordFormat('settings', { anything: 1 })).not.toThrow();
+    expect(() => assertStoreRecordFormat('menu_master', { menuName: '비밀값' })).toThrow(
+      StoreRecordFormatError
+    );
+    try {
+      assertStoreRecordFormat('menu_master', { menuCode: '  ', menuName: '비밀값' });
+    } catch (error) {
+      expect(error.message).toContain('menu_master.menuCode');
+      expect(error.message).not.toContain('비밀값');
+    }
+    // 여러 건 중 하나만 어긋나도 던진다
+    expect(() =>
+      assertStoreRecordsFormat('menu_master', [
+        { menuCode: 'A', menuName: '가' },
+        { menuName: '나' },
+      ])
+    ).toThrow(StoreRecordFormatError);
+  });
+
+  test('findRecordFormatIssues는 store·필드별 행 수로 묶는다', async () => {
+    const { findRecordFormatIssues } = await import('../../lib/db/store-schemas.js');
+    expect(
+      findRecordFormatIssues({
+        menu_master: [
+          { menuCode: 'A', menuName: '가' },
+          { menuName: '나' },
+          { menuName: '다' },
+          'not-object',
+        ],
+        settings: [{ x: 1 }],
+        sales_rows: [{ fileId: 1, year: 2026, month: 11, quantity: '5' }],
+      })
+    ).toEqual(
+      expect.arrayContaining([
+        { store: 'menu_master', field: 'menuCode', rows: 2 },
+        { store: 'menu_master', field: '(행 전체)', rows: 1 },
+        { store: 'sales_rows', field: 'quantity', rows: 1 },
+      ])
+    );
+    expect(findRecordFormatIssues({ settings: [{ x: 1 }] })).toEqual([]);
+  });
+
+  test('복원 미리보기가 형식 위반을 요약에 담고 화면에 알린다', () => {
+    expect(src('lib/backup/validation.js')).toContain(
+      'formatIssues: findRecordFormatIssues(data.stores)'
+    );
+    const ui = src('components/settings/restore/RestorePreviewSummary.jsx');
+    expect(ui).toContain('formatIssues');
+    expect(ui).toContain('서버로 올라가지 않고');
+  });
+
+  test('쓰기 경로(put·bulkPut·트랜잭션 래퍼·공유 저장소)가 먼저 검사하고, 되돌리기는 막지 않는다', () => {
+    const crud = src('lib/db/crud.js');
+    expect(crud).toContain('assertStoreRecordFormat(storeName, data)');
+    expect(crud).toContain('assertStoreRecordsFormat(storeName, dataList)');
+    expect(crud).toMatch(/restoreRecord[\s\S]*skipFormatCheck: true/);
+    const shared = src('lib/db/shared.js');
+    expect(shared).toContain('assertStoreRecordFormat(storeName, data)');
+    expect(shared).toContain('assertStoreRecordsFormat(storeName, dataList)');
+    expect(shared).toMatch(/sharedRestoreRecord[\s\S]*skipFormatCheck: true/);
+    const sync = src('lib/db/server-sync.js');
+    expect(sync).toContain('if (options.checkFormat) assertStoreRecordFormat(storeName, data)');
+    expect(crud).toContain('{ checkFormat: true }');
+    expect(shared).toContain('{ checkFormat: true }');
+    // 백업 복원은 crud를 거치지 않고 저장소에 직접 쓰므로 옛 백업 복원은 막히지 않는다
+    const backup = src('lib/db/backup.js');
+    expect(backup).not.toContain('assertStoreRecord');
+    expect(backup).not.toContain('checkFormat');
+  });
+});
