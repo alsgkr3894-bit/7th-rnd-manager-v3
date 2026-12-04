@@ -18,11 +18,25 @@ $siteUrl = 'http://localhost:3000/login'
 $healthUrl = 'http://localhost:3000/api/ping'
 $stdoutLog = Join-Path $root '.local-site.out.log'
 $stderrLog = Join-Path $root '.local-site.err.log'
+# 부팅 때 자동 시작은 창이 숨겨져 있어 실패해도 흔적이 없었다 — 단계별로 여기에 남긴다(2026-12-04)
+$startLog = Join-Path $root '.local-site.start.log'
 $node = (Get-Command node -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+
+function Write-Log {
+  param([string]$Message)
+
+  try {
+    if ((Test-Path $startLog) -and ((Get-Item $startLog).Length -gt 200KB)) {
+      Remove-Item $startLog -Force
+    }
+    Add-Content -Path $startLog -Encoding UTF8 -Value ('{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message)
+  } catch {}
+}
 
 function Write-Status {
   param([string]$Message)
 
+  Write-Log $Message
   if ($ShowStatus) {
     Write-Host $Message
   }
@@ -127,6 +141,13 @@ function Get-PortListener {
   return $null
 }
 
+trap {
+  Write-Log ('FAILED: ' + $_.Exception.Message)
+  break
+}
+
+Write-Log ('start-local-site begin (OpenBrowser=' + $OpenBrowser + ', Lan=' + $Lan + ')')
+
 if (!(Test-Path $dbStartScript)) {
   throw "DB start script was not found: $dbStartScript"
 }
@@ -171,17 +192,21 @@ if (Test-UrlReady $siteUrl) {
   }
 
   if (!(Wait-ForUrl $siteUrl $TimeoutSeconds $siteProcess $stderrLog)) {
+    # 아직 컴파일 중일 수 있다 — 서버는 계속 떠 있으니 창은 열어 두고(로딩 후 표시) 실패로 기록한다
+    Write-Log 'Timeout waiting for the site; opening the browser anyway.'
+    if ($OpenBrowser) { Start-Process $siteUrl | Out-Null }
     throw "Local site did not become ready within $TimeoutSeconds seconds: $siteUrl"
   }
 
   Start-Sleep -Seconds 2
   if (!(Test-UrlReady $siteUrl)) {
-    throw "Local site became ready but failed the follow-up health check: $siteUrl"
+    # 서버는 떠 있다 — 확인 한 번 실패로 브라우저 열기까지 막지 않는다
+    Write-Status "Warning: follow-up health check failed: $siteUrl"
   }
 
   $listener = Get-PortListener 3000
   if (!$listener) {
-    throw 'Local site became ready but port 3000 is no longer listening.'
+    Write-Status 'Warning: port 3000 is not listening after readiness.'
   }
 
   if ($siteProcess -and $siteProcess.HasExited) {
