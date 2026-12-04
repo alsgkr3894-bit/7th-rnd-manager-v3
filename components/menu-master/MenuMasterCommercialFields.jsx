@@ -113,6 +113,33 @@ export function ComponentOnlyField({ value, setField }) {
   );
 }
 
+export function NutritionExemptField({ value, setField }) {
+  return (
+    <div>
+      <label
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          cursor: 'pointer',
+          fontSize: 13,
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={!!value}
+          onChange={e => setField('nutritionExempt', e.target.checked)}
+          style={{ accentColor: 'var(--accent)', width: 15, height: 15 }}
+        />
+        <span style={{ fontWeight: 600 }}>영양성분 표기대상 아님</span>
+        <span style={{ fontSize: 11, color: 'var(--text-3)' }}>
+          (소스·피클 등 — 영양 누락 점검에서 제외)
+        </span>
+      </label>
+    </div>
+  );
+}
+
 // 숨김은 단종과 다르다 — 단종은 판매종료(이력 유지, 판매량/보고서엔 배지로 계속 표시),
 // 숨김은 목록에서 완전히 감추는 임시 처리다(테스트 항목, 오등록 등). 상태(status)는
 // 그대로 두고 hidden 필드만 토글한다.

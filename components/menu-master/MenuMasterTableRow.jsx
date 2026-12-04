@@ -27,6 +27,7 @@ export function MenuMasterTableRow({
     ? `${subMeta.code} ${subMeta.label}`
     : row.subCategory || <span style={{ color: 'var(--text-4)' }}>-</span>;
   const nutritionLinked = isMenuNutritionLinked(row, nutritionLinkedCodes);
+  const nutritionExempt = row.nutritionExempt === true;
 
   return (
     <tr
@@ -237,13 +238,21 @@ export function MenuMasterTableRow({
               borderRadius: 6,
               fontSize: 10,
               fontWeight: 600,
-              ...(nutritionLinked
-                ? { background: 'var(--positive-soft)', color: 'var(--positive)' }
-                : { background: 'var(--warn-soft)', color: 'var(--warn)' }),
+              ...(nutritionExempt
+                ? { background: 'var(--bg-subtle, var(--divider))', color: 'var(--text-3)' }
+                : nutritionLinked
+                  ? { background: 'var(--positive-soft)', color: 'var(--positive)' }
+                  : { background: 'var(--warn-soft)', color: 'var(--warn)' }),
             }}
-            title={nutritionLinked ? '영양성분 데이터 연동됨' : '영양성분 데이터 미입력'}
+            title={
+              nutritionExempt
+                ? '영양성분 표기대상 아님 (소스·피클 등)'
+                : nutritionLinked
+                  ? '영양성분 데이터 연동됨'
+                  : '영양성분 데이터 미입력'
+            }
           >
-            영양 {nutritionLinked ? '연동' : '누락'}
+            {nutritionExempt ? '영양 표기대상 아님' : `영양 ${nutritionLinked ? '연동' : '누락'}`}
           </span>
         </div>
       </td>

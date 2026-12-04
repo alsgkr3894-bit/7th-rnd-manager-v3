@@ -69,6 +69,7 @@ export function MenuMasterEditModal({
     excludeFromOrigin: row?.excludeFromOrigin === true,
     hidden: row?.hidden === true,
     componentOnly: row?.componentOnly === true,
+    nutritionExempt: row?.nutritionExempt === true,
     outputMenuCode: row?.outputMenuCode || '',
     photo: row?.photo && row.photo.data ? row.photo : null,
   });
@@ -143,6 +144,7 @@ export function MenuMasterEditModal({
       excludeFromOrigin: form.excludeFromOrigin,
       hidden: form.hidden,
       componentOnly: form.componentOnly,
+      nutritionExempt: form.nutritionExempt,
       outputMenuCode: form.outputMenuCode,
       photo: form.photo,
     };

@@ -296,4 +296,18 @@ describe('menu readiness output coverage', () => {
 
     expect(row.dims.price).toEqual({ status: 'warn', detail: '판매가가 0 이하입니다' });
   });
+
+  test('영양성분 표기대상 아님으로 지정한 메뉴는 영양 누락으로 잡지 않는다', async () => {
+    const menus = [
+      { menuCode: 'S-SAU-002', menuName: '스위트칠리소스', category: '소스' },
+      { menuCode: 'S-SAU-003', menuName: '핫소스', category: '소스', nutritionExempt: true },
+    ];
+    const map = await buildMenuReadinessMap(menus, new Map());
+
+    expect(map.get('S-SAU-002').dims.nutrition.status).toBe('missing');
+    expect(map.get('S-SAU-003').dims.nutrition).toEqual({
+      status: 'ok',
+      detail: '영양성분 표기대상 아님',
+    });
+  });
 });

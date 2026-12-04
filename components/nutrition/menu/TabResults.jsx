@@ -36,6 +36,19 @@ export function TabResults({ menus, rawMap, edgeMap, menuMasters, setComps, menu
   const safeMenus = useMemo(() => asObjectArray(menus), [menus]);
   const safeMenuMasters = useMemo(() => asObjectArray(menuMasters), [menuMasters]);
   const safeSetComps = useMemo(() => asObjectArray(setComps), [setComps]);
+  const exemptCodes = useMemo(
+    () =>
+      new Set(
+        safeMenuMasters
+          .filter(m => m?.nutritionExempt === true)
+          .flatMap(m => {
+            const code = String(m.menuCode || '').trim();
+            return [code, code.replace(/-(?:L|R)$/i, '')];
+          })
+          .filter(Boolean)
+      ),
+    [safeMenuMasters]
+  );
   const safeRawMap = asRecord(rawMap);
   const safeEdgeMap = asRecord(edgeMap);
   const searchText = asDisplayText(menuSearch).trim().toLowerCase();
@@ -104,9 +117,10 @@ export function TabResults({ menus, rawMap, edgeMap, menuMasters, setComps, menu
       );
     }
     if (filterMenu !== '전체') r = r.filter(x => x.menuName === filterMenu);
-    if (missingOnly) r = r.filter(isMissingResult);
+    // 표기대상 아님으로 지정한 메뉴(소스·피클 등)는 입력 누락으로 세지 않는다
+    if (missingOnly) r = r.filter(x => isMissingResult(x) && !exemptCodes.has(x.menuCode));
     return r;
-  }, [results, searchText, filterMenu, missingOnly]);
+  }, [results, searchText, filterMenu, missingOnly, exemptCodes]);
 
   // 그룹 헤더 삽입용 — menuCode 단위로 그룹을 추적
   const menuGroupMap = useMemo(() => {
