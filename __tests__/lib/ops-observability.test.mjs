@@ -182,6 +182,25 @@ describe('상태 타일', () => {
     ]);
   });
 
+  test('USB 사본 드라이브를 빼면(연결 안 됨·사본 없음) 배너 문제로 올린다', () => {
+    const status = healthyStatus();
+    status.disk.disks.push({
+      role: 'copy',
+      label: '사본 백업 드라이브',
+      drive: 'F:',
+      connected: false,
+      freeGb: null,
+      low: false,
+    });
+    expect(listOpsProblems(status).map(t => t.id)).toEqual(['disk-copy']);
+
+    status.backup.copy = { ok: false, reason: 'unavailable' };
+    const ids = listOpsProblems(status).map(t => t.id);
+    expect(ids).toEqual(['copy', 'disk-copy']);
+    const copyTileRow = buildStatusTiles({ status }).find(t => t.id === 'copy');
+    expect(copyTileRow.summary).toBe('드라이브 연결 안 됨');
+  });
+
   test('막힌 브라우저·거절 작업·인터넷 끊김을 각각 구분한다', () => {
     const tiles = buildStatusTiles({
       online: false,

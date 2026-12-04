@@ -37,9 +37,15 @@ export default function OpsAlertBanner() {
     };
     void check();
     const timer = setInterval(check, OPS_CHECK_INTERVAL_MS);
+    // 창으로 돌아올 때도 바로 확인한다 — USB를 빼고 15분을 기다리지 않아도 알림이 뜬다
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void check();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       alive = false;
       clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
 
