@@ -72,10 +72,17 @@ describe('menu master recipe summary', () => {
     expect(after.get(menu.menuCode).missingPriceCount).toBe(0);
   });
 
-  test('연결된 식자재의 현재 단가가 없으면 예전 저장 단가를 사용하지 않는다', () => {
+  test('연결된 식자재의 현재 단가가 없으면 마지막으로 저장된 단가를 쓴다(원가를 없애지 않는다)', () => {
     expect(
       componentEffectiveUnitPrice(
         { productCode: 'ING-1', unitPrice: 7 },
+        new Map([['ING-1', { unitPrice: null }]])
+      )
+    ).toBe(7);
+    // 저장된 단가마저 없으면 그때는 단가 없음
+    expect(
+      componentEffectiveUnitPrice(
+        { productCode: 'ING-1' },
         new Map([['ING-1', { unitPrice: null }]])
       )
     ).toBeNull();

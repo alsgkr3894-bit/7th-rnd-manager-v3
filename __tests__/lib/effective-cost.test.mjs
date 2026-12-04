@@ -4,6 +4,7 @@ import {
   effectiveComponentSubtotal,
   effectiveComponentsCost,
   effectiveComponentsRawCost,
+  isComponentOnLastKnownPrice,
 } from '../../lib/cost/shared/effective-cost.js';
 
 describe('effective cost helpers', () => {
@@ -21,6 +22,29 @@ describe('effective cost helpers', () => {
     );
     expect(effectiveComponentsRawCost([{ quantity: 3, unitPrice: 7 }], new Map())).toBe(21);
     expect(effectiveComponentsCost([{ quantity: 2.5, unitPrice: 10.2 }], new Map())).toBe(26);
+  });
+
+  describe('제때 단가표에서 코드가 사라진 단종 식자재 — 마지막 단가 유지', () => {
+    test('단가표에 코드는 있는데 단가가 비어 있으면 저장 단가로 계산한다', () => {
+      const unitPriceMap = new Map([['OLD-1', { unitPrice: null, discontinued: true }]]);
+      const component = { productCode: 'OLD-1', quantity: 10, unitPrice: 5 };
+      expect(componentEffectiveUnitPrice(component, unitPriceMap)).toBe(5);
+      expect(effectiveComponentSubtotal(component, unitPriceMap)).toBe(50);
+    });
+
+    test('마지막 단가로 계산 중인지 판별한다', () => {
+      const withPrice = new Map([['A', { unitPrice: 3 }]]);
+      const noPrice = new Map([['A', { unitPrice: null }]]);
+      expect(isComponentOnLastKnownPrice({ productCode: 'A', unitPrice: 2 }, withPrice)).toBe(
+        false
+      );
+      expect(isComponentOnLastKnownPrice({ productCode: 'A', unitPrice: 2 }, noPrice)).toBe(true);
+      expect(isComponentOnLastKnownPrice({ productCode: 'B', unitPrice: 2 }, new Map())).toBe(true);
+      // 저장 단가도 없으면 '마지막 단가'가 없으니 단가 없음으로 남는다
+      expect(isComponentOnLastKnownPrice({ productCode: 'B' }, new Map())).toBe(false);
+      // 코드 없는 수동 구성품은 해당 없음
+      expect(isComponentOnLastKnownPrice({ unitPrice: 2 }, new Map())).toBe(false);
+    });
   });
 
   describe('코드 없는 옛 구성품 — 이름으로 최신 단가 연결 (해남고구마무스 사례)', () => {
@@ -90,5 +114,18 @@ describe('effective cost helpers', () => {
   test('수량 또는 단가가 비정상이면 0으로 계산한다', () => {
     expect(effectiveComponentSubtotal({ quantity: '', unitPrice: 10 }, new Map())).toBe(0);
     expect(effectiveComponentSubtotal({ quantity: 1, unitPrice: 'bad' }, new Map())).toBe(0);
+  });
+});
+
+describe('레시피 구성품 저장 — 단가표에 단가가 없어도 마지막 단가를 지우지 않는다', () => {
+  test('저장·불러오기·단가없음 판정이 저장 단가를 유지한다', async () => {
+    const rows = await import('../../components/menu-master/recipeComponentRows.js');
+    const noPrice = new Map([['OLD-1', { unitPrice: null, baseUnitType: 'g' }]]);
+    const comp = { ingredientName: '옛 재료', productCode: 'OLD-1', quantity: 10, unitPrice: 5 };
+    expect(rows.buildRecipeComponentForSave(comp, noPrice).unitPrice).toBe(5);
+    expect(rows.hydrateRecipeComponent(comp, noPrice).unitPrice).toBe(5);
+    expect(rows.isRecipeComponentMissingUnitPrice(comp, noPrice)).toBe(false);
+    const withPrice = new Map([['OLD-1', { unitPrice: 8, baseUnitType: 'g' }]]);
+    expect(rows.buildRecipeComponentForSave(comp, withPrice).unitPrice).toBe(8);
   });
 });

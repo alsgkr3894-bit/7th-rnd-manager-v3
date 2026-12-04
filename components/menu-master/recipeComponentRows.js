@@ -50,9 +50,9 @@ export function hasRecipeComponentIdentity(component) {
 export function isRecipeComponentMissingUnitPrice(component, unitPriceMap = new Map()) {
   if (!hasRecipeComponentIdentity(component)) return false;
   const info = unitPriceInfoForComponent(component, unitPriceMap);
-  const unitPrice = info
-    ? asFiniteNumber(info.unitPrice, null)
-    : asFiniteNumber(component?.unitPrice, null);
+  // 단가표에 단가가 없어도 마지막으로 저장된 단가가 있으면 '단가 없음'이 아니다
+  const unitPrice =
+    asFiniteNumber(info?.unitPrice, null) ?? asFiniteNumber(component?.unitPrice, null);
   return unitPrice == null;
 }
 
@@ -93,7 +93,7 @@ export function hydrateRecipeComponent(component, unitPriceMap) {
     ...component,
     _key: ++rowKey,
     unit: normalizeCostBaseUnit(info?.baseUnitType || component?.unit),
-    unitPrice: info ? (info.unitPrice ?? null) : (component?.unitPrice ?? null),
+    unitPrice: info?.unitPrice ?? component?.unitPrice ?? null,
   };
 }
 
@@ -107,7 +107,8 @@ export function buildRecipeComponentForSave(component, unitPriceMap) {
     productCode: productCode || null,
     quantity,
     unit: normalizeCostBaseUnit(info?.baseUnitType || component.unit),
-    unitPrice: info ? latestUnitPrice : optionalNonNegativeNumber(component.unitPrice),
+    // 단가표에서 단가를 못 구하면 저장돼 있던 마지막 단가를 지우지 않고 그대로 둔다
+    unitPrice: latestUnitPrice ?? optionalNonNegativeNumber(component.unitPrice),
   };
 }
 

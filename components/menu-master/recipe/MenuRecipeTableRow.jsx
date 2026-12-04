@@ -5,7 +5,10 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Icon } from '@/components/icons';
 import { formatUnitPrice } from '@/lib/format';
-import { componentEffectiveUnitPrice } from '@/lib/cost/shared/effective-cost';
+import {
+  componentEffectiveUnitPrice,
+  isComponentOnLastKnownPrice,
+} from '@/lib/cost/shared/effective-cost';
 import { COST_BASE_UNITS, normalizeCostBaseUnit } from '@/lib/cost/unit-policy';
 import {
   hasRecipeComponentIdentity,
@@ -57,6 +60,8 @@ export function MenuRecipeTableRow({
     .trim()
     .toUpperCase();
   const isFlaggedIngredient = !!flaggedCode && flaggedIngredients?.has?.(flaggedCode) === true;
+  // 제때 단가표에서 사라져 마지막 저장 단가로 계산 중이면 표시만 한다(원가는 그대로 낸다)
+  const onLastKnownPrice = isComponentOnLastKnownPrice(component, unitPriceMap);
   const quantityNeedsCheck =
     hasRecipeComponentIdentity(component) && isRecipeComponentMissingQuantity(component);
 
@@ -126,6 +131,11 @@ export function MenuRecipeTableRow({
         {isFlaggedIngredient && (
           <div style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: 'var(--negative)' }}>
             ⚠ 단종 처리된 식자재입니다 — 다른 식자재로 교체하거나 삭제하세요
+          </div>
+        )}
+        {onLastKnownPrice && !isFlaggedIngredient && (
+          <div style={{ marginTop: 3, fontSize: 11, color: 'var(--text-3)' }}>
+            단종된 식자재 (마지막 단가로 계산)
           </div>
         )}
         {searchIdx === idx && suggestions.length > 0 && (
