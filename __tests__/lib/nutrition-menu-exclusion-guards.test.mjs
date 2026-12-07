@@ -35,7 +35,7 @@ describe('extractExcludedMenuSets guards', () => {
   test('표 출력 페이지는 단종(전 사이즈) 영양 메뉴를 영양성분표에서 제외한다', async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
-    const page = readFileSync(resolve('app/nutrition/export/NutritionLabelResult.jsx'), 'utf8');
+    const page = readFileSync(resolve('lib/nutrition/label/result-data.js'), 'utf8');
     expect(page).toContain('buildDiscontinuedBaseCodeSet(masters)');
     expect(page).toContain('m => !isNutritionMenuDiscontinued(m.menuCode, discontinuedBaseCodes)');
     expect(page).toContain('sortNutritionLabelMenus(activeMenuRefs, masterByCode, menuOrder)');

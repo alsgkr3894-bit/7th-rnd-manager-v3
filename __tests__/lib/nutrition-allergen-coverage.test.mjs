@@ -94,7 +94,9 @@ describe('buildAllergenCoverageWarnings — 알레르기 자동 집계에서 조
   test('표 출력 페이지가 배너로 노출한다(no-print, 출력물에는 안 들어감)', () => {
     const page = readFileSync(resolve('app/nutrition/export/NutritionLabelResult.jsx'), 'utf8');
     const notice = readFileSync(resolve('components/nutrition/AllergenCoverageNotice.jsx'), 'utf8');
-    expect(page).toContain('buildAllergenCoverageWarnings({');
+    const resultData = readFileSync(resolve('lib/nutrition/label/result-data.js'), 'utf8');
+    expect(resultData).toContain('buildAllergenCoverageWarnings({');
+    expect(page).toContain('setAllergenWarnings(result.allergenWarnings)');
     expect(page).toContain('<AllergenCoverageNotice warnings={allergenWarnings} />');
     expect(notice).toContain('className="no-print"');
     expect(notice).toContain('알레르기 표시 확인 필요');

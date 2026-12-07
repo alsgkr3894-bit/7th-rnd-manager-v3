@@ -184,9 +184,7 @@ describe('출력 화면들이 연결을 적용한다 (소스 기준)', () => {
       'foldIngredientToMenus(rawIngredientToMenus, aliasMap)'
     );
     expect(src('app/nutrition/export/OriginResult.jsx')).toContain('foldIngredientToMenus(');
-    expect(src('app/nutrition/export/NutritionLabelResult.jsx')).toContain(
-      'foldIngredientToMenus('
-    );
+    expect(src('lib/nutrition/label/result-data.js')).toContain('foldIngredientToMenus(');
     expect(src('app/nutrition/origin/page.jsx')).toContain('foldIngredientToMenus(');
     expect(src('app/nutrition/allergen/useAllergenSourceData.js')).toContain('dropOutputVariants(');
     expect(src('lib/menu-master/store.js')).toContain(

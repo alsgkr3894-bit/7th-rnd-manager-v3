@@ -32,6 +32,7 @@ const tablePrimitivesSource = readFileSync(
   'utf8'
 );
 const labelContextSource = readFileSync(resolve('lib/nutrition/label/context.js'), 'utf8');
+const resultDataSource = readFileSync(resolve('lib/nutrition/label/result-data.js'), 'utf8');
 
 describe('nutrition label result structure', () => {
   test('NutritionLabelResult keeps data loading and delegates controls and table rendering', () => {
@@ -39,13 +40,16 @@ describe('nutrition label result structure', () => {
     expect(resultSource).toContain('<NutritionLabelActions');
     expect(resultSource).toContain('<PizzaViewControls');
     expect(resultSource).toContain('<NutritionLabelTabContent');
-    expect(resultSource).toContain('buildPizzaSheet(ctx)');
+    expect(resultSource).toContain('buildNutritionLabelResultData({');
+    expect(resultDataSource).toContain('buildPizzaSheet(ctx)');
     expect(resultSource).toContain('exportNutritionLabelToExcel');
     // 2026-09-22: 기본은 조각 기준, 엑셀은 화면의 기준 선택(basis)과 원산지 표기문까지 함께 받는다
     expect(resultSource).toContain("useState('slice'); // '150g' | 'slice'");
     expect(resultSource).toContain('basis: pizzaView,');
     // 음료는 고정표(fixed-beverages.js) — 입력값 기반 buildBeverageSheet를 쓰지 않는다
-    expect(resultSource).toContain('setBeverageSheet(FIXED_BEVERAGE_SHEET)');
+    expect(resultDataSource).toContain('beverageSheet: FIXED_BEVERAGE_SHEET');
+    expect(resultSource).toContain('setBeverageSheet(result.sheets.beverageSheet)');
+    expect(resultDataSource).not.toContain('buildBeverageSheet(ctx)');
     expect(resultSource).not.toContain('buildBeverageSheet(ctx)');
     expect(resultSource).toMatch(
       /exportNutritionLabelToExcel\(\{[\s\S]*?originStatementSheet,[\s\S]*?\}\)/
@@ -62,10 +66,14 @@ describe('nutrition label result structure', () => {
     expect(resultSource).toContain('<MenuNameEditModal');
     expect(resultSource).toContain('원산지 출력명 가져오기');
     expect(resultSource).toContain('setCategoryEditMenus');
-    expect(resultSource).not.toContain('augmentWithDerived');
-    expect(resultSource).not.toContain('getAllCompositions');
-    expect(resultSource).not.toContain('!excludedMenuCodes.has(m.menuCode)');
-    expect(resultSource).toContain('buildOriginStatementSheet(origins, ingredientNameOverrides)');
+    for (const source of [resultSource, resultDataSource]) {
+      expect(source).not.toContain('augmentWithDerived');
+      expect(source).not.toContain('getAllCompositions');
+      expect(source).not.toContain('!excludedMenuCodes.has(m.menuCode)');
+    }
+    expect(resultDataSource).toContain(
+      'buildOriginStatementSheet(origins, ingredientNameOverrides)'
+    );
     expect(resultSource).not.toContain('const SUB_TABS');
     expect(resultSource).not.toContain('function PizzaTable');
     expect(resultSource).not.toContain('function PizzaSliceTable');
@@ -84,9 +92,9 @@ describe('nutrition label result structure', () => {
     expect(allergenMapCalls[0]).toContain('edges: []');
     expect(allergenMapCalls[0]).toContain('compositions: []');
 
-    // 원산지 집계용 호출은 전체 출력 페이지 전용 로직이라 여기 그대로 남아있다.
+    // 원산지 집계용 호출은 전체 출력 페이지 전용 로직이라 화면의 데이터 만들기(result-data.js)에 있다.
     const originMapCalls = [
-      ...resultSource.matchAll(/buildIngredientMenuMap\(\{[\s\S]*?\}\)/g),
+      ...resultDataSource.matchAll(/buildIngredientMenuMap\(\{[\s\S]*?\}\)/g),
     ].map(match => match[0]);
     expect(originMapCalls.length).toBeGreaterThanOrEqual(1);
     expect(originMapCalls[0]).toContain('edges: costEdges');
