@@ -26,7 +26,7 @@ import { getAllNotesCached } from '@/lib/note';
 import { getAllSamples } from '@/lib/sample';
 import { getActiveBrandId } from '@/lib/active-brand';
 import { getUploadFreshness } from '@/lib/stats/upload-status';
-import { getBackupReminder } from '@/lib/backup-history';
+import { loadBackupReminder } from '@/lib/backup-reminder';
 import { summarizeRefresh } from '@/lib/home/refresh-summary';
 
 const homeRankCategory = () => (getActiveBrandId() === 'main' ? '피자' : null);
@@ -144,7 +144,7 @@ export function useHomeDashboardData({ chartTab }) {
         if (c) setCostKpi(c);
         if (n) setNoteKpi(n);
         if (uf) setUploadFreshness(uf);
-        setBackupReminder(getBackupReminder());
+        loadBackupReminder().then(setBackupReminder);
 
         const results = [...live];
         if (salesRequest) {

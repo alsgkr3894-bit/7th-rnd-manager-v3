@@ -1,12 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MODULE_GROUPS } from '@/lib/db';
-import {
-  getHistory,
-  getLastBackupAt,
-  getLastFileCheckedAt,
-  getBackupReminder,
-} from '@/lib/backup-history';
+import { getHistory, getLastBackupAt, getLastFileCheckedAt } from '@/lib/backup-history';
+import { loadBackupReminder } from '@/lib/backup-reminder';
 
 export function useBackupHistory() {
   const [lastBackupAt, setLastBackupAt] = useState(null);
@@ -21,7 +17,7 @@ export function useBackupHistory() {
     setHistory(getHistory());
     setLastBackupAt(getLastBackupAt());
     setLastFileCheckedAt(getLastFileCheckedAt());
-    setBackupReminder(getBackupReminder());
+    loadBackupReminder().then(setBackupReminder);
   }, []);
 
   useEffect(() => {
