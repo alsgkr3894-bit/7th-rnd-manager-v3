@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { fetchAppJson } from '@/lib/session';
-import { listOpsProblems } from '@/lib/ops/status-view';
+import { listOpsProblems, nextDismissed, problemSignature } from '@/lib/ops/status-view';
 
-export const OPS_CHECK_INTERVAL_MS = 15 * 60_000;
+export const OPS_CHECK_INTERVAL_MS = 60_000;
 const DISMISS_KEY = 'v3:ops:dismissed-problems';
 
 function readDismissed() {
@@ -15,9 +15,17 @@ function readDismissed() {
   }
 }
 
+function saveDismissed(signature) {
+  try {
+    sessionStorage.setItem(DISMISS_KEY, signature);
+  } catch {
+    // 저장할 수 없으면 이번 화면에서만 닫는다
+  }
+}
+
 /**
  * 백업·복원 검증·디스크·DB에 문제가 있으면 화면 아래에 계속 보여준다(토스트처럼 사라지지 않음).
- * 같은 문제를 닫으면 이 탭에서는 다시 띄우지 않고, 문제가 바뀌면 다시 나온다.
+ * 닫은 문제는 그대로인 동안 다시 띄우지 않고, 바뀌거나 해결됐다가 다시 생기면 또 나온다.
  */
 export default function OpsAlertBanner() {
   const [problems, setProblems] = useState([]);
@@ -29,7 +37,12 @@ export default function OpsAlertBanner() {
     const check = async () => {
       try {
         const status = await fetchAppJson('/api/db/status');
-        if (alive) setProblems(listOpsProblems(status));
+        if (!alive) return;
+        const next = listOpsProblems(status);
+        setProblems(next);
+        const kept = nextDismissed(readDismissed(), next);
+        setDismissed(kept);
+        saveDismissed(kept);
       } catch (error) {
         // 로그인 만료·일시적 연결 실패는 상태 화면과 다른 알림이 다룬다
         console.warn('[ops] 상태 확인 실패:', error?.status || error?.name || 'unknown');
@@ -37,7 +50,7 @@ export default function OpsAlertBanner() {
     };
     void check();
     const timer = setInterval(check, OPS_CHECK_INTERVAL_MS);
-    // 창으로 돌아올 때도 바로 확인한다 — USB를 빼고 15분을 기다리지 않아도 알림이 뜬다
+    // 창으로 돌아올 때도 바로 확인한다 — 다음 확인 주기를 기다리지 않아도 알림이 뜬다
     const onVisible = () => {
       if (document.visibilityState === 'visible') void check();
     };
@@ -49,16 +62,12 @@ export default function OpsAlertBanner() {
     };
   }, []);
 
-  const signature = problems.map(item => `${item.id}:${item.summary}`).join('|');
+  const signature = problemSignature(problems);
   if (!problems.length || signature === dismissed) return null;
 
   const close = () => {
     setDismissed(signature);
-    try {
-      sessionStorage.setItem(DISMISS_KEY, signature);
-    } catch {
-      // 저장할 수 없으면 이번 화면에서만 닫는다
-    }
+    saveDismissed(signature);
   };
 
   return (
