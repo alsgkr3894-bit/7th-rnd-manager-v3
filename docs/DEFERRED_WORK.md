@@ -434,10 +434,11 @@
 - **착수 게이트**: LAN 바로가기를 실제로 쓰기 전. 그 전까지는 사용 금지.
 - **해결(2026-11-27, 점검 5단계)**: 서버가 서명·만료·세션 버전을 확인하는 세션(`v3:session`)을 쓰고, `app/api/db/*` 쓰기·읽기 라우트가 `assertAuthenticatedRequest`로 로그인을 요구한다(토큰 없는 요청은 401). 로그인 5회 실패 시 15분 잠금, 비밀번호 변경·[모든 로그인 해제] 시 기존 세션 전부 무효. 자세한 내용은 [SITE_AUDIT_STAGE5_SECURITY_2026-11-27.md](SITE_AUDIT_STAGE5_SECURITY_2026-11-27.md). **남은 것**: HTTPS는 이 PC 전용이라 설치하지 않고 절차만 문서화(`LAN_HTTPS_SETUP_2026-11-27.md`) — LAN 접속을 실제로 켜기 전에 필요.
 
-#### SEC-2. 의존성 보안 경고  🟡 🚧 일부 완료(14건 → 4건)
+#### SEC-2. 의존성 보안 경고  🟡 🚧 일부 완료(운영 의존성 14건 → 3건)
 - **내용**: `npm audit` 기준. 대부분 Prisma CLI 개발 도구(hono, mysql2, deepmerge-ts, @hono/node-server)와 Next 빌드 체인(postcss)에서 온다. 운영 서버는 루프백 전용이라 실제 노출은 낮다.
 - **해결 방향**: ① `npm audit fix`(force 없이)로 fast-uri·hono·nanoid·source-map-js 정리 → 테스트·빌드 확인. ② next/postcss는 Next 16 메이저 업그레이드가 필요해 별도 작업.
 - **진행(2026-11-27~12-04)**: Next 16.4·Prisma 7 업그레이드와 점검 5단계 정리로 **14건(높음 10) → 4건(치명 1·높음 3)** 이 됐다(2026-12-04 `npm audit`). 남은 것: `cross-spawn`(치명, **`npm audit fix`로 수정 가능**), `effect` → `prisma` 경로(높음, 안정판 수정 없음 — `--force`는 Prisma를 내리는 파괴적 변경이라 하지 않음). 둘 다 개발 도구 체인이고 운영 서버는 루프백 전용이다. `cross-spawn`은 다음에 의존성을 만질 때 정리(사이트를 끄고 갱신 후 다시 시작).
+- **진행(2026-12-07)**: `cross-spawn` 7.0.6 → 7.1.2(잠금 파일만 변경)로 치명 경고 해소 — 위의 `cross-spawn` 남은 항목은 끝났다. 운영 의존성은 `effect` → `prisma` 경로 높음 3건만 남음. 전체 `npm audit`은 22건이며 나머지 19건(중간 18·낮음 1)은 테스트 도구(jest) 쪽이다.
 
 #### SEC-3. 계정 로그인정보 평문 저장  🟡 ⏸
 - **파일**: `rnd_login_credentials` store, `/rnd/login-info`
