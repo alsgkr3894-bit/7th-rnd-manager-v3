@@ -1,3 +1,5 @@
+> **[DEFERRED_WORK.md](DEFERRED_WORK.md)로 대체됨**
+
 # 로컬 운영 DB 구축 계획
 
 기준일: 2026-06-22

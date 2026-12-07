@@ -1,3 +1,5 @@
+> **[DEFERRED_WORK.md](DEFERRED_WORK.md)로 대체됨**
+
 # 사이트 전체 코드 최종 검수 보고서
 
 - 작성일: 2026-06-22

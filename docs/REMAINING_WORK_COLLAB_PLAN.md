@@ -1,3 +1,5 @@
+> **[DEFERRED_WORK.md](DEFERRED_WORK.md)로 대체됨**
+
 # 남은 작업 통합본 및 협업 실행 계획
 
 기준일: 2026-06-21
