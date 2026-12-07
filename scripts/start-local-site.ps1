@@ -12,12 +12,14 @@ $ErrorActionPreference = 'Stop'
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = (Resolve-Path (Join-Path $scriptDir '..')).Path
+Set-Location -LiteralPath $root
 $dbStartScript = Join-Path $scriptDir 'start-local-postgres.ps1'
 $siteUrl = 'http://localhost:3000/login'
 # Public liveness endpoint: /api/db/health requires login (401), so it always warned.
 $healthUrl = 'http://localhost:3000/api/ping'
 $stdoutLog = Join-Path $root '.local-site.out.log'
 $stderrLog = Join-Path $root '.local-site.err.log'
+$prepareLog = Join-Path $root '.local-site.prepare.log'
 # 부팅 때 자동 시작은 창이 숨겨져 있어 실패해도 흔적이 없었다 — 단계별로 여기에 남긴다(2026-12-04)
 $startLog = Join-Path $root '.local-site.start.log'
 $node = (Get-Command node -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
@@ -176,9 +178,16 @@ if (Test-UrlReady $siteUrl) {
       Write-Status 'Starting local site server on http://localhost:3000...'
     }
     Normalize-ProcessPathEnvironment
-    & $node 'scripts/prepare-dev.mjs' '--kill'
-    if ($LASTEXITCODE -ne 0) {
-      throw "Local site prepare-dev failed with exit code $LASTEXITCODE."
+    $prepare = Start-Process `
+      -NoNewWindow `
+      -Wait `
+      -FilePath $node `
+      -ArgumentList @('scripts/prepare-dev.mjs', '--kill') `
+      -RedirectStandardError $prepareLog `
+      -PassThru
+    if ($prepare.ExitCode -ne 0) {
+      $detail = (Get-Content $prepareLog -Encoding UTF8 -TotalCount 20) -join [Environment]::NewLine
+      throw "Local site prepare-dev failed with exit code $($prepare.ExitCode).$([Environment]::NewLine)$detail"
     }
 
     $siteProcess = Start-Process `
