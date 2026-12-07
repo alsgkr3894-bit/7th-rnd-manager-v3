@@ -1,7 +1,8 @@
 /**
  * prisma/backup-copy.mjs — DB 백업을 다른 드라이브에도 복사한다 (DB_BACKUP_COPY_DIR)
  *
- * - 대상 폴더는 만들지 않는다. 없으면(USB를 뺐거나 드라이브 문자가 바뀐 경우) 건너뛰고 기록한다.
+ * - 대상 폴더는 만들지 않는다. 없으면(USB를 뺐거나 드라이브 문자가 바뀐 경우) 예비 폴더
+ *   (DB_BACKUP_COPY_FALLBACK_DIR)에 복사하고, 그것도 없으면 건너뛰고 기록한다.
  * - 복사 뒤 원본과 내용(SHA-256)이 같은지 확인하고 나서 백업 이름을 붙인다.
  * - 대상 폴더에서는 우리가 만든 이름의 백업만 정리한다.
  * - 복사가 실패해도 원본 백업은 성공이다.
@@ -127,16 +128,37 @@ function record(sourceDir, result) {
 
 /**
  * @param {{ files: Array<{name: string, path: string, size: number}>, sourceDir: string,
- *           targetDir?: string, keep: number, limit?: number }} input files는 최신순
+ *           targetDir?: string, fallbackDir?: string, keep: number, limit?: number }} input
+ *        files는 최신순
  */
-export function syncBackupCopy({ files, sourceDir, targetDir, keep, limit = Infinity }) {
+export function syncBackupCopy({
+  files,
+  sourceDir,
+  targetDir,
+  fallbackDir,
+  keep,
+  limit = Infinity,
+}) {
   if (!targetDir) return { configured: false };
-  const target = resolve(targetDir);
+  const fallback = Boolean(fallbackDir) && !isDirectory(resolve(targetDir));
+  const target = resolve(fallback ? fallbackDir : targetDir);
   if (target === resolve(sourceDir)) {
-    return record(sourceDir, { ok: false, reason: 'same-folder', copied: 0, latest: null });
+    return record(sourceDir, {
+      ok: false,
+      reason: 'same-folder',
+      copied: 0,
+      latest: null,
+      fallback,
+    });
   }
   if (!isDirectory(target)) {
-    return record(sourceDir, { ok: false, reason: 'unavailable', copied: 0, latest: null });
+    return record(sourceDir, {
+      ok: false,
+      reason: 'unavailable',
+      copied: 0,
+      latest: null,
+      fallback,
+    });
   }
 
   const wanted = files.slice(0, keep);
@@ -160,9 +182,10 @@ export function syncBackupCopy({ files, sourceDir, targetDir, keep, limit = Infi
       reason: ok ? 'ok' : 'no-backup',
       copied,
       latest: ok ? newest.name : null,
+      fallback,
     });
   } catch (error) {
     console.warn(`[backup] 사본 복사 실패: ${error?.message || error}`);
-    return record(sourceDir, { ok: false, reason: 'failed', copied, latest: null });
+    return record(sourceDir, { ok: false, reason: 'failed', copied, latest: null, fallback });
   }
 }

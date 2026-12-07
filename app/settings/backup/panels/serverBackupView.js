@@ -85,7 +85,8 @@ export function copyTile({ backupStatus, backupCheck }) {
   const copy = backupStatus.copy;
   if (!copy) return { value: '기록 없음', sub: '다른 드라이브 사본이 설정되지 않았거나 아직 없음' };
   if (copy.ok) {
-    return { value: formatRelative(copy.checkedAt), sub: `${copy.latestName} 복사 확인` };
+    const where = copy.fallback ? ' · USB가 없어 예비 드라이브에 복사' : '';
+    return { value: formatRelative(copy.checkedAt), sub: `${copy.latestName} 복사 확인${where}` };
   }
   const [value, sub] = COPY_PROBLEMS[copy.reason] || COPY_PROBLEMS.failed;
   const last = copy.lastSuccessAt ? ` · 마지막 성공 ${formatRelative(copy.lastSuccessAt)}` : '';

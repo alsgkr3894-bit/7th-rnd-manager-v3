@@ -120,6 +120,31 @@ describe('다른 드라이브 사본', () => {
     expect(JSON.stringify(shown)).not.toContain('usb');
   });
 
+  test('사본 폴더가 없을 때만 예비 폴더에 복사한다', () => {
+    dump('01');
+    const spare = join(root, 'spare');
+    mkdirSync(spare);
+
+    expect(sync({ fallbackDir: spare })).toMatchObject({ ok: true, fallback: false });
+    expect(dumps(spare)).toEqual([]);
+
+    const status = sync({ targetDir: join(root, 'usb'), fallbackDir: spare });
+
+    expect(status).toMatchObject({ ok: true, copied: 1, fallback: true });
+    expect(dumps(spare)).toEqual(['db-20261101-090000.dump']);
+    expect(listLocalDbBackups({ backupDir: source }).copy).toMatchObject({ fallback: true });
+  });
+
+  test('예비 폴더도 없으면 만들지 않고 연결 안 됨으로 기록한다', () => {
+    dump('01');
+    const spare = join(root, 'spare');
+
+    const status = sync({ targetDir: join(root, 'usb'), fallbackDir: spare });
+
+    expect(status).toMatchObject({ ok: false, reason: 'unavailable' });
+    expect(existsSync(spare)).toBe(false);
+  });
+
   test('원본과 같은 폴더는 거부한다', () => {
     dump('01');
     expect(sync({ targetDir: source })).toMatchObject({ ok: false, reason: 'same-folder' });

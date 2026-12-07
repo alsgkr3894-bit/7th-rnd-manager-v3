@@ -97,6 +97,7 @@ function usage() {
     '',
     'Environment:',
     '  DB_BACKUP_COPY_DIR  Second folder (another drive) that receives copies. Must exist.',
+    '  DB_BACKUP_COPY_FALLBACK_DIR  Used only when DB_BACKUP_COPY_DIR is not found. Must exist.',
   ].join('\n');
 }
 
@@ -302,7 +303,9 @@ export function copyBackups(overrideDir, { limit } = {}) {
   const release = acquireBackupLock(dir);
   try {
     const keep = numberArg('--keep', positiveInteger(process.env.DB_BACKUP_KEEP, DEFAULT_KEEP));
-    return syncBackupCopy({ files: backupFiles(dir), sourceDir: dir, targetDir, keep, limit });
+    const fallbackDir = String(process.env.DB_BACKUP_COPY_FALLBACK_DIR || '').trim();
+    const files = backupFiles(dir);
+    return syncBackupCopy({ files, sourceDir: dir, targetDir, fallbackDir, keep, limit });
   } finally {
     release();
   }
