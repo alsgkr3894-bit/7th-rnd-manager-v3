@@ -112,7 +112,8 @@ function SubstituteLinkModalBody({ sourceRow, candidates, onConfirm, onClose }) 
           <b>{rowLabel(sourceRow)}</b>
           {sourceCode && <span style={{ color: 'var(--text-3)' }}> ({sourceCode})</span>}을(를)
           대신할 식자재를 선택하세요. 선택한 식자재의 카테고리·태그·원산지·알레르기 정보가 없으면
-          기존 항목의 정보를 이어받습니다.
+          기존 항목의 정보를 이어받습니다. 제조사·비고는 넘어가지 않고, 기존 항목의 비고에 변경
+          내용이 남습니다.
         </div>
 
         <label

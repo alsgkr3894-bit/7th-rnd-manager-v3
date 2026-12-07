@@ -13,6 +13,11 @@ function makeObjectStore(name) {
       if (idx >= 0) rows(name)[idx] = record;
       else rows(name).push(record);
     },
+    add(record) {
+      if ('id' in record) throw new Error('add에는 id가 없어야 함');
+      const nextId = Math.max(0, ...rows(name).map(r => r.id)) + 1;
+      rows(name).push({ ...record, id: nextId });
+    },
     delete(id) {
       stores[name] = rows(name).filter(r => r.id !== id);
     },
@@ -125,6 +130,66 @@ describe('replaceIngredientProductCode', () => {
       originNone: true,
       origin: null,
     });
+  });
+
+  test('제조사·비고는 넘기지 않고, 기존 항목 비고에 바뀐 식자재를 남긴다', async () => {
+    stores.cost_ingredients = [
+      {
+        id: 1,
+        productCode: 'OLD01',
+        ingredientName: '옛제품',
+        manufacturer: '옛회사',
+        note: '냉장',
+      },
+      { id: 2, productCode: 'NEW01', ingredientName: '새제품' },
+    ];
+
+    await replaceIngredientProductCode('OLD01', { productCode: 'NEW01', ingredientName: '새제품' });
+    await replaceIngredientProductCode('OLD01', { productCode: 'NEW01', ingredientName: '새제품' });
+
+    expect(stores.cost_ingredients.find(r => r.id === 2)).toMatchObject({
+      manufacturer: '',
+      note: '',
+    });
+    expect(stores.cost_ingredients.find(r => r.id === 1)).toMatchObject({
+      manufacturer: '옛회사',
+      note: '냉장 / 새제품(NEW01)(으)로 변경됨',
+    });
+  });
+
+  test('미등록 코드로 연결하면 새 항목을 만들고 기존 항목은 남긴다', async () => {
+    stores.cost_ingredients = [
+      {
+        id: 1,
+        productCode: 'OLD01',
+        ingredientName: '옛제품',
+        manufacturer: '옛회사',
+        note: '냉장',
+        category: '치즈',
+      },
+    ];
+
+    await replaceIngredientProductCode('OLD01', { productCode: 'NEW01', ingredientName: '새제품' });
+
+    expect(stores.cost_ingredients).toHaveLength(2);
+    expect(stores.cost_ingredients[0]).toMatchObject({
+      id: 1,
+      productCode: 'OLD01',
+      discontinued: true,
+      excluded: true,
+      replacedByProductCode: 'NEW01',
+      note: '냉장 / 새제품(NEW01)(으)로 변경됨',
+    });
+    expect(stores.cost_ingredients[1]).toMatchObject({
+      id: 2,
+      productCode: 'NEW01',
+      category: '치즈',
+      manufacturer: '',
+      note: '',
+      discontinued: false,
+      replacedFromProductCode: 'OLD01',
+    });
+    expect(stores.cost_ingredients[1].replacedByProductCode).toBeUndefined();
   });
 
   test('이미 단종된 제품으로는 대체할 수 없다 (resurrection 방지)', async () => {
