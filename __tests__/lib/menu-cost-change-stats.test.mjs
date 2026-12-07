@@ -14,6 +14,7 @@ jest.unstable_mockModule('@/lib/db', () => ({ hasStore: (...a) => hasStore(...a)
 jest.unstable_mockModule('@/lib/price', () => ({
   getPriceFiles: (...a) => getPriceFiles(...a),
   getPriceRowsByFileId: (...a) => getPriceRowsByFileId(...a),
+  getCurrentPriceRows: (...a) => getPriceRowsByFileId(...a),
 }));
 jest.unstable_mockModule('@/lib/price/price-events', () => ({
   onPriceUpload: fn => {

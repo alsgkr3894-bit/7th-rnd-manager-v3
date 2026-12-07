@@ -38,7 +38,7 @@ describe('식자재관리 데이터 로드 — 사라진 제때 연동 레코드
   });
 
   test('코드가 있었는데 최신 파일에 없으면 jetteMissing으로 표시한다', () => {
-    expect(src).toContain('buildMetaOnlyRow(meta, { jetteMissing: !!meta.productCode })');
+    expect(src).toContain('jetteMissing: !!meta.productCode,');
   });
 
   test('가격파일이 아예 없을 때도 meta 레코드를 게이트 없이 보여준다', () => {

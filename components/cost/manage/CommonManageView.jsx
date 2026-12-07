@@ -5,7 +5,7 @@ import { showToast } from '@/components/Toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
-import { buildPriceRowMap, getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
+import { buildPriceRowMap, getPriceFiles, getCurrentPriceRows } from '@/lib/price';
 import { getAllIngredients } from '@/lib/ingredient';
 import { buildUnitPriceMap } from '@/lib/recipe';
 import {
@@ -52,7 +52,7 @@ export function CommonManageView({ tab = 'groups' }) {
       const latest = files[0] || null;
       let priceRowMap = new Map();
       if (latest) {
-        const rows = await getPriceRowsByFileId(latest.id);
+        const rows = await getCurrentPriceRows(latest.id);
         priceRowMap = buildPriceRowMap(rows).map;
       }
       return {

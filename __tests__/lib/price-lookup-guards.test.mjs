@@ -6,6 +6,7 @@ const getPriceRowsByFileId = jest.fn();
 jest.unstable_mockModule('@/lib/price/store', () => ({
   getPriceFiles: (...args) => getPriceFiles(...args),
   getPriceRowsByFileId: (...args) => getPriceRowsByFileId(...args),
+  getCurrentPriceRows: (...args) => getPriceRowsByFileId(...args),
 }));
 
 const { buildLatestPriceLookup } = await import('../../lib/price/price-lookup.js');

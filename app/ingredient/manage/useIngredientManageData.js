@@ -3,7 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useVisibilityRefresh } from '@/hooks/useVisibilityRefresh';
 import { useDBLoad } from '@/hooks/useDBLoad';
-import { getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
+import {
+  getCurrentPriceRows,
+  getPriceFiles,
+  getPriceRowsByFileId,
+  lastKnownPriceByCode,
+} from '@/lib/price';
 import { getManagedProducts, seedManagedProductsIfEmpty } from '@/lib/shipment';
 import { getAllSuppliers } from '@/lib/cost/suppliers/store';
 import { supplierNameOptions } from '@/lib/cost/suppliers/link';
@@ -89,9 +94,15 @@ export function useIngredientManageData() {
       // 가격파일에서 코드가 사라진" 레코드가 어느 목록에도 뜨지 않게 된다 — 단종 처리해도
       // 관리/이슈 탭 어디서도 "대체 연결" 버튼에 닿을 방법이 없어진다. 게이트를 없애고, 코드가
       // 있었는데 최신 파일에 없는 행은 jetteMissing으로 표시해 구분한다.
+      const lastPrices = lastKnownPriceByCode(await getCurrentPriceRows(latest.id));
       const orphanMetaRows = allMeta
         .filter(meta => !meta.productCode || !priceCodeSet.has(meta.productCode))
-        .map(meta => buildMetaOnlyRow(meta, { jetteMissing: !!meta.productCode }));
+        .map(meta =>
+          buildMetaOnlyRow(meta, {
+            jetteMissing: !!meta.productCode,
+            lastJettePrice: lastPrices.get(meta.productCode),
+          })
+        );
 
       let prevPriceMap = null;
       let jetteRemovedRows = [];
@@ -105,7 +116,9 @@ export function useIngredientManageData() {
           // "단종 처리" 버튼은 excluded만 세우므로(excludeIngredientByCode), discontinued만
           // 걸러내면 처리한 항목이 새로고침 때마다 다시 나타난다 — excluded도 함께 제외한다.
           .filter(meta => meta && !meta.discontinued && !meta.excluded)
-          .map(buildMetaOnlyRow);
+          .map(meta =>
+            buildMetaOnlyRow(meta, { lastJettePrice: lastPrices.get(meta.productCode) })
+          );
       }
 
       return {

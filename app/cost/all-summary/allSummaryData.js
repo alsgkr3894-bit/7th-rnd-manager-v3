@@ -5,7 +5,7 @@ import { getAllMenuPrices } from '@/lib/cost/menu-price';
 import { loadMenuRecipeMaps } from '@/lib/menu-recipes';
 import { getAllMenuMaster } from '@/lib/menu-master';
 import { buildHiddenMenuCodeSet } from '@/lib/report/recipe-print-rows';
-import { buildLatestPriceLookup } from '@/lib/price/price-lookup';
+import { buildCurrentPriceRowMap } from '@/lib/price/price-lookup';
 import { getMenuCodeRank } from '@/lib/menu-categories';
 import { buildRows, catRank } from '@/lib/cost/shared/buildSummaryRows';
 
@@ -20,22 +20,16 @@ export function sortAllSummaryRows(rows) {
 }
 
 export async function loadAllSummaryRows() {
-  const [allMenuPrices, allIngredients, recipeMaps, latestPriceLookup, recipeGroups, masters] =
+  const [allMenuPrices, allIngredients, recipeMaps, latestPriceRows, recipeGroups, masters] =
     await Promise.all([
       getAllMenuPrices(),
       getAllIngredients(),
       loadMenuRecipeMaps(),
-      buildLatestPriceLookup(),
+      buildCurrentPriceRowMap(),
       getAllRecipeGroups(),
       getAllMenuMaster(),
     ]);
 
-  const latestPriceRows = new Map(
-    [...latestPriceLookup.entries()].map(([productCode, priceWithTax]) => [
-      productCode,
-      { productCode, priceWithTax },
-    ])
-  );
   const unitPriceMap = buildUnitPriceMap(allIngredients, latestPriceRows);
   // 숨김 메뉴는 원가마진표와 같이 빼고 보여 준다(정책 D4)
   const hiddenCodes = buildHiddenMenuCodeSet(masters);

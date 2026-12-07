@@ -5,7 +5,7 @@ import { PriceReportOptions } from '@/components/report/price/PriceReportOptions
 import { PriceReportPreview } from '@/components/report/price/PriceReportPreview';
 import { makeFieldUpdater } from '@/lib/ui/form-state';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
-import { getPriceFiles, getPriceRowsByFileId } from '@/lib/price/store';
+import { getCurrentPriceRows, getPriceFiles, getPriceRowsByFileId } from '@/lib/price/store';
 import { onPriceChange } from '@/lib/price/price-events';
 import { buildPriceReportData } from '@/lib/report/build-price-report';
 import { pickPriceReportFiles } from '@/lib/report/price-period';
@@ -78,9 +78,13 @@ export default function Page() {
         getAllRecipeGroups(),
         getAllMenuMaster(),
       ]);
+      const [latestCostRows, baseCostRows] = await Promise.all([
+        getCurrentPriceRows(latest.id),
+        getCurrentPriceRows(base.id),
+      ]);
       const costImpact = buildPriceCostImpact({
-        baseRows,
-        latestRows,
+        baseRows: baseCostRows,
+        latestRows: latestCostRows,
         ingredients,
         detailMaps,
         recipeGroups,

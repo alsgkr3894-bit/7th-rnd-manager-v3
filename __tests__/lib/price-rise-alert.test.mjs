@@ -58,6 +58,7 @@ let currentFiles = files;
 jest.unstable_mockModule('@/lib/price', () => ({
   getPriceFiles: jest.fn(async () => currentFiles),
   getPriceRowsByFileId: jest.fn(async id => rowsByFile[id] || []),
+  getCurrentPriceRows: jest.fn(async id => rowsByFile[id] || []),
 }));
 jest.unstable_mockModule('@/lib/ingredient', () => ({
   getAllIngredients: jest.fn(async () => ingredients),

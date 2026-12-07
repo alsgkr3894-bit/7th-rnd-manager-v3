@@ -16,6 +16,7 @@ jest.unstable_mockModule('../../lib/db/index.js', () => dbMock);
 jest.unstable_mockModule('@/lib/price', () => ({
   getPriceFiles: (...args) => getPriceFiles(...args),
   getPriceRowsByFileId: (...args) => getPriceRowsByFileId(...args),
+  getCurrentPriceRows: (...args) => getPriceRowsByFileId(...args),
 }));
 
 jest.unstable_mockModule('@/lib/recipe', () => ({

@@ -1,5 +1,10 @@
 import { useVisibilityRefresh } from '@/hooks/useVisibilityRefresh';
-import { buildPriceRowMap, getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
+import {
+  buildPriceRowMap,
+  getCurrentPriceRows,
+  getPriceFiles,
+  getPriceRowsByFileId,
+} from '@/lib/price';
 import { getAllIngredients, getIngredientMetaMap, buildProductTypeMap } from '@/lib/ingredient';
 import { getManagedProducts, seedManagedProductsIfEmpty } from '@/lib/shipment';
 import { buildIngredientPriceRows } from '@/lib/cost/ingredient-price/buildRows';
@@ -44,7 +49,7 @@ export function useIngredientPriceData() {
         }
       }
 
-      const priceRowMap = buildPriceRowMap(priceRows).map;
+      const priceRowMap = buildPriceRowMap(latest ? await getCurrentPriceRows(latest.id) : []).map;
       return {
         rows: buildIngredientPriceRows(
           allMeta,

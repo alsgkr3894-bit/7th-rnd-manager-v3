@@ -31,7 +31,7 @@ const edgeStoreSource = readFileSync(resolve('lib/cost/edge-dough/store.js'), 'u
 describe('edge edit modal structure', () => {
   test('EdgeEditModal keeps load/save state and delegates visible form sections', () => {
     expect(modalSource).toContain('export function EdgeEditModal');
-    expect(modalSource).toContain('getPriceRowsByFileId');
+    expect(modalSource).toContain('getCurrentPriceRows');
     expect(modalSource).toContain('normalizeComponents');
     expect(modalSource).toContain('normalizeMarginSuffix');
     expect(modalSource).toContain('parseOptionalNonNegativeNumber, parseOptionalNumber');

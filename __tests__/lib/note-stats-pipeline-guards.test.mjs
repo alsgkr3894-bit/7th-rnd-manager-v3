@@ -33,6 +33,7 @@ jest.unstable_mockModule('@/lib/auth/guard', () => ({
 jest.unstable_mockModule('@/lib/price', () => ({
   getPriceFiles: jest.fn(),
   getPriceRowsByFileId: jest.fn(),
+  getCurrentPriceRows: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/lib/recipe', () => ({

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { showToast } from '@/components/Toast';
 import { initDB } from '@/lib/db';
 import { getAllIngredients } from '@/lib/ingredient';
-import { buildPriceRowMap, getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
+import { buildPriceRowMap, getPriceFiles, getCurrentPriceRows } from '@/lib/price';
 import { buildUnitPriceMap } from '@/lib/recipe';
 import {
   calcTempCostSummary,
@@ -19,7 +19,7 @@ import {
 async function loadTempCostSource() {
   const [ingredients, files] = await Promise.all([getAllIngredients(), getPriceFiles()]);
   const latest = files[0] || null;
-  const priceRows = latest ? await getPriceRowsByFileId(latest.id) : [];
+  const priceRows = latest ? await getCurrentPriceRows(latest.id) : [];
   return {
     ingredients,
     unitPriceMap: buildUnitPriceMap(ingredients, buildPriceRowMap(priceRows).map),

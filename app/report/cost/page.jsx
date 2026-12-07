@@ -22,7 +22,7 @@ import {
   buildDiscontinuedMenuCodeSet,
   buildHiddenMenuCodeSet,
 } from '@/lib/report/recipe-print-rows';
-import { buildLatestPriceLookup } from '@/lib/price/price-lookup';
+import { buildCurrentPriceRowMap } from '@/lib/price/price-lookup';
 import { onPriceChange } from '@/lib/price/price-events';
 import { loadMenuRecipeMaps } from '@/lib/menu-recipes';
 import { useReportPageState } from '@/hooks/useReportPageState';
@@ -159,7 +159,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
         ingredients,
         recipeMaps,
         edges,
-        latestPriceLookup,
+        latestPriceRows,
         recipeGroups,
         masters,
         priceFiles,
@@ -169,7 +169,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
         getAllIngredients(),
         loadMenuRecipeMaps(),
         getAllEdges(),
-        buildLatestPriceLookup(),
+        buildCurrentPriceRowMap(),
         getAllRecipeGroups(),
         getAllMenuMaster(),
         // 원가 변동 비교용 — 못 읽어도 보고서는 그대로 보여 준다
@@ -181,12 +181,6 @@ function CostReportBuilderContent({ onReportModeChange }) {
         throw new Error('메뉴 가격 데이터가 없어요. 원가계산 → 판매가를 먼저 등록해 주세요.');
       }
 
-      const latestPriceRows = new Map(
-        [...latestPriceLookup.entries()].map(([productCode, priceWithTax]) => [
-          productCode,
-          { productCode, priceWithTax },
-        ])
-      );
       const discontinuedCodes = buildDiscontinuedMenuCodeSet(masters);
       const hiddenCodes = buildHiddenMenuCodeSet(masters);
       const ctx = {
@@ -210,7 +204,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
         recipeRows,
         ingredients,
         priceFiles,
-        priceLookups: buildPriceLookupsByFile(priceRows),
+        priceLookups: buildPriceLookupsByFile(priceRows, priceFiles),
       };
     },
     {

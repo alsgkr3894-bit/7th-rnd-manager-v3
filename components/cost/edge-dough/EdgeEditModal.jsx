@@ -10,7 +10,7 @@ import {
 } from '@/lib/cost/edge-dough';
 import { getAllIngredients } from '@/lib/ingredient';
 import { buildUnitPriceMap } from '@/lib/recipe';
-import { buildPriceRowMap, getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
+import { buildPriceRowMap, getPriceFiles, getCurrentPriceRows } from '@/lib/price';
 import { initDB } from '@/lib/db';
 import { ModalFrame } from '@/components/ui/ModalFrame';
 import { showToast } from '@/components/Toast';
@@ -68,7 +68,7 @@ export function EdgeEditModal({ initial, onSave, onClose }) {
       const latest = files[0] || null;
       let priceRowMap = new Map();
       if (latest) {
-        const rows = await getPriceRowsByFileId(latest.id);
+        const rows = await getCurrentPriceRows(latest.id);
         priceRowMap = buildPriceRowMap(rows).map;
       }
       if (!alive) return;

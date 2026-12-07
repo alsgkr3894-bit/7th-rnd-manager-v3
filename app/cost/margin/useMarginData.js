@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { buildPriceRowMap, getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
+import { buildPriceRowMap, getPriceFiles, getCurrentPriceRows } from '@/lib/price';
 import { getAllIngredients } from '@/lib/ingredient';
 import { buildUnitPriceMap } from '@/lib/recipe';
 import { getAllMenuPrices } from '@/lib/cost/menu-price';
@@ -56,7 +56,7 @@ export function useMarginData() {
       const latest = files[0] || null;
       let priceRowMap = new Map();
       if (latest) {
-        const priceRows = await getPriceRowsByFileId(latest.id);
+        const priceRows = await getCurrentPriceRows(latest.id);
         priceRowMap = buildPriceRowMap(priceRows).map;
       }
       const upm = buildUnitPriceMap(meta, priceRowMap);

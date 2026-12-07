@@ -11,6 +11,8 @@ const metas = [
 jest.unstable_mockModule('../../lib/price/index.js', () => ({
   getPriceFiles: async () => [{ id: 1, updateDate: '2026-11-23' }],
   getPriceRowsByFileId: async () => [{ productCode: 'A', productName: '연동', priceWithTax: 100 }],
+  getCurrentPriceRows: async () => [],
+  lastKnownPriceByCode: () => new Map(),
 }));
 jest.unstable_mockModule('../../lib/ingredient/index.js', () => ({
   getAllIngredients: async () => metas,
