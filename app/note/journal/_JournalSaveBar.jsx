@@ -29,15 +29,28 @@ export function JournalSaveBar({ form, canEdit, journalEntry, dateLabel, print }
               : `${dateLabel} · 새 일지`
       }
       extra={
-        <button
-          type="button"
-          className="btn"
-          onClick={print.openJournalPdf}
-          disabled={noPdf}
-          title={noPdf ? 'PDF로 출력할 연구일지가 없습니다' : print.printRangeTitle}
-        >
-          <Icon.download style={{ width: 13, height: 13 }} /> PDF
-        </button>
+        <>
+          {canEdit && journalEntry && (
+            <button
+              type="button"
+              className="btn"
+              onClick={form.deleteJournalEntry}
+              disabled={form.saving}
+              title={`${dateLabel} 일지를 삭제합니다`}
+            >
+              이 날 일지 삭제
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn"
+            onClick={print.openJournalPdf}
+            disabled={noPdf}
+            title={noPdf ? 'PDF로 출력할 연구일지가 없습니다' : print.printRangeTitle}
+          >
+            <Icon.download style={{ width: 13, height: 13 }} /> PDF
+          </button>
+        </>
       }
     />
   );

@@ -14,7 +14,7 @@ import { setNoteFrom, setSampleFrom } from '@/lib/note/keys';
 import { isUnifiedSampleRecord, unifiedSampleSourceId } from '@/lib/note/unified-records';
 import { addSample, deleteSample, updateSample, updateSampleStatus } from '@/lib/sample';
 
-async function restoreDeletedNotes(records = []) {
+export async function restoreDeletedNotes(records = []) {
   const failures = [];
   let restoredCount = 0;
   for (const rec of records) {

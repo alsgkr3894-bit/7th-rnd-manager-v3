@@ -22,4 +22,18 @@ describe('note delete undo guards', () => {
     );
     expect(actionHookSource).toContain('setNotes(prev => prev.filter(n => !removedIds.has(n.id)))');
   });
+
+  test('연구일지 하루 삭제는 확인을 받고, 같은 복구 함수로 실행취소한다', () => {
+    const formSource = readFileSync(resolve('app/note/journal/useJournalForm.js'), 'utf8');
+    const barSource = readFileSync(resolve('app/note/journal/_JournalSaveBar.jsx'), 'utf8');
+    expect(formSource).toContain(
+      "import { restoreDeletedNotes } from '@/hooks/useNoteItemActions'"
+    );
+    expect(formSource).toContain('window.confirm(lines.join');
+    expect(formSource).toContain('await deleteNote(journalEntry.id)');
+    expect(formSource).toContain('await restoreDeletedNotes(removed || [])');
+    expect(formSource).toContain('createdRef.current = { date: null, id: null }');
+    expect(barSource).toContain('canEdit && journalEntry &&');
+    expect(barSource).toContain('onClick={form.deleteJournalEntry}');
+  });
 });

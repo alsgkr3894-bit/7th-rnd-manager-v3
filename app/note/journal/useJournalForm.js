@@ -7,7 +7,8 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { showToast } from '@/components/Toast';
-import { addNote, updateNote } from '@/lib/note';
+import { addNote, deleteNote, updateNote } from '@/lib/note';
+import { restoreDeletedNotes } from '@/hooks/useNoteItemActions';
 import { JOURNAL_NOTE_TYPE, NOTE_STATUS } from '@/lib/note/constants';
 import {
   EMPTY_JOURNAL_FORM,
@@ -121,6 +122,42 @@ export function useJournalForm({
     }
   }
 
+  async function deleteJournalEntry() {
+    if (!canEdit || !journalEntry || saving || savingRef.current) return;
+    const photoCount = Array.isArray(journalEntry.photos) ? journalEntry.photos.length : 0;
+    const lines = [`${date} 연구일지를 삭제할까요?`];
+    if (photoCount > 0) lines.push(`사진 ${photoCount}장도 함께 삭제됩니다.`);
+    if (journalDirty) lines.push('저장 안 한 변경사항도 사라집니다.');
+    lines.push('그날 일정·체크리스트는 남습니다.');
+    if (typeof window !== 'undefined' && !window.confirm(lines.join('\n'))) return;
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      const removed = await deleteNote(journalEntry.id);
+      createdRef.current = { date: null, id: null };
+      reloadNotes();
+      showToast(`${date} 연구일지 삭제됨`, 'ok', 5000, {
+        label: '실행취소',
+        onClick: async () => {
+          try {
+            await restoreDeletedNotes(removed || []);
+            showToast('삭제를 되돌렸습니다', 'ok');
+          } catch (err) {
+            console.error('[note/journal] undo delete failed', err);
+            showToast('실행취소 실패: ' + err.message, 'error');
+          }
+          reloadNotes();
+        },
+      });
+    } catch (error) {
+      console.error('[note/journal] delete failed', error);
+      showToast('연구일지 삭제 실패', 'error');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  }
+
   return {
     journalForm,
     saving,
@@ -130,5 +167,6 @@ export function useJournalForm({
     revertJournalForm,
     useSchedulesInJournal,
     saveJournalEntry,
+    deleteJournalEntry,
   };
 }
