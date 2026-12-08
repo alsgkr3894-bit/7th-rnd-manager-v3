@@ -29,9 +29,14 @@ const MarginTrendModal = dynamic(
 );
 
 export default function Page() {
-  const { rows, platforms, setPlatforms, loading, dbError, load } = useMarginData();
+  const [asOfFileId, setAsOfFileId] = useState(null);
+  const { rows, platforms, setPlatforms, loading, dbError, load, priceFiles } = useMarginData({
+    asOfFileId,
+  });
   const { isAdmin, ready: roleReady } = useCurrentRole();
-  const canEdit = roleReady && isAdmin;
+  const asOfFile =
+    asOfFileId == null ? null : priceFiles.find(file => file.id === asOfFileId) || null;
+  const canEdit = roleReady && isAdmin && asOfFileId == null;
 
   const [activePlatId, setActivePlatId] = useState('default');
   const [showSettings, setShowSettings] = useState(false);
@@ -160,6 +165,24 @@ export default function Page() {
         }
         actions={
           <>
+            <select
+              className="form-input"
+              aria-label="기준 단가 파일"
+              title="과거 단가 파일을 고르면 그 날짜 단가 기준 원가를 봅니다(보기 전용)"
+              value={asOfFileId == null ? '' : String(asOfFileId)}
+              onChange={e => {
+                const picked = priceFiles.find(file => String(file.id) === e.target.value);
+                setAsOfFileId(picked ? picked.id : null);
+              }}
+              style={{ width: 'auto' }}
+            >
+              <option value="">기준 단가: 최신</option>
+              {priceFiles.slice(1).map(file => (
+                <option key={file.id} value={String(file.id)}>
+                  기준 단가: {file.updateDate}
+                </option>
+              ))}
+            </select>
             <button
               className="btn"
               onClick={handleSaveSnapshot}
@@ -173,6 +196,32 @@ export default function Page() {
           </>
         }
       />
+
+      {asOfFileId != null && (
+        <div
+          className="card"
+          role="status"
+          style={{
+            padding: '10px 14px',
+            marginBottom: 12,
+            fontSize: 13,
+            background: 'var(--warn-soft)',
+            color: 'var(--warn)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span>
+            <b>{asOfFile?.updateDate || '과거'} 단가 파일 기준</b>으로 보는 중입니다 — 보기 전용이라
+            추이 저장·숨김 변경은 막혀 있고, 고정 단가는 쓰지 않습니다.
+          </span>
+          <button type="button" className="btn" onClick={() => setAsOfFileId(null)}>
+            최신 단가로 돌아가기
+          </button>
+        </div>
+      )}
 
       <MarginSummaryCards stats={stats} viewMode={viewMode} hasAdjustment={hasAdjustment} />
 

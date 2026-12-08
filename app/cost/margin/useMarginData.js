@@ -25,7 +25,7 @@ import { useDBLoad } from '@/hooks/useDBLoad';
  * 원가마진표 데이터 로드 훅.
  * rows, platforms 상태와 reload를 반환.
  */
-export function useMarginData() {
+export function useMarginData({ asOfFileId = null } = {}) {
   // platforms은 localStorage 동기 로드 — DB 의존 없음, 페이지에서 setPlatforms 직접 호출 가능
   const [platforms, setPlatforms] = useState(loadPlatforms);
   // 다른 PC에서 고친 수수료가 서버를 거쳐 들어오면 화면의 값도 바꾼다
@@ -53,13 +53,15 @@ export function useMarginData() {
           getAllRecipeGroups(),
         ]);
 
-      const latest = files[0] || null;
+      const baseFile =
+        asOfFileId == null ? files[0] || null : files.find(file => file.id === asOfFileId);
+      if (asOfFileId != null && !baseFile) throw new Error('선택한 단가 파일을 찾을 수 없습니다');
       let priceRowMap = new Map();
-      if (latest) {
-        const priceRows = await getCurrentPriceRows(latest.id);
+      if (baseFile) {
+        const priceRows = await getCurrentPriceRows(baseFile.id);
         priceRowMap = buildPriceRowMap(priceRows).map;
       }
-      const upm = buildUnitPriceMap(meta, priceRowMap);
+      const upm = buildUnitPriceMap(meta, priceRowMap, { ignorePinned: asOfFileId != null });
 
       const detailRows = buildDetailRows(
         allMenuPrices,
@@ -111,9 +113,11 @@ export function useMarginData() {
     },
     {
       initialData: [],
+      deps: [asOfFileId],
       onError: err => console.error('[CostMargin] load failed', err),
     }
   );
+  const { data: priceFiles } = useDBLoad(getPriceFiles, { initialData: [] });
 
   const dbError = error ? error.message || '데이터 로드 실패' : null;
 
@@ -121,5 +125,5 @@ export function useMarginData() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => onPriceUpload(reload), [reload]);
 
-  return { rows, platforms, setPlatforms, loading, dbError, load: reload };
+  return { rows, platforms, setPlatforms, loading, dbError, load: reload, priceFiles };
 }

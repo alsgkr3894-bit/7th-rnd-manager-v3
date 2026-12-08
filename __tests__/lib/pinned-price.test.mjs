@@ -107,3 +107,22 @@ describe('고정 단가 — 과거 단가 파일 값으로 고정', () => {
     expect(body).toContain("throw new Error('고정할 단가는 0보다 커야 합니다')");
   });
 });
+
+describe('원가마진표 과거 기준 보기', () => {
+  const data = readFileSync(resolve('app/cost/margin/useMarginData.js'), 'utf8');
+  const page = readFileSync(resolve('app/cost/margin/page.jsx'), 'utf8');
+
+  test('고른 파일 단가로 계산하고 고정 단가는 쓰지 않으며, 파일이 없으면 오류로 알린다', () => {
+    expect(data).toContain('export function useMarginData({ asOfFileId = null } = {})');
+    expect(data).toContain(
+      'buildUnitPriceMap(meta, priceRowMap, { ignorePinned: asOfFileId != null })'
+    );
+    expect(data).toContain("throw new Error('선택한 단가 파일을 찾을 수 없습니다')");
+    expect(data).toContain('deps: [asOfFileId]');
+  });
+
+  test('과거 기준일 때는 보기 전용 — 추이 저장·숨김 변경을 막는다', () => {
+    expect(page).toContain('const canEdit = roleReady && isAdmin && asOfFileId == null;');
+    expect(page).toContain('최신 단가로 돌아가기');
+  });
+});
