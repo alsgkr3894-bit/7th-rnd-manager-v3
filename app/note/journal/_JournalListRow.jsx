@@ -5,7 +5,18 @@ import { toDateLabel } from './journalDates';
 import { entryPhotos, entryPreviewText } from './journalSearch';
 import { EntryDetail, Highlight } from './_JournalListParts';
 
-export function EntryRow({ entry, selected, expanded, query, onSelect, onToggle, onPhotoClick }) {
+export function EntryRow({
+  entry,
+  selected,
+  expanded,
+  query,
+  onSelect,
+  onToggle,
+  onPhotoClick,
+  checkable = false,
+  checked = false,
+  onCheck,
+}) {
   const photos = entryPhotos(entry);
   const preview = entryPreviewText(entry, query);
   return (
@@ -18,6 +29,16 @@ export function EntryRow({ entry, selected, expanded, query, onSelect, onToggle,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'stretch' }}>
+        {checkable && (
+          <input
+            type="checkbox"
+            aria-label={`${entry.date} 연구일지 선택`}
+            checked={checked}
+            disabled={!entry.journal}
+            onChange={() => onCheck(entry.date)}
+            style={{ alignSelf: 'center', margin: '0 0 0 12px' }}
+          />
+        )}
         <button
           type="button"
           onClick={() => onSelect(entry.date)}

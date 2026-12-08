@@ -156,6 +156,9 @@ export default function Page() {
           onListFilter={setListFilter}
           searchScope={journal.searchScope}
           onPhotoClick={setPreviewPhoto}
+          canEdit={canEdit}
+          deleting={form.saving}
+          onDeleteJournals={form.deleteJournals}
         />
       )}
 

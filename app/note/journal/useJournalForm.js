@@ -19,6 +19,7 @@ import {
   journalFormFromEntry,
 } from './journalForm';
 import { buildScheduleText } from './journalSchedules';
+import { noteDayKey } from './journalDates';
 
 export function useJournalForm({
   date,
@@ -122,33 +123,33 @@ export function useJournalForm({
     }
   }
 
-  async function deleteJournalEntry() {
-    if (!canEdit || !journalEntry || saving || savingRef.current) return;
-    const photoCount = Array.isArray(journalEntry.photos) ? journalEntry.photos.length : 0;
-    const lines = [`${date} 연구일지를 삭제할까요?`];
+  async function deleteJournals(journals) {
+    if (!canEdit || journals.length === 0 || saving || savingRef.current) return;
+    const days = journals.map(noteDayKey);
+    const single = journals.length === 1;
+    const photoCount = journals.reduce(
+      (sum, journal) => sum + (Array.isArray(journal.photos) ? journal.photos.length : 0),
+      0
+    );
+    const lines = [
+      single
+        ? `${days[0]} 연구일지를 삭제할까요?`
+        : `선택한 연구일지 ${journals.length}건을 삭제할까요?`,
+    ];
+    if (!single) lines.push(days.join(', '));
     if (photoCount > 0) lines.push(`사진 ${photoCount}장도 함께 삭제됩니다.`);
-    if (journalDirty) lines.push('저장 안 한 변경사항도 사라집니다.');
-    lines.push('그날 일정·체크리스트는 남습니다.');
+    if (journalDirty && days.includes(date)) lines.push('저장 안 한 변경사항도 사라집니다.');
+    lines.push('메뉴노트·시장조사·일정·체크리스트는 남습니다.');
     if (typeof window !== 'undefined' && !window.confirm(lines.join('\n'))) return;
     savingRef.current = true;
     setSaving(true);
+    const removed = [];
+    let deletedCount = 0;
     try {
-      const removed = await deleteNote(journalEntry.id);
-      createdRef.current = { date: null, id: null };
-      reloadNotes();
-      showToast(`${date} 연구일지 삭제됨`, 'ok', 5000, {
-        label: '실행취소',
-        onClick: async () => {
-          try {
-            await restoreDeletedNotes(removed || []);
-            showToast('삭제를 되돌렸습니다', 'ok');
-          } catch (err) {
-            console.error('[note/journal] undo delete failed', err);
-            showToast('실행취소 실패: ' + err.message, 'error');
-          }
-          reloadNotes();
-        },
-      });
+      for (const journal of journals) {
+        removed.push(...((await deleteNote(journal.id)) || []));
+        deletedCount++;
+      }
     } catch (error) {
       console.error('[note/journal] delete failed', error);
       showToast('연구일지 삭제 실패', 'error');
@@ -156,6 +157,27 @@ export function useJournalForm({
       savingRef.current = false;
       setSaving(false);
     }
+    if (deletedCount === 0) return;
+    createdRef.current = { date: null, id: null };
+    reloadNotes();
+    const label = single ? `${days[0]} 연구일지 삭제됨` : `연구일지 ${deletedCount}건 삭제됨`;
+    showToast(label, 'ok', 5000, {
+      label: '실행취소',
+      onClick: async () => {
+        try {
+          await restoreDeletedNotes(removed);
+          showToast('삭제를 되돌렸습니다', 'ok');
+        } catch (err) {
+          console.error('[note/journal] undo delete failed', err);
+          showToast('실행취소 실패: ' + err.message, 'error');
+        }
+        reloadNotes();
+      },
+    });
+  }
+
+  function deleteJournalEntry() {
+    if (journalEntry) return deleteJournals([journalEntry]);
   }
 
   return {
@@ -168,5 +190,6 @@ export function useJournalForm({
     useSchedulesInJournal,
     saveJournalEntry,
     deleteJournalEntry,
+    deleteJournals,
   };
 }

@@ -55,6 +55,7 @@ describe('연구일지 페이지 파일 분리', () => {
       'app/note/journal/journalSchedules.js',
       'app/note/journal/journalSearch.js',
       'app/note/journal/_JournalMonthList.jsx',
+      'app/note/journal/_JournalSelectBar.jsx',
       'app/note/journal/_JournalListRow.jsx',
       'app/note/journal/_JournalListParts.jsx',
       'app/note/journal/journalEntries.js',

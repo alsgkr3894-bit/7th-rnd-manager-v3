@@ -4,6 +4,7 @@ import { SearchBox } from '@/components/ui/SearchBox';
 import { monthLabel, safeMonth, shiftMonth } from './journalDates';
 import { JOURNAL_LIST_FILTERS } from './journalSearch';
 import { EntryRow } from './_JournalListRow';
+import { JournalSelectBar, useJournalSelection } from './_JournalSelectBar';
 
 const LIST_PAGE_SIZE = 50;
 
@@ -29,6 +30,9 @@ export function JournalMonthList({
   onListFilter,
   searchScope = 'month',
   onPhotoClick,
+  canEdit = false,
+  deleting = false,
+  onDeleteJournals,
 }) {
   const [expandedDates, setExpandedDates] = useState(() => new Set());
   // 넓은 검색어('2026' 등)는 거의 모든 날이 걸려 사진 썸네일이 한꺼번에 그려졌다 — 50일씩 보여준다
@@ -45,6 +49,12 @@ export function JournalMonthList({
       return next;
     });
   }
+
+  const selection = useJournalSelection(entries.slice(0, visibleCount), {
+    search,
+    month,
+    listFilter,
+  });
 
   const summary = searchingAll
     ? `'${query}' 검색 · 전체 기간 ${entries.length}일`
@@ -122,6 +132,14 @@ export function JournalMonthList({
         )}
       </div>
 
+      {canEdit && (
+        <JournalSelectBar
+          selection={selection}
+          deleting={deleting}
+          onDeleteJournals={onDeleteJournals}
+        />
+      )}
+
       {!searchingAll && totalEntries === 0 ? (
         <div style={S_EMPTY}>이 달에 저장된 연구일지나 일정이 없습니다.</div>
       ) : entries.length === 0 ? (
@@ -142,6 +160,9 @@ export function JournalMonthList({
               onSelect={onSelectDate}
               onToggle={toggle}
               onPhotoClick={onPhotoClick}
+              checkable={canEdit}
+              checked={selection.checkedDates.has(entry.date)}
+              onCheck={selection.toggleCheck}
             />
           ))}
           {entries.length > visibleCount && (

@@ -30,10 +30,22 @@ describe('note delete undo guards', () => {
       "import { restoreDeletedNotes } from '@/hooks/useNoteItemActions'"
     );
     expect(formSource).toContain('window.confirm(lines.join');
-    expect(formSource).toContain('await deleteNote(journalEntry.id)');
-    expect(formSource).toContain('await restoreDeletedNotes(removed || [])');
+    expect(formSource).toContain('await deleteNote(journal.id)');
+    expect(formSource).toContain('return deleteJournals([journalEntry])');
+    expect(formSource).toContain('await restoreDeletedNotes(removed)');
     expect(formSource).toContain('createdRef.current = { date: null, id: null }');
     expect(barSource).toContain('canEdit && journalEntry &&');
     expect(barSource).toContain('onClick={form.deleteJournalEntry}');
+  });
+
+  test('목록 선택 삭제는 일지 글만 넘기고, 보는 범위가 바뀌면 선택을 비운다', () => {
+    const listSource = readFileSync(resolve('app/note/journal/_JournalMonthList.jsx'), 'utf8');
+    const barSource = readFileSync(resolve('app/note/journal/_JournalSelectBar.jsx'), 'utf8');
+    expect(barSource).toContain('onDeleteJournals(checkedEntries.map(entry => entry.journal))');
+    expect(barSource).toContain(
+      'useEffect(() => setCheckedDates(new Set()), [search, month, listFilter])'
+    );
+    expect(listSource).toContain('{canEdit && (');
+    expect(listSource).toContain('<JournalSelectBar');
   });
 });
