@@ -127,6 +127,7 @@ export default function Page() {
         originSuggestions={view.originSuggestions}
         latestPriceRows={data.latestPriceRows}
         supplierNames={data.supplierNames}
+        onPinnedPriceChange={data.load}
       />
     </main>
   );

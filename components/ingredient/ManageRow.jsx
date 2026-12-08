@@ -50,6 +50,8 @@ export const ManageRow = memo(function ManageRow({
     selectable,
     jetteMissing,
     jetteLastSeenDate,
+    pinnedPrice,
+    pinnedPriceDate,
   } = model;
   const handleEdit = typeof onEdit === 'function' ? onEdit : undefined;
   const handleCopy = typeof onCopy === 'function' ? onCopy : undefined;
@@ -125,6 +127,8 @@ export const ManageRow = memo(function ManageRow({
         unitPrice={unitPrice}
         pieceWeightGrams={pieceWeightGrams}
         perGramPrice={perGramPrice}
+        pinnedPrice={pinnedPrice}
+        pinnedPriceDate={pinnedPriceDate}
       />
       <ManageRowCategoryCell category={category} />
       <ManageRowTagsCell tags={tags} />

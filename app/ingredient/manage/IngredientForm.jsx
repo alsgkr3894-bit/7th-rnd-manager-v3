@@ -13,6 +13,7 @@ import { useIngredientUsageSummary } from './useIngredientUsageSummary';
 import { IngredientOriginAllergenSummaryPanel } from './IngredientOriginAllergenSummaryPanel';
 import { JetteLinkedSourcePanel } from './JetteLinkedSourcePanel';
 import { JettePriceImportField } from './JettePriceImportField';
+import { PinnedPricePanel } from './PinnedPricePanel';
 import { useIngredientFormController } from './useIngredientFormController';
 import { useIngredientReplacePreview } from './useIngredientReplacePreview';
 import { ImpactPreviewPanel } from '@/components/impact/ImpactPreviewPanel';
@@ -28,6 +29,7 @@ export function IngredientForm({
   jettePriceRows = [],
   supplierNames = [],
   replacementCandidates = [],
+  onPinnedPriceChange,
 }) {
   const ctrl = useIngredientFormController({
     initial,
@@ -213,6 +215,10 @@ export function IngredientForm({
               isJetteLinked={isJetteLinked}
               onSet={set}
             />
+
+            {initial?.id != null && initial.productCode && (
+              <PinnedPricePanel ingredient={initial} onChanged={onPinnedPriceChange} />
+            )}
 
             {initial && initial.productCode && (
               <ImpactPreviewPanel

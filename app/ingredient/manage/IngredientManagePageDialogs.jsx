@@ -24,6 +24,7 @@ export function IngredientManagePageDialogs({
   originSuggestions,
   latestPriceRows,
   supplierNames,
+  onPinnedPriceChange,
 }) {
   if (isViewer) return null;
 
@@ -69,6 +70,7 @@ export function IngredientManagePageDialogs({
           jettePriceRows={latestPriceRows}
           supplierNames={supplierNames}
           replacementCandidates={rows}
+          onPinnedPriceChange={onPinnedPriceChange}
         />
       )}
     </>
