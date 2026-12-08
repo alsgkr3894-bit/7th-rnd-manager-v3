@@ -12,6 +12,7 @@ const grep = pattern =>
 
 /** 파일을 고르는 화면 → 크기·형식을 검사하는 곳 */
 const FILE_INPUTS = {
+  'app/archive/documents/page.jsx': 'lib/archive/document-store.js',
   'app/ingredient/manage/IngredientPhotoSection.jsx':
     'app/ingredient/manage/useIngredientFormController.js',
   'app/note/_NotePhotoSection.jsx': 'app/note/_NotePhotoSection.jsx',

@@ -330,6 +330,14 @@ const STORE_OPTIONS = {
       index('createdAt', 'createdAt'),
     ],
   },
+  archive_documents: {
+    keyPath: 'id',
+    indexes: [index('createdAt', 'createdAt')],
+  },
+  archive_pizza_sizes: {
+    keyPath: 'id',
+    indexes: [index('displayOrder', 'displayOrder')],
+  },
   archive_price_menus: {
     keyPath: 'id',
     indexes: [index('seriesKey', 'seriesKey'), index('displayOrder', 'displayOrder')],

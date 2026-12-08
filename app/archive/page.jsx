@@ -3,6 +3,32 @@ import { SectionHubPage } from '@/components/ui/SectionHubPage';
 
 const GROUPS = [
   {
+    label: '서류',
+    items: [
+      {
+        href: '/archive/documents',
+        icon: 'doc',
+        title: '서류 보관함',
+        sub: 'PDF·이미지 서류를 올려 두고 다시 엽니다',
+        iconBg: 'var(--accent-soft)',
+        iconColor: 'var(--accent-text)',
+      },
+    ],
+  },
+  {
+    label: '시장 자료',
+    items: [
+      {
+        href: '/archive/pizza-size',
+        icon: 'doc',
+        title: '브랜드별 피자 사이즈',
+        sub: '브랜드별 S·R·L·F·P 크기를 비교합니다',
+        iconBg: 'var(--accent-soft)',
+        iconColor: 'var(--accent-text)',
+      },
+    ],
+  },
+  {
     label: '가격 자료',
     items: [
       {

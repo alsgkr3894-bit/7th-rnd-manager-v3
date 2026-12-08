@@ -7,9 +7,17 @@
     "js": 245948,
     "css": 37386
   },
+  "/archive/documents": {
+    "js": 253710,
+    "css": 37387
+  },
   "/archive/pizza-price": {
     "js": 252956,
     "css": 37386
+  },
+  "/archive/pizza-size": {
+    "js": 251656,
+    "css": 37387
   },
   "/cost": {
     "js": 245751,

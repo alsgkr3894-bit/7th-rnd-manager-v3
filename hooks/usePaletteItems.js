@@ -26,6 +26,8 @@ export const PALETTE_STATIC_ITEMS = [
   { kind: 'menu', label: '판매량 보고서', href: '/report/sales' },
   { kind: 'menu', label: '원가계산 보고서', href: '/report/cost' },
   { kind: 'menu', label: '피자 가격 추이', href: '/archive/pizza-price' },
+  { kind: 'menu', label: '브랜드별 피자 사이즈', href: '/archive/pizza-size' },
+  { kind: 'menu', label: '서류 보관함', href: '/archive/documents' },
   { kind: 'menu', label: '계정 로그인정보', href: '/rnd/login-info', requiresEdit: true },
   { kind: 'menu', label: '시스템 설정', href: '/settings/system' },
   { kind: 'menu', label: '데이터 백업', href: '/settings/backup' },
