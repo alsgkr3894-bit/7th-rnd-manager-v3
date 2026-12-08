@@ -9,8 +9,15 @@ const history = [
 ];
 
 describe('제때 단가 변동', () => {
-  test('기간은 1개월·3개월·1년', () => {
-    expect(PRICE_TREND_PERIODS.map(item => item.months)).toEqual([1, 3, 12]);
+  test('기간은 1개월·3개월·1년·전체', () => {
+    expect(PRICE_TREND_PERIODS.map(item => item.months)).toEqual([1, 3, 12, null]);
+  });
+
+  test('전체는 오래된 파일까지 모두 쓴다', () => {
+    const old = { fileId: 0, date: '2025-02-25', priceWithTax: 8000 };
+    const trend = buildPriceTrend([...history, old], '2026-12-08', null);
+    expect(trend.points).toHaveLength(5);
+    expect(trend.first.date).toBe('2025-02-25');
   });
 
   test('시작일은 달을 거슬러 계산하고, 없는 날은 그 달 말일', () => {

@@ -68,7 +68,9 @@ export function PriceTrendPanel({ productCode }) {
       ) : history == null ? (
         <div style={MUTED}>불러오는 중…</div>
       ) : !trend ? (
-        <div style={MUTED}>최근 {period.label} 안의 제때 단가가 없습니다.</div>
+        <div style={MUTED}>
+          {period.months == null ? '' : `최근 ${period.label} 안의 `}제때 단가가 없습니다.
+        </div>
       ) : (
         <>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
