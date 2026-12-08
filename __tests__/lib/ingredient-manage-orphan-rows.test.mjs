@@ -41,6 +41,12 @@ describe('식자재관리 데이터 로드 — 사라진 제때 연동 레코드
     expect(src).toContain('jetteMissing: !!meta.productCode,');
   });
 
+  test('이름 없는 숨김 기록은 마지막 제때 파일의 상품명·날짜로 보여주고, 기록 이름은 안 바꾼다', () => {
+    expect(src).toContain('displayName: row.displayName || lastSeen.productName,');
+    expect(src).toContain('jetteLastSeenDate: lastSeen.date,');
+    expect(src).not.toContain('ingredientName: row.ingredientName || lastSeen');
+  });
+
   test('가격파일이 아예 없을 때도 meta 레코드를 게이트 없이 보여준다', () => {
     expect(src).toContain(
       'rows: allMeta.map(meta => buildMetaOnlyRow(meta, { jetteMissing: false }))'

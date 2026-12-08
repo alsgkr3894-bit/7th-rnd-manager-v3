@@ -94,15 +94,33 @@ export function useIngredientManageData() {
       // 가격파일에서 코드가 사라진" 레코드가 어느 목록에도 뜨지 않게 된다 — 단종 처리해도
       // 관리/이슈 탭 어디서도 "대체 연결" 버튼에 닿을 방법이 없어진다. 게이트를 없애고, 코드가
       // 있었는데 최신 파일에 없는 행은 jetteMissing으로 표시해 구분한다.
-      const lastPrices = lastKnownPriceByCode(await getCurrentPriceRows(latest.id));
+      const currentRows = await getCurrentPriceRows(latest.id);
+      const lastPrices = lastKnownPriceByCode(currentRows);
+      const fileDateById = new Map(files.map(file => [file.id, file.updateDate]));
+      const lastSeenByCode = new Map(
+        currentRows
+          .filter(row => row.carriedOver)
+          .map(row => [
+            row.productCode,
+            { productName: row.productName || '', date: fileDateById.get(row.fileId) || null },
+          ])
+      );
       const orphanMetaRows = allMeta
         .filter(meta => !meta.productCode || !priceCodeSet.has(meta.productCode))
-        .map(meta =>
-          buildMetaOnlyRow(meta, {
+        .map(meta => {
+          const row = buildMetaOnlyRow(meta, {
             jetteMissing: !!meta.productCode,
             lastJettePrice: lastPrices.get(meta.productCode),
-          })
-        );
+          });
+          const lastSeen = lastSeenByCode.get(meta.productCode);
+          if (!lastSeen) return row;
+          return {
+            ...row,
+            productName: row.productName || lastSeen.productName,
+            displayName: row.displayName || lastSeen.productName,
+            jetteLastSeenDate: lastSeen.date,
+          };
+        });
 
       let prevPriceMap = null;
       let jetteRemovedRows = [];

@@ -49,6 +49,7 @@ export const ManageRow = memo(function ManageRow({
     perGramPrice,
     selectable,
     jetteMissing,
+    jetteLastSeenDate,
   } = model;
   const handleEdit = typeof onEdit === 'function' ? onEdit : undefined;
   const handleCopy = typeof onCopy === 'function' ? onCopy : undefined;
@@ -100,6 +101,7 @@ export const ManageRow = memo(function ManageRow({
         isManual={r.isManual}
         jetteLinked={r.jetteLinked}
         jetteMissing={jetteMissing}
+        jetteLastSeenDate={jetteLastSeenDate}
       />
       <ManageRowPhotoCell photo={photo} photoCount={photoCount} name={name} />
       <ManageRowNameCell
