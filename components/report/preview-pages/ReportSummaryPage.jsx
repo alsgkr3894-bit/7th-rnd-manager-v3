@@ -10,7 +10,6 @@ export function ReportSummaryPage({ report }) {
   const reportId = asDisplayText(report.id);
   const pages = clampInteger(report.pages, { min: 1, fallback: 1 });
   const views = clampInteger(report.views, { min: 0, fallback: 0 });
-  const links = clampInteger(report.links, { min: 0, fallback: 0 });
 
   return (
     <div style={{ padding: '16px 0' }}>
@@ -32,7 +31,6 @@ export function ReportSummaryPage({ report }) {
       />
       <ReportPreviewOptionRow label="총 페이지" value={`${pages}쪽`} />
       <ReportPreviewOptionRow label="조회수" value={`${views}회`} />
-      <ReportPreviewOptionRow label="공유 링크" value={links > 0 ? `${links}개 활성` : '없음'} />
       <div
         style={{
           marginTop: 20,

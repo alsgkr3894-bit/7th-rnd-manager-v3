@@ -1044,3 +1044,9 @@ input:checked + .toggle-box::after {
   border-radius: var(--radius-md);
   margin: 0;
 }
+
+@media (min-width: 1101px) {
+  .report-stat-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

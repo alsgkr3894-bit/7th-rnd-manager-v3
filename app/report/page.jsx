@@ -87,7 +87,6 @@ export default function Page() {
       ? reports.filter(r => String(r.createdAt ?? '').startsWith(thisMonth)).length
       : 0,
     auto: 0,
-    sharedLinks: reports.reduce((s, r) => s + (Number(r.links) || 0), 0),
   };
 
   if (loadError) {
