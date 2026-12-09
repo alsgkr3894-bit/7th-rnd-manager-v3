@@ -9,6 +9,7 @@
  *
  * 이 스크립트는 두 겹으로 막는다:
  *   NEXT_PUBLIC_SERVER_SYNC_FORCE_READONLY=1 — 브라우저 쪽 sync-mode를 강제 READONLY로.
+ *   NEXT_PUBLIC_SANDBOX_LOCAL_EDIT=1         — 리허설용: 이 브라우저 안에서만 계정 역할대로 편집.
  *   RND_SANDBOX_REJECT_WRITES=1              — 서버 API(/api/db/store-rows POST)가
  *                                               자체적으로 쓰기 요청을 403으로 거부.
  * 브라우저 쪽이 어떤 이유로든(예: 다른 override) 뚫려도 서버 쪽에서 한 번 더 막는다.
@@ -44,6 +45,7 @@ const child = spawnCommand(npx, ['next', 'dev', '-p', port], {
   env: {
     ...process.env,
     NEXT_PUBLIC_SERVER_SYNC_FORCE_READONLY: '1',
+    NEXT_PUBLIC_SANDBOX_LOCAL_EDIT: '1',
     RND_SANDBOX_REJECT_WRITES: '1',
     NEXT_DIST_DIR: '.next-sandbox',
   },
