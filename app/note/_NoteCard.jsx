@@ -316,7 +316,12 @@ export function NoteCard({
           </div>
         )}
       </div>
-      <NotePhotoLightbox photo={previewPhoto} title={title} onClose={() => setPreviewPhoto(null)} />
+      <NotePhotoLightbox
+        photo={previewPhoto}
+        photos={photos}
+        title={title}
+        onClose={() => setPreviewPhoto(null)}
+      />
     </div>
   );
 }

@@ -430,6 +430,7 @@ export function NoteIdeaGroupCard({
       </div>
       <NotePhotoLightbox
         photo={previewPhoto}
+        photos={photos}
         title={group.title}
         onClose={() => setPreviewPhoto(null)}
       />
