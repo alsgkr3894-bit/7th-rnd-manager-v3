@@ -14,6 +14,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, jest, test } from '@jest/globals';
+import { withLastKnownPriceRows } from '../../lib/price/carry-over.js';
 
 const DATA_DIR = process.env.RND_AUDIT_DATA_DIR || '';
 const hasSnapshot = DATA_DIR && existsSync(join(DATA_DIR, '_manifest.json'));
@@ -51,6 +52,8 @@ if (hasSnapshot) {
         String(b.updateDate || '').localeCompare(String(a.updateDate || ''))
       ),
     getPriceRowsByFileId: async fileId => snapshot.price_rows.filter(r => r.fileId === fileId),
+    getCurrentPriceRows: async fileId =>
+      withLastKnownPriceRows(snapshot.price_files, snapshot.price_rows, fileId),
   }));
   jest.unstable_mockModule('@/lib/price', async () => {
     const dup = await import('@/lib/price/duplicates');
@@ -61,6 +64,8 @@ if (hasSnapshot) {
           String(b.updateDate || '').localeCompare(String(a.updateDate || ''))
         ),
       getPriceRowsByFileId: async fileId => snapshot.price_rows.filter(r => r.fileId === fileId),
+      getCurrentPriceRows: async fileId =>
+        withLastKnownPriceRows(snapshot.price_files, snapshot.price_rows, fileId),
     };
   });
   jest.unstable_mockModule('@/lib/cost/menu-price/store', () => ({
