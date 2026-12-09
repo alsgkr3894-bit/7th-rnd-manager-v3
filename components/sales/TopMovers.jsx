@@ -10,7 +10,7 @@ export function TopMovers({ topRise, topFall }) {
     <div className="mid-row" style={{ marginTop: 16 }}>
       <MoverCard
         title="TOP 상승 메뉴"
-        sub="피자 · 사이드 · 1인피자 · 양 기간 모두 판매 있는 메뉴만"
+        sub="피자 · 사이드 · 1인피자 · 두 기간 모두 100개 이상, 출시·단종 달 제외"
         icon={<Icon.arrowUp style={{ width: 16, height: 16, color: 'var(--positive)' }} />}
         items={topRise}
         color="var(--positive)"
@@ -18,7 +18,7 @@ export function TopMovers({ topRise, topFall }) {
       />
       <MoverCard
         title="TOP 하락 메뉴"
-        sub="피자 · 사이드 · 1인피자 · 양 기간 모두 판매 있는 메뉴만"
+        sub="피자 · 사이드 · 1인피자 · 두 기간 모두 100개 이상, 출시·단종 달 제외"
         icon={<Icon.arrowDown style={{ width: 16, height: 16, color: 'var(--negative)' }} />}
         items={topFall}
         color="var(--negative)"
