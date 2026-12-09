@@ -27,6 +27,7 @@ import {
   AccountMembersCard,
   AccountPermissionsMatrix,
 } from './_AccountSettingsUI';
+import { AdminSwitchPinDialog } from './_AdminSwitchPinDialog';
 
 const PROFILE_FORM_DEFAULT = {
   name: '',
@@ -76,7 +77,8 @@ export default function Page() {
     }
   }, [accounts, deleteConfirmId]);
 
-  const { hasPin, setPin: savePin } = useSettingsAuth();
+  const { hasPin, setPin: savePin, verify: verifyPin } = useSettingsAuth();
+  const [pinSwitchTarget, setPinSwitchTarget] = useState(null);
   const [pinInput, setPinInput] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [pinError, setPinError] = useState('');
@@ -209,6 +211,23 @@ export default function Page() {
   }
 
   function handleSwitchAccount(acc) {
+    // 조회자가 관리자 계정으로 바꿀 때는 PIN을 다시 묻는다 — 설정을 열어 둔 PC에서 아무나 관리자가 되지 않게
+    if (acc.role === 'admin' && !isAdmin && hasPin) {
+      setPinSwitchTarget(acc);
+      return;
+    }
+    switchAccount(acc);
+  }
+
+  function handleVerifySwitchPin(pin) {
+    if (!verifyPin(pin)) return false;
+    const target = pinSwitchTarget;
+    setPinSwitchTarget(null);
+    switchAccount(target);
+    return true;
+  }
+
+  function switchAccount(acc) {
     const saved = setActiveAccountId(acc.id);
     if (!saved) {
       showToast('계정 전환 실패: 브라우저 저장소를 사용할 수 없습니다.', 'error');
@@ -239,15 +258,17 @@ export default function Page() {
             </button>
           </div>
         </div>
-        <PinSection
-          hasPin={hasPin}
-          pinInput={pinInput}
-          setPinInput={setPinInput}
-          pinConfirm={pinConfirm}
-          setPinConfirm={setPinConfirm}
-          onSetPin={handleSetPin}
-          onClearPin={handleClearPin}
-        />
+        {isAdmin && (
+          <PinSection
+            hasPin={hasPin}
+            pinInput={pinInput}
+            setPinInput={setPinInput}
+            pinConfirm={pinConfirm}
+            setPinConfirm={setPinConfirm}
+            onSetPin={handleSetPin}
+            onClearPin={handleClearPin}
+          />
+        )}
       </main>
     );
   }
@@ -279,22 +300,24 @@ export default function Page() {
         onRefreshIP={handleRefreshIP}
       />
 
-      <PinSection
-        hasPin={hasPin}
-        pinInput={pinInput}
-        setPinInput={v => {
-          setPinError('');
-          setPinInput(v);
-        }}
-        pinConfirm={pinConfirm}
-        setPinConfirm={v => {
-          setPinError('');
-          setPinConfirm(v);
-        }}
-        pinError={pinError}
-        onSetPin={handleSetPin}
-        onClearPin={handleClearPin}
-      />
+      {isAdmin && (
+        <PinSection
+          hasPin={hasPin}
+          pinInput={pinInput}
+          setPinInput={v => {
+            setPinError('');
+            setPinInput(v);
+          }}
+          pinConfirm={pinConfirm}
+          setPinConfirm={v => {
+            setPinError('');
+            setPinConfirm(v);
+          }}
+          pinError={pinError}
+          onSetPin={handleSetPin}
+          onClearPin={handleClearPin}
+        />
+      )}
 
       <AccountMembersCard
         accounts={accounts}
@@ -346,6 +369,13 @@ export default function Page() {
           />
         );
       })()}
+      {pinSwitchTarget && (
+        <AdminSwitchPinDialog
+          account={pinSwitchTarget}
+          onVerify={handleVerifySwitchPin}
+          onCancel={() => setPinSwitchTarget(null)}
+        />
+      )}
       {confirmClearPin && (
         <ConfirmDialog
           open
