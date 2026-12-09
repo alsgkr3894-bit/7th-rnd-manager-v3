@@ -32,3 +32,14 @@
 - 메뉴마스터 vs 원가마진표 0건, base 코드·단종 판정·판매가 미러·복합 식자재·단종 그룹명·알레르기 집합·영양 연동 판정 모두 0건.
 - 메뉴마스터 vs 원가보고서 2건: 하프앤하프 R·L(메뉴마스터 0원, 보고서는 오리지널 피자 최대·최소 평균) — 이미 알려진 정책 차이(COST_PIPELINE_AUDIT D 항목, 결정 대기).
 - 엣지 원가 저장값 vs 최신 재계산 5건 — 저장 시점 단가 기준값이라 알려진 차이. 검사는 최신 파일만 보고 이어쓰기 단가를 안 써서 이전(3건)보다 늘어 보임.
+
+## 3. 보안 취약점
+
+검사(평소 사이트 3000, 세션 없이 GET·POST만)
+- API 9개: 세션 없이 `db/*` 7개 모두 401, 민감 저장소(`rnd_login_credentials`) 조회도 401. 세션 없는 POST 401, 다른 출처 POST 403. `auth/session`(로그인 전 1회용 값 발급)·`ping`만 200 — 정상.
+- 민감 저장소 2개는 서버 읽기·쓰기 양쪽에서 거부(`lib/server/sensitive-stores.js`). 로그인 시도 제한(429) 있음.
+- 보안 헤더: CSP(`frame-ancestors 'none'`, `object-src 'none'`, `unsafe-eval`은 개발 모드만), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy 모두 있음.
+- 저장소에 비밀값 파일 없음(`.env.example`, `.env.db.example`만), 코드에 비밀번호·토큰 하드코딩 없음.
+
+남긴 것
+- `npm audit --omit=dev`: high 3건 — 모두 `prisma` CLI → `@prisma/config` → `effect`(정규식 ReDoS). 사이트 실행 경로가 아니라 `prisma migrate/generate` 때 설정 파일을 읽는 도구라 실제 위험은 낮다. 고치려면 Prisma 6으로 내리라는 안내뿐이라 Prisma 업데이트 때 함께 본다.
