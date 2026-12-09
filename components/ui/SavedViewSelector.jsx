@@ -8,6 +8,7 @@ import {
   getDefaultView,
   renameView,
 } from '@/lib/saved-views';
+import { isImeComposing } from '@/lib/ui/ime';
 
 /**
  * SavedViewSelector — 자주 쓰는 필터 조합 저장/적용 드롭다운
@@ -167,6 +168,7 @@ export function SavedViewSelector({ screen, currentFilters, onApply, onLoad }) {
                     value={renameVal}
                     onChange={e => setRenameVal(e.target.value)}
                     onKeyDown={e => {
+                      if (isImeComposing(e)) return;
                       if (e.key === 'Enter') handleRenameConfirm();
                       if (e.key === 'Escape') setRenaming(null);
                     }}
@@ -250,6 +252,7 @@ export function SavedViewSelector({ screen, currentFilters, onApply, onLoad }) {
                   value={saveName}
                   onChange={e => setSaveName(e.target.value)}
                   onKeyDown={e => {
+                    if (isImeComposing(e)) return;
                     if (e.key === 'Enter') handleSave();
                     if (e.key === 'Escape') setSaving(false);
                   }}

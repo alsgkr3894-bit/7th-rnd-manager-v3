@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef } from 'react';
+import { isImeComposing } from '@/lib/ui/ime';
 
 /**
  * Filter preset chips bar.
@@ -62,6 +63,7 @@ export function NotePresetBar({ presets, hasActiveFilter, onApply, onSave, onDel
               value={presetName}
               onChange={e => setPresetName(e.target.value)}
               onKeyDown={e => {
+                if (isImeComposing(e)) return;
                 if (e.key === 'Enter') handleSave();
                 if (e.key === 'Escape') setSavingPreset(false);
               }}

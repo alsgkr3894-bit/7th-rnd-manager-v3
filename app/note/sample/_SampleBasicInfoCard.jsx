@@ -5,6 +5,7 @@ import { Field, SegGroup } from '@/components/note/FormFields';
 import { RATING_COLOR, RATING_LABELS, SAMPLE_RECORD_TYPE_OPTIONS } from '@/lib/sample';
 import { parseNoteQuickDate } from '@/lib/note/date-input';
 import { clampInteger, noop } from '@/lib/ui/prop-guards';
+import { isImeComposing } from '@/lib/ui/ime';
 
 export function SampleBasicInfoCard({
   form,
@@ -188,6 +189,7 @@ export function SampleBasicInfoCard({
                 setQuickDateError(false);
               }}
               onKeyDown={event => {
+                if (isImeComposing(event)) return;
                 if (event.key === 'Enter') {
                   event.preventDefault();
                   applyQuickDate();

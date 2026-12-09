@@ -256,6 +256,8 @@ export function useIngredientFormController({
       delete data.replacementIngredientName;
       await onSave(data, saveOptions);
       setLastUnitType(data.baseUnitType || 'g');
+    } catch {
+      // 실패 안내는 저장한 쪽(onSave)이 토스트로 띄운다 — 입력값이 남도록 창은 열어 둔다
     } finally {
       setSaving(false);
       submittingRef.current = false;

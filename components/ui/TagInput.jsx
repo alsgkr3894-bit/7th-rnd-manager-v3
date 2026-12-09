@@ -10,6 +10,7 @@ import {
   parseTagInputValue,
   serializeTagInputValue,
 } from '@/lib/ui/tag-input';
+import { isImeComposing } from '@/lib/ui/ime';
 
 /**
  * TagInput — comma-string value ↔ visual chip input with autocomplete
@@ -64,6 +65,7 @@ export function TagInput({
 
   function handleKey(e) {
     if (disabled) return;
+    if (isImeComposing(e)) return;
     if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault();
       if (input.trim()) add(input);

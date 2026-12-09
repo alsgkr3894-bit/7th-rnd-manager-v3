@@ -236,7 +236,7 @@ describe('화면 연결', () => {
     const page = read('app/settings/sync/page.jsx');
     expect(page.indexOf('await pullSettingsFromServer()')).toBeGreaterThan(-1);
     expect(page.indexOf('await pullSettingsFromServer()')).toBeLessThan(
-      page.indexOf('      clearSyncGuard();')
+      page.indexOf('      if (result.ok) clearSyncGuard();')
     );
   });
 

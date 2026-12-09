@@ -1,5 +1,6 @@
 import { showToast } from '@/components/Toast';
 import { asDisplayText } from '@/lib/ui/prop-guards';
+import { isImeComposing } from '@/lib/ui/ime';
 
 export function ReportNameCell({
   report,
@@ -25,6 +26,7 @@ export function ReportNameCell({
           onChange={event => setEditName(event.target.value)}
           onBlur={() => commitEdit(report)}
           onKeyDown={event => {
+            if (isImeComposing(event)) return;
             if (event.key === 'Enter') {
               commitEdit(report);
             }

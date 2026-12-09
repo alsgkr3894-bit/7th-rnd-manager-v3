@@ -3,6 +3,7 @@ import { Icon } from '@/components/icons';
 import { SEED_HASH_TAGS } from '@/lib/ingredient';
 import { Field } from './IngredientFieldPrimitives';
 import { IngredientReplacementField } from './IngredientReplacementField';
+import { isImeComposing } from '@/lib/ui/ime';
 
 export function BasicIngredientFields({
   form,
@@ -139,6 +140,7 @@ export function BasicIngredientFields({
             list={datalistId}
             onChange={e => onTagInputChange(e.target.value)}
             onKeyDown={e => {
+              if (isImeComposing(e)) return;
               if (e.key === 'Enter' || e.key === ',') {
                 e.preventDefault();
                 onAddTag(tagInput);

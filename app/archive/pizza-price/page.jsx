@@ -30,7 +30,7 @@ function errorText(error) {
 export default function PizzaPriceTrendPage() {
   const { isAdmin, ready } = useCurrentRole();
   const canEdit = ready && isAdmin;
-  const { data, loading, reload } = useDBLoad(loadPizzaPriceData, {
+  const { data, loading, errorMessage, reload } = useDBLoad(loadPizzaPriceData, {
     initialData: { menus: [], points: [] },
     onError: err => console.warn('[pizza-price] load failed:', err),
   });
@@ -42,7 +42,7 @@ export default function PizzaPriceTrendPage() {
 
   const trend = useMemo(() => buildPriceTrend(data), [data]);
   const groupNames = useMemo(() => trend.groups.map(group => group.name), [trend]);
-  const isEmpty = !loading && data.menus.length === 0;
+  const isEmpty = !loading && !errorMessage && data.menus.length === 0;
   const isEditing = editing && canEdit;
 
   /** 저장 작업을 실행하고 성공 여부를 돌려준다(실패하면 입력값을 남겨 다시 시도할 수 있게). */
@@ -50,7 +50,7 @@ export default function PizzaPriceTrendPage() {
     setBusy(true);
     try {
       const result = await action();
-      if (success) showToast(typeof success === 'function' ? success(result) : success, 'success');
+      if (success) showToast(typeof success === 'function' ? success(result) : success, 'ok');
       reload();
       return true;
     } catch (error) {
@@ -106,7 +106,11 @@ export default function PizzaPriceTrendPage() {
         }
       />
 
-      {isEmpty ? (
+      {errorMessage ? (
+        <section className="card" style={{ marginTop: 18, color: 'var(--negative)' }}>
+          데이터베이스 오류: {errorMessage}
+        </section>
+      ) : isEmpty ? (
         <section className="card" style={{ marginTop: 18 }}>
           <EmptyState
             title="아직 가격 추이 자료가 없습니다"
@@ -134,6 +138,7 @@ export default function PizzaPriceTrendPage() {
                   새 가격 시점
                   <input
                     type="month"
+                    placeholder="YYYY-MM"
                     className="form-input"
                     value={newMonth}
                     onChange={event => setNewMonth(event.target.value)}

@@ -2,6 +2,7 @@
 import { Icon } from '@/components/icons';
 import { STATUSES, STATUS_COLORS, STATUS_BORDER } from '@/lib/note';
 import { NOTE_UNIFIED_TYPES, NOTE_UNIFIED_TYPE_ALL } from '@/lib/note/unified-records';
+import { isImeComposing } from '@/lib/ui/ime';
 
 const SORT_OPTIONS = [
   { key: 'createdAt', label: '최신순' },
@@ -131,6 +132,7 @@ export function NoteFilterControls({
             value={search}
             onChange={event => onSearchChange(event.target.value)}
             onKeyDown={event => {
+              if (isImeComposing(event)) return;
               if (event.key === 'Enter') onSearchSubmit();
             }}
             onFocus={onSearchFocus}

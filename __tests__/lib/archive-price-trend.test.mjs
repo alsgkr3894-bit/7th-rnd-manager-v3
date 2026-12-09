@@ -293,6 +293,6 @@ describe('store 연결', () => {
     expect(page).toContain('const canEdit = ready && isAdmin');
     expect(page).toContain('editing && canEdit');
     expect(page).toContain('importPizzaPriceSeed');
-    expect(page).toContain('const isEmpty = !loading && data.menus.length === 0');
+    expect(page).toContain('const isEmpty = !loading && !errorMessage && data.menus.length === 0');
   });
 });

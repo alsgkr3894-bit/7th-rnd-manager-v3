@@ -139,6 +139,8 @@ export function EdgeEditModal({ initial, onSave, onClose }) {
         expandInMargin,
         marginSuffix: marginSuffix.trim() || defaultMarginSuffix(edgeType),
       });
+    } catch {
+      // 실패 안내는 저장한 쪽(onSave)이 토스트로 띄운다 — 입력값이 남도록 창은 열어 둔다
     } finally {
       if (mountedRef.current) setSaving(false);
     }

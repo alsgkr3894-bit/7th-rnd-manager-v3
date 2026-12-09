@@ -41,7 +41,7 @@ export default function PizzaSizePage() {
     setBusy(true);
     try {
       await action();
-      if (success) showToast(success, 'success');
+      if (success) showToast(success, 'ok');
       reload();
       return true;
     } catch (error) {

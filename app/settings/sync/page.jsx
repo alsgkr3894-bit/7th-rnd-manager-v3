@@ -177,7 +177,8 @@ export default function ServerSyncPage() {
       if (!settings) showToast('화면 설정은 불러오지 못했습니다. 다시 시도해 주세요.', 'warn');
       // 서버에서 실제로 불러왔으니 "로컬이 비어 있는 authoritative" 가드는 해제한다 —
       // 안 그러면 방금 받아온 데이터도 계속 서버로 안 밀린다(lib/db/sync-guard.js).
-      clearSyncGuard();
+      // 일부 저장소가 실패하면 그 저장소는 일부만 남아 있으니 가드를 유지한다(재전송 시 서버 행 삭제 방지)
+      if (result.ok) clearSyncGuard();
       // 서버에서 받은 마진 플랫폼 수수료가 이 브라우저 값보다 최근이면 바로 따라간다
       await hydratePlatformsFromDB();
       if (result.ok) {

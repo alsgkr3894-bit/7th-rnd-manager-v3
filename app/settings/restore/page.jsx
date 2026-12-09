@@ -120,6 +120,11 @@ export default function Page() {
           const backup = await exportAll({
             includeSensitive: hasSensitiveStores(pickRestoreStores(parsed.stores, selectedStores)),
           });
+          if (backup.failedStores?.length) {
+            throw new Error(
+              `읽지 못한 저장소: ${backup.failedStores.map(f => f.store).join(', ')}`
+            );
+          }
           const fileName = makeFileName('복원용임시백업파일', 'gz');
           await downloadBackup(backup, fileName);
           safetyBackupFileName = fileName;

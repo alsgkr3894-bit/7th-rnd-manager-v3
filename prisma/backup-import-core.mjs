@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 
 import { ALL_STORES } from '../lib/db/constants.js';
 import { SHARED_STORE_NAMES } from '../lib/db/module-stores.js';
+import { SENSITIVE_STORE_NAMES } from '../lib/sensitive-stores.js';
 import { STORE_CATALOG_SEED } from './store-catalog.mjs';
 
 const KNOWN_STORE_SET = new Set(ALL_STORES);
@@ -100,6 +101,11 @@ export function buildImportPlan(backup, options = {}) {
     for (const [storeName, rows] of Object.entries(backup.stores)) {
       if (!KNOWN_STORE_SET.has(storeName)) {
         warnings.push(`Unknown store '${storeName}' skipped.`);
+        continue;
+      }
+      // 로그인 정보·법인카드는 서버에 두지 않는다(API 쓰기 경로와 같은 규칙)
+      if (SENSITIVE_STORE_NAMES.has(storeName)) {
+        warnings.push(`Sensitive store '${storeName}' skipped (kept in the browser only).`);
         continue;
       }
 

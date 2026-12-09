@@ -96,9 +96,10 @@ export function JournalMonthList({
             aria-label="보는 달"
             className="form-input"
             type="month"
+            placeholder="YYYY-MM"
             value={safeMonth(month)}
             onChange={event => {
-              if (event.target.value) onMonthChange(event.target.value);
+              if (/^\d{4}-\d{2}$/.test(event.target.value)) onMonthChange(event.target.value);
             }}
             disabled={searchingAll}
             style={{ width: 132 }}

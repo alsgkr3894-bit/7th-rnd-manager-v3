@@ -96,7 +96,7 @@ export default function SampleRecoveryPage() {
       await putRecoveredSamples(plan.planned);
       const afterRows = await getAll(STORE_NAME);
       setPreview({ rows: afterRows, ...planRecovery(afterRows, candidates), applied: plan });
-      showToast(`샘플 복구 적용 완료: ${plan.planned.length}건`, 'success');
+      showToast(`샘플 복구 적용 완료: ${plan.planned.length}건`, 'ok');
     } catch (err) {
       const message = err instanceof Error ? err.message : '샘플 복구에 실패했습니다.';
       setError(message);

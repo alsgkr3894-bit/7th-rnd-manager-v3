@@ -38,7 +38,7 @@ export default function ArchiveDocumentsPage() {
     setBusy(true);
     try {
       await action();
-      showToast(success, 'success');
+      showToast(success, 'ok');
       reload();
     } catch (error) {
       showToast(error?.message || '알 수 없는 오류', 'error');

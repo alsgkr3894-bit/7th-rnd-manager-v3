@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
+import { isImeComposing } from '@/lib/ui/ime';
 
 export function CleanupChip({ label, prefix = '', onRemove, onRename, isAdmin }) {
   const [renaming, setRenaming] = useState(false);
@@ -37,6 +38,7 @@ export function CleanupChip({ label, prefix = '', onRemove, onRename, isAdmin })
           value={newName}
           onChange={e => setNewName(e.target.value)}
           onKeyDown={e => {
+            if (isImeComposing(e)) return;
             if (e.key === 'Enter') submitRename();
             if (e.key === 'Escape') cancelRename();
           }}

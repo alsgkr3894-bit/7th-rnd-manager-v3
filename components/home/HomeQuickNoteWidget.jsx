@@ -1,4 +1,5 @@
 import { Icon } from '@/components/icons';
+import { isImeComposing } from '@/lib/ui/ime';
 
 export function HomeQuickNoteWidget({
   quickNote,
@@ -21,6 +22,7 @@ export function HomeQuickNoteWidget({
         disabled={!canEdit}
         onChange={event => onQuickNoteChange(event.target.value)}
         onKeyDown={event => {
+          if (isImeComposing(event)) return;
           if (canEdit && event.key === 'Enter') onSave();
         }}
       />
