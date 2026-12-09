@@ -37,6 +37,7 @@ jest.unstable_mockModule('@/lib/auth/guard', () => ({ assertActiveAdmin: jest.fn
 jest.unstable_mockModule('@/lib/image/resize', () => ({ makeThumbnail: jest.fn() }));
 
 const orphans = await import('../../lib/image/photo-orphans.js');
+const migration = await import('../../lib/image/photo-migration.js');
 
 beforeEach(() => {
   removed.length = 0;
@@ -70,5 +71,15 @@ describe('남은 사진 원본 정리', () => {
     expect(count).toBe(2);
     expect(removed.sort()).toEqual(['ingredient_photos:i-orphan', 'note_photos:p-orphan']);
     expect(data.note_photos.map(r => r.id)).toEqual(['p-used', 'p-sample', 'p-new']);
+  });
+});
+
+describe('분리 안 된 사진 용량', () => {
+  test('photoId 없는 원본의 data 길이만 더한다', async () => {
+    data.market_research = [{ id: 'm1', photos: [{ data: 'x'.repeat(100) }, { data: '' }] }];
+    data.cost_ingredients.push({ id: 'i2', photos: { detail: { data: 'y'.repeat(30) } } });
+    const plan = await migration.readPhotoMigrationPlan();
+    expect(plan.total).toBe(2);
+    expect(plan.bytes).toBe(130);
   });
 });

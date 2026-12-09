@@ -39,6 +39,7 @@ import { confirmUnsavedLeave } from '@/lib/ui/unsaved-changes';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useVisualEffects } from '@/hooks/useVisualEffects';
 import { usePageStats } from '@/hooks/usePageStats';
+import { usePhotoSplitAlert } from '@/hooks/usePhotoSplitAlert';
 import { useSettingValue } from '@/hooks/useSettingValue';
 import { useAppBrands } from '@/hooks/useAppBrands';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
@@ -87,6 +88,7 @@ function WorkShell({ children }) {
     usePageStats(pathname);
   const { isAdmin, ready: roleReady } = useCurrentRole();
   const canEdit = roleReady && isAdmin;
+  const photoSplitBytes = usePhotoSplitAlert(canEdit);
   const unmatchedAlertEnabled = useSettingValue('unmatchedAlert') !== 'off';
   const visibleUnmatchedCount = unmatchedAlertEnabled ? unmatchedCount : 0;
 
@@ -208,6 +210,7 @@ function WorkShell({ children }) {
           menuMasterIssueCount={menuMasterIssueCount}
           ingredientIssueCount={ingredientIssueCount}
           ingredientIssueFailed={ingredientIssueFailed}
+          photoSplitBytes={photoSplitBytes}
           canEdit={canEdit}
         />
         {/* 복원 화면에는 자세한 안내가 따로 있다 */}

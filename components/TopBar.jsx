@@ -27,6 +27,7 @@ export default function TopBar({
   menuMasterIssueCount = 0,
   ingredientIssueCount = 0,
   ingredientIssueFailed = false,
+  photoSplitBytes = 0,
   canEdit = false,
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
@@ -120,6 +121,17 @@ export default function TopBar({
             time: ingredientIssueFailed ? '갱신 실패' : '지금',
             desc: ingredientIssueFailedDesc(ingredientIssueFailed, ingredientIssueCount),
             href: '/ingredient/manage?view=issues',
+          },
+        ]
+      : []),
+    ...(photoSplitBytes > 0
+      ? [
+          {
+            kind: 'alert',
+            title: `분리 안 된 사진 ${Math.round(photoSplitBytes / 1024 / 1024)}MB`,
+            time: '지금',
+            desc: '기록 안에 사진 원본이 쌓여 화면이 느려질 수 있어요. 설정 > 시스템 > 사진 정리에서 분리하세요',
+            href: '/settings/system',
           },
         ]
       : []),
