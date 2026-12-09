@@ -221,7 +221,7 @@ describe('note list structure', () => {
     expect(photoLightboxSource).toContain('export function NotePhotoLightbox');
     expect(photoLightboxSource).toContain("import { createPortal } from 'react-dom'");
     expect(photoLightboxSource).toContain('document.body');
-    expect(photoLightboxSource).toContain("String(title || photo.caption || '사진 보기')");
+    expect(photoLightboxSource).toContain("String(title || shown.caption || '사진 보기')");
     expect(photoLightboxSource).not.toContain('photo.name || title');
     expect(photoLightboxSource).toContain('aria-label="사진 크게 보기"');
     expect(photoLightboxSource).toContain("event.key === 'Escape'");
