@@ -10,8 +10,11 @@ function Cell({ row, field, label, onSave }) {
       defaultValue={row[field] || ''}
       aria-label={`${row.brandName} ${label}`}
       onBlur={event => {
-        if (event.target.value.trim() !== (row[field] || '')) {
-          onSave(row.id, field, event.target.value);
+        const input = event.target;
+        if (input.value.trim() !== (row[field] || '')) {
+          Promise.resolve(onSave(row.id, field, input.value)).then(ok => {
+            if (ok === false) input.value = row[field] || '';
+          });
         }
       }}
       onKeyDown={event => {

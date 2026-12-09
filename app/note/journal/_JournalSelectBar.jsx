@@ -7,6 +7,15 @@ export function useJournalSelection(visibleEntries, { search, month, listFilter 
   useEffect(() => setCheckedDates(new Set()), [search, month, listFilter]);
 
   const journalEntries = visibleEntries.filter(entry => entry.journal);
+  const journalDateKey = journalEntries.map(entry => entry.date).join('|');
+  // 삭제돼 목록에서 사라진 날은 선택에서도 뺀다 — 실행취소로 돌아왔을 때 체크된 채로 나오지 않게
+  useEffect(() => {
+    const present = new Set(journalDateKey ? journalDateKey.split('|') : []);
+    setCheckedDates(prev => {
+      const next = new Set([...prev].filter(d => present.has(d)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [journalDateKey]);
   const checkedEntries = journalEntries.filter(entry => checkedDates.has(entry.date));
   const allChecked = journalEntries.length > 0 && checkedEntries.length === journalEntries.length;
 

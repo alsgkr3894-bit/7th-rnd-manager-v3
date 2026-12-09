@@ -117,13 +117,16 @@ export function useMarginData({ asOfFileId = null } = {}) {
       onError: err => console.error('[CostMargin] load failed', err),
     }
   );
-  const { data: priceFiles } = useDBLoad(getPriceFiles, { initialData: [] });
+  const { data: priceFiles, reload: reloadPriceFiles } = useDBLoad(getPriceFiles, {
+    initialData: [],
+  });
 
   const dbError = error ? error.message || '데이터 로드 실패' : null;
 
   useVisibilityRefresh(reload);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => onPriceUpload(reload), [reload]);
+  useEffect(() => onPriceUpload(reloadPriceFiles), [reloadPriceFiles]);
 
   return { rows, platforms, setPlatforms, loading, dbError, load: reload, priceFiles };
 }
