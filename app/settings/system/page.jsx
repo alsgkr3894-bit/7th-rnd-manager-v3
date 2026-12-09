@@ -30,6 +30,7 @@ import {
   SystemAppInfoCard,
   SystemStorageStatusCard,
   SystemDangerZoneCard,
+  SystemPhotoCleanupCard,
 } from './_SystemSettingsUI';
 
 const APP_VERSION = '0.1.0';
@@ -439,6 +440,8 @@ export default function Page() {
         busy={busy}
         onReload={reloadStats}
       />
+
+      <SystemPhotoCleanupCard isAdmin={isAdmin} />
 
       <SystemDangerZoneCard
         ready={ready}

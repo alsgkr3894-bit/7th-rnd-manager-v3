@@ -297,7 +297,7 @@ describe('replaceIngredientProductCode', () => {
 
     const merged = stores.cost_ingredients.find(r => r.id === 2);
     expect(merged.photos.packaging).toMatchObject({ data: 'old-packaging' });
-    expect(merged.photo).toMatchObject({ data: 'old-packaging' });
+    expect(merged.photo).toBeNull();
   });
 
   test('대체 대상에 있는 사진 슬롯은 기존 항목 사진이 덮어쓰지 않고, 없는 슬롯만 이어받는다', async () => {
