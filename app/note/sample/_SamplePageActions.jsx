@@ -10,7 +10,9 @@ import {
   sampleIngredientGroupName,
   sampleNamesText,
 } from '@/lib/sample';
-import { printSampleRecordsReport } from '@/lib/sample/report-print';
+import { buildSampleRecordsReportHtml } from '@/lib/sample/report-print';
+import { withOriginalRecordPhotos } from '@/lib/image/photo-store';
+import { openPrintWindowAfter } from '@/lib/print/window-print';
 
 export function SamplePageActions({
   filtered,
@@ -56,15 +58,25 @@ export function SamplePageActions({
     downloadCsv([headers, ...csvRows], `${SAMPLE_RECORD_FILE_LABEL}.csv`);
   }
 
-  function handlePrintPdf() {
+  async function handlePrintPdf() {
     if (rows.length === 0) {
       showToast(`PDF로 출력할 ${SAMPLE_RECORD_LABEL}이 없어요`, 'warn');
       return;
     }
-    const opened = printSampleRecordsReport(rows, {
-      title: SAMPLE_RECORD_REPORT_TITLE,
-      scopeLabel: '현재 필터 결과',
-    });
+    let opened = false;
+    try {
+      opened = await openPrintWindowAfter(
+        async () =>
+          buildSampleRecordsReportHtml(await withOriginalRecordPhotos(rows), {
+            title: SAMPLE_RECORD_REPORT_TITLE,
+            scopeLabel: '현재 필터 결과',
+          }),
+        { width: 980, height: 1000 }
+      );
+    } catch (error) {
+      showToast('PDF 출력 실패: ' + (error?.message || '알 수 없는 오류'), 'error');
+      return;
+    }
     if (opened)
       showToast(`${SAMPLE_RECORD_LABEL} ${rows.length}건 PDF 출력 창을 열었어요`, 'ok', 1800);
   }

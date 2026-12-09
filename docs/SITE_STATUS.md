@@ -176,9 +176,9 @@
 
 ## 3. IndexedDB 스키마
 
-DB 버전 32, 총 52개 store(2026-12-08 기준). 멀티브랜드 구조는 7번가(main) = 'rnd_manager_v3', 그 외 = 'rnd_manager_v3__<brandId>'로 완전 분리. 노트 패밀리(menu_dev_notes 등 5개)와 RND 2개(rnd_corporate_card_entries·rnd_login_credentials), 아카이브 4개(archive_price_menus·archive_price_points·archive_pizza_sizes·archive_documents)는 예외적으로 main DB에 공유 저장.
+DB 버전 33, 총 54개 store(2026-12-09 기준). 멀티브랜드 구조는 7번가(main) = 'rnd_manager_v3', 그 외 = 'rnd_manager_v3__<brandId>'로 완전 분리. 노트 패밀리(menu_dev_notes·note_photos 등 6개)와 RND 2개(rnd_corporate_card_entries·rnd_login_credentials), 아카이브 4개(archive_price_menus·archive_price_points·archive_pizza_sizes·archive_documents)는 예외적으로 main DB에 공유 저장.
 
-### 스토어 목록 (2026-06 시점 — 현재는 DB 버전 32, 총 52개. 최신 목록은 `AI_SITE_GUIDE.md` §9)
+### 스토어 목록 (2026-06 시점 — 현재는 DB 버전 33, 총 54개. 최신 목록은 `AI_SITE_GUIDE.md` §9)
 
 **공통 / 인프라 (3개)**
 
@@ -224,12 +224,12 @@ dbNameFor(brandId): main → 'rnd_manager_v3', 기타 → 'rnd_manager_v3__<bran
 
 ## 4. 상태 관리 및 훅 패턴
 
-총 71개 커스텀 훅 파일(5697줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
+총 72개 커스텀 훅 파일(5729줄). 핵심 패턴은 useDBLoad(IndexedDB 비동기 로드 + cancelled 가드 + reload), useLocalStorage(SSR 하이드레이션 안전 3단계 패턴), 전역 Toast(모듈-레벨 싱글턴 setToasts 레퍼런스). 컨텍스트 없이 CustomEvent + localStorage + window.addEventListener 조합으로 브랜드·설정·역할 상태를 전파.
 
 ### `hooks/ 디렉터리 전체 현황`
 `hooks/`
 
-총 71개 파일(70 .js + 1 .jsx), 5697줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
+총 72개 파일(71 .js + 1 .jsx), 5729줄. 도메인별로 DB로드·로컬스토리지·브랜드·노트·리포트·홈대시보드·UI(배치·페이지네이션·스크롤·단축키·모달) 등으로 분류됨.
 
 ### `useDBLoad — IndexedDB 데이터 로드 패턴`
 `hooks/useDBLoad.js`
@@ -288,7 +288,7 @@ document.visibilitychange 이벤트에서 visibilityState==='visible' 시 콜백
 
 ### `useDBLoad 적용 현황`
 
-소비 기준 36개 파일에서 사용. app/ 페이지 직접 사용 20곳(cost, ingredient, issues, jette, menu-master, menu-sales, nutrition, report, settings/account|backup|restore|system 등), app 내부 hook 4곳, hooks/ 5곳(useIngredientPriceData, 메뉴 이름 집합 훅 등), components/ 6곳(SuppliersView, CommonManageView, menu-master 4곳). useIngredientPriceData는 useDBLoad + useVisibilityRefresh를 조합한 파생 데이터 훅 패턴의 대표 사례.
+소비 기준 37개 파일에서 사용. app/ 페이지 직접 사용 20곳(cost, ingredient, issues, jette, menu-master, menu-sales, nutrition, report, settings/account|backup|restore|system 등), app 내부 hook 4곳, hooks/ 5곳(useIngredientPriceData, 메뉴 이름 집합 훅 등), components/ 6곳(SuppliersView, CommonManageView, menu-master 4곳). useIngredientPriceData는 useDBLoad + useVisibilityRefresh를 조합한 파생 데이터 훅 패턴의 대표 사례.
 
 ### `useCurrentRole — 권한 상태 관리`
 `hooks/useCurrentRole.js`
@@ -472,7 +472,7 @@ openNamed(name)이 이름별로 IDBDatabase 핸들을 Map에 캐싱(싱글톤/�
 ### lib/db/constants.js — DB 격리 방식
 `lib/db/constants.js`
 
-dbNameFor(brandId): main → 'rnd_manager_v3'(하위호환), 非main → 'rnd_manager_v3__<brandId>'. ALL_STORES에 52개 store 정의(DB_VERSION=32, 2026-12-08 기준). 비-main 브랜드는 처음 접근 시 빈 DB로 자동 생성됨.
+dbNameFor(brandId): main → 'rnd_manager_v3'(하위호환), 非main → 'rnd_manager_v3__<brandId>'. ALL_STORES에 54개 store 정의(DB_VERSION=33, 2026-12-09 기준). 비-main 브랜드는 처음 접근 시 빈 DB로 자동 생성됨.
 
 ### lib/db/shared.js — 노트 패밀리 공유 DB
 `lib/db/shared.js`

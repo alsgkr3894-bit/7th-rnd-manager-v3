@@ -208,6 +208,11 @@ const STORE_OPTIONS = {
     indexes: [index('ingredientId', 'ingredientId'), index('changedAt', 'changedAt')],
   },
   cost_platform_fees: { keyPath: 'id' },
+  ingredient_photos: { keyPath: 'id', indexes: [index('ownerId', 'ownerId')] },
+  note_photos: {
+    keyPath: 'id',
+    indexes: [index('ownerStore', 'ownerStore'), index('ownerId', 'ownerId')],
+  },
   menu_dev_notes: {
     keyPath: 'id',
     autoIncrement: true,

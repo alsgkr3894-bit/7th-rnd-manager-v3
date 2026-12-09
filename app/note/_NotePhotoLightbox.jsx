@@ -2,9 +2,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/icons';
+import { useOriginalPhotoSrc } from '@/hooks/useOriginalPhotoSrc';
+import { NOTE_PHOTO_STORE } from '@/lib/image/photo-store';
 
 export function NotePhotoLightbox({ photo, title = '사진 보기', onClose }) {
   const [mounted, setMounted] = useState(false);
+  const src = useOriginalPhotoSrc(NOTE_PHOTO_STORE, photo);
 
   useEffect(() => {
     setMounted(true);
@@ -84,7 +87,7 @@ export function NotePhotoLightbox({ photo, title = '사진 보기', onClose }) {
           </button>
         </div>
         <img
-          src={photo.data}
+          src={src}
           alt={displayTitle}
           style={{
             width: '100%',

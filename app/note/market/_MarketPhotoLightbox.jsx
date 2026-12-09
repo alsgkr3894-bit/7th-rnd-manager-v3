@@ -1,11 +1,14 @@
 'use client';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/icons';
+import { useOriginalPhotoSrc } from '@/hooks/useOriginalPhotoSrc';
+import { NOTE_PHOTO_STORE } from '@/lib/image/photo-store';
 import { useModalShell } from '@/hooks/useModalShell';
 import { OVERLAY_COLOR } from '@/lib/ui/styles';
 
 export function MarketPhotoLightbox({ photo, onClose }) {
   const { containerRef, isClosing, close } = useModalShell(onClose);
+  const src = useOriginalPhotoSrc(NOTE_PHOTO_STORE, photo);
   if (!photo) return null;
 
   return createPortal(
@@ -42,7 +45,7 @@ export function MarketPhotoLightbox({ photo, onClose }) {
           </button>
         </div>
         <img
-          src={photo.data}
+          src={src}
           alt={photo.caption || photo.name || '시장조사 사진'}
           style={{
             maxWidth: '92vw',

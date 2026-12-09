@@ -1,5 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
+import { useOriginalPhotoSrc } from '@/hooks/useOriginalPhotoSrc';
+import { NOTE_PHOTO_STORE } from '@/lib/image/photo-store';
 
 export function SampleDetailPhotoPanel({
   photos,
@@ -11,6 +13,7 @@ export function SampleDetailPhotoPanel({
   imgRef,
   setPhotoIdx,
 }) {
+  const currentSrc = useOriginalPhotoSrc(NOTE_PHOTO_STORE, currentPhoto);
   if (photos.length === 0) return null;
 
   return (
@@ -28,7 +31,7 @@ export function SampleDetailPhotoPanel({
     >
       <img
         ref={imgRef}
-        src={currentPhoto?.data}
+        src={currentSrc}
         alt={`${names || title} 테스트 사진 ${currentPhotoIdx + 1}번 / 총 ${photos.length}장`}
         loading="lazy"
         style={{

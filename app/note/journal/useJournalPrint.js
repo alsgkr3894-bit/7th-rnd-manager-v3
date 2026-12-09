@@ -6,7 +6,9 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { buildJournalPrintHtml } from '@/lib/note/journal-print';
-import { openPrintWindow } from '@/lib/print/window-print';
+import { openPrintWindowAfter } from '@/lib/print/window-print';
+import { withOriginalRecordPhotos } from '@/lib/image/photo-store';
+import { showToast } from '@/components/Toast';
 import { todayLocalDate } from '@/lib/date/local-date';
 import { isWithinRange, noteDayKey, printRangeForMode, printRangeLabel } from './journalDates';
 import { mergeJournalPrintNotesForDate } from './journalForm';
@@ -52,19 +54,20 @@ export function useJournalPrint({ journalRecords, date, month, currentJournalPri
   }, [journalRecords, printRange, currentJournalPrintNote, date]);
 
   function openJournalPdf() {
-    openPrintWindow(
-      buildJournalPrintHtml(
-        printRangeTitle,
-        withoutJournalSourceDuplicatePhotos(printPeriodNotes),
-        {
-          title: printMode === 'day' ? '오늘 내용 보고서' : '연구일지 종합본',
-          brandName: getActiveBrand()?.name,
-          logoSrc:
-            typeof window === 'undefined' ? '' : `${window.location.origin}/logo-taemyeong.png`,
-        }
-      ),
+    openPrintWindowAfter(
+      async () =>
+        buildJournalPrintHtml(
+          printRangeTitle,
+          await withOriginalRecordPhotos(withoutJournalSourceDuplicatePhotos(printPeriodNotes)),
+          {
+            title: printMode === 'day' ? '오늘 내용 보고서' : '연구일지 종합본',
+            brandName: getActiveBrand()?.name,
+            logoSrc:
+              typeof window === 'undefined' ? '' : `${window.location.origin}/logo-taemyeong.png`,
+          }
+        ),
       { width: 800, height: 900 }
-    );
+    ).catch(error => showToast('PDF 출력 실패: ' + (error?.message || '알 수 없는 오류'), 'error'));
   }
 
   return {

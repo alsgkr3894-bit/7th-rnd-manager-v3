@@ -199,7 +199,7 @@ describe('sample page structure', () => {
     expect(actionsSource).toContain('downloadCsv');
     expect(actionsSource).toContain('SAMPLE_RECORD_FILE_LABEL');
     expect(actionsSource).toContain('SAMPLE_RECORD_REPORT_TITLE');
-    expect(actionsSource).toContain('printSampleRecordsReport');
+    expect(actionsSource).toContain('buildSampleRecordsReportHtml');
     expect(actionsSource).toContain('PDF 출력');
     expect(actionsSource).toContain('엑셀로 내보내기');
     expect(filtersSource).toContain('export function SampleFilterControls');

@@ -1,11 +1,14 @@
 'use client';
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
+import { showToast } from '@/components/Toast';
 import { getPrimaryIngredientPhoto } from '@/lib/ingredient/photos';
 import {
+  buildIngredientPhotoCardHtml,
   printIngredientManageReport,
-  printIngredientPhotoReport,
 } from '@/lib/ingredient/manage-print';
+import { withOriginalIngredientPhotos } from '@/lib/image/photo-store';
+import { openPrintWindowAfter } from '@/lib/print/window-print';
 
 function ModeButton({ active, onClick, label, desc }) {
   return (
@@ -184,7 +187,13 @@ export function IngredientReportPanel({
       totalCount: rows.length,
     };
     if (mode === 'photo') {
-      printIngredientPhotoReport(filtered, opts);
+      openPrintWindowAfter(
+        async () =>
+          buildIngredientPhotoCardHtml(await withOriginalIngredientPhotos(filtered), opts),
+        { width: 860, height: 1060 }
+      ).catch(error =>
+        showToast('PDF 출력 실패: ' + (error?.message || '알 수 없는 오류'), 'error')
+      );
     } else {
       printIngredientManageReport(filtered, opts);
     }

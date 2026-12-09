@@ -85,7 +85,11 @@ export function MarketWriteModal({
             </Field>
           </div>
         </section>
-        <NotePhotoSection photos={form.photos || []} onChange={value => update('photos', value)} />
+        <NotePhotoSection
+          photos={form.photos || []}
+          onChange={value => update('photos', value)}
+          ownerStore="market_research"
+        />
 
         <StickySaveBar
           onCancel={onClose}

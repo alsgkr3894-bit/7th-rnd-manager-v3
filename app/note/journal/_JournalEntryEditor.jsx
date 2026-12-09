@@ -179,6 +179,7 @@ export function JournalEntryEditor({
         photos={form.photos || []}
         onChange={value => onChange('photos', value)}
         disabled={disabled}
+        ownerStore="menu_dev_notes"
       />
     </section>
   );

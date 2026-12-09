@@ -49,7 +49,7 @@ describe('ingredient photo slots', () => {
     expect(controllerSource).toContain('import { imageFileError, resizePhoto }');
     expect(controllerSource).toContain('const error = imageFileError(file);');
     expect(controllerSource.indexOf('const error = imageFileError(file);')).toBeLessThan(
-      controllerSource.indexOf('const photo = await resizePhoto(file);')
+      controllerSource.indexOf('await resizePhoto(file)')
     );
     expect(controllerSource).toContain("showToast(error, 'warn')");
     expect(photoSectionSource).toContain('accept="image/*"');

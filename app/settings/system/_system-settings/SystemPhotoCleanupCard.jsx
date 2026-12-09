@@ -5,10 +5,17 @@ import { useDBLoad } from '@/hooks/useDBLoad';
 import { downloadRecoveryPoint, recoveryNote } from '@/lib/backup/recovery-point';
 import { formatNumber } from '@/lib/format';
 import {
-  INGREDIENT_STORE,
-  readIngredientPhotoDedupePlan,
-  runIngredientPhotoDedupe,
-} from '@/lib/ingredient/photo-dedupe';
+  PHOTO_MIGRATION_STORES,
+  readPhotoMigrationPlan,
+  runPhotoMigration,
+} from '@/lib/image/photo-migration';
+
+const STORE_LABELS = {
+  menu_dev_notes: '메뉴개발노트',
+  sample_records: '샘플',
+  market_research: '시장조사',
+  cost_ingredients: '식자재',
+};
 
 export function SystemPhotoCleanupCard({ isAdmin }) {
   const {
@@ -16,24 +23,22 @@ export function SystemPhotoCleanupCard({ isAdmin }) {
     loading,
     errorMessage,
     reload,
-  } = useDBLoad(readIngredientPhotoDedupePlan, {
+  } = useDBLoad(readPhotoMigrationPlan, {
     initialData: null,
   });
   const [busy, setBusy] = useState(false);
-  const count = plan?.targets.length ?? 0;
+  const [moved, setMoved] = useState(0);
+  const total = plan?.total ?? 0;
 
   async function handleRun() {
     setBusy(true);
+    setMoved(0);
     try {
-      const recovery = await downloadRecoveryPoint([INGREDIENT_STORE], '식자재사진정리');
-      const fresh = await readIngredientPhotoDedupePlan();
-      const done = await runIngredientPhotoDedupe(fresh.targets);
-      showToast(
-        `식자재 ${formatNumber(done)}건의 중복 사진을 정리했어요${recoveryNote(recovery)}`,
-        'ok'
-      );
+      const recovery = await downloadRecoveryPoint(PHOTO_MIGRATION_STORES, '사진분리');
+      const done = await runPhotoMigration(setMoved);
+      showToast(`사진 ${formatNumber(done)}장을 분리했어요${recoveryNote(recovery)}`, 'ok');
     } catch (error) {
-      showToast(`사진 정리 실패: ${error?.message || String(error)}`, 'error');
+      showToast(`사진 분리 실패: ${error?.message || String(error)}`, 'error');
     } finally {
       setBusy(false);
       reload();
@@ -44,36 +49,42 @@ export function SystemPhotoCleanupCard({ isAdmin }) {
     <div className="card" style={{ marginTop: 16 }}>
       <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>사진 정리</h2>
       <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 12, lineHeight: 1.6 }}>
-        식자재 행마다 같은 사진이 대표 사진(photo)과 포장·상세·실물 칸에 두 번 저장돼 있습니다. 대표
-        사진 사본을 지워 저장 용량과 화면 로딩을 줄입니다. 실행 전에 식자재 복구 파일을 자동으로
-        내려받습니다.
+        노트·샘플·시장조사·식자재 기록 안에 든 사진 원본을 별도 사진 저장소로 옮기고, 기록에는 작은
+        미리보기만 남깁니다. 목록 화면이 가벼워지고, 확대 보기·PDF 출력은 원본을 씁니다. 식자재의
+        중복 대표 사진도 함께 지웁니다. 실행 전에 네 저장소의 복구 파일을 자동으로 내려받습니다.
       </p>
       {loading && !plan ? (
         <div style={{ color: 'var(--text-3)', fontSize: 13 }}>확인 중…</div>
       ) : errorMessage ? (
         <div style={{ color: 'var(--negative)', fontSize: 13 }}>
-          식자재를 읽지 못했습니다: {errorMessage}
+          기록을 읽지 못했습니다: {errorMessage}
         </div>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13 }}>
-            정리 대상 <b>{formatNumber(count)}건</b>
-            {plan?.skipped > 0 && ` · 다른 사진이라 건너뜀 ${formatNumber(plan.skipped)}건`}
-          </span>
-          <button
-            type="button"
-            className="btn primary sm"
-            disabled={!isAdmin || busy || count === 0}
-            onClick={handleRun}
-          >
-            {busy ? '정리 중…' : '복구 파일 받고 정리'}
-          </button>
-          {!isAdmin && (
-            <span style={{ fontSize: 12, color: 'var(--text-3)' }}>
-              관리자만 실행할 수 있습니다
-            </span>
-          )}
-        </div>
+        <>
+          <div style={{ fontSize: 13, marginBottom: 10 }}>
+            옮길 사진 <b>{formatNumber(total)}장</b>
+            {total > 0 &&
+              ` (${Object.entries(plan.counts)
+                .filter(([, count]) => count > 0)
+                .map(([store, count]) => `${STORE_LABELS[store]} ${formatNumber(count)}`)
+                .join(' · ')})`}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn primary sm"
+              disabled={!isAdmin || busy || total === 0}
+              onClick={handleRun}
+            >
+              {busy ? `옮기는 중… ${formatNumber(moved)}장` : '복구 파일 받고 사진 분리'}
+            </button>
+            {!isAdmin && (
+              <span style={{ fontSize: 12, color: 'var(--text-3)' }}>
+                관리자만 실행할 수 있습니다
+              </span>
+            )}
+          </div>
+        </>
       )}
     </div>
   );

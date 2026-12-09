@@ -13,6 +13,7 @@ import { SCOPE_UNASSIGNED } from '@/lib/ingredient/constants';
 import { KEYS } from '@/lib/note/keys';
 import { parseOptionalNonNegativeNumber } from '@/lib/parse';
 import { imageFileError, resizePhoto } from '@/lib/image/resize';
+import { INGREDIENT_PHOTO_STORE, storeNewPhoto } from '@/lib/image/photo-store';
 import { showToast } from '@/components/Toast';
 import { normalizeCostBaseUnit } from '@/lib/cost/unit-policy';
 import { pickRememberedUnit } from './ingredientFormPrefill';
@@ -272,7 +273,7 @@ export function useIngredientFormController({
       return;
     }
     try {
-      const photo = await resizePhoto(file);
+      const photo = await storeNewPhoto(INGREDIENT_PHOTO_STORE, await resizePhoto(file), {});
       setForm(f => {
         const photos = normalizeIngredientPhotos(f.photos, f.photo);
         const nextPhotos = { ...photos, [slotKey]: photo };

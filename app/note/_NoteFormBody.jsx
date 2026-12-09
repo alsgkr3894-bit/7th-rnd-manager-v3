@@ -228,6 +228,7 @@ export function NoteFormBody({ form, setForm, onCategoryChange = noop }) {
         <NotePhotoSection
           photos={form.photos || []}
           onChange={value => updateField('photos', value)}
+          ownerStore="menu_dev_notes"
         />
       </div>
     </div>

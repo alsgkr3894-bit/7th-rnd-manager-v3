@@ -3,7 +3,8 @@
 import { showToast } from '@/components/Toast';
 import { getActiveBrand } from '@/lib/active-brand';
 import { buildMarketPrintHtml } from '@/lib/note/market-print';
-import { openPrintWindow } from '@/lib/print/window-print';
+import { openPrintWindowAfter } from '@/lib/print/window-print';
+import { withOriginalRecordPhotos } from '@/lib/image/photo-store';
 import { describeMarketFilters } from './marketFilterUtils';
 
 /**
@@ -16,16 +17,17 @@ export function useMarketPrint({ filtered, filters, query }) {
       showToast('출력할 시장조사가 없습니다', 'warn');
       return;
     }
-    openPrintWindow(
-      buildMarketPrintHtml(rows, {
-        filterLabel,
-        title,
-        brandName: getActiveBrand()?.name,
-        logoSrc:
-          typeof window === 'undefined' ? '' : `${window.location.origin}/logo-taemyeong.png`,
-      }),
+    openPrintWindowAfter(
+      async () =>
+        buildMarketPrintHtml(await withOriginalRecordPhotos(rows), {
+          filterLabel,
+          title,
+          brandName: getActiveBrand()?.name,
+          logoSrc:
+            typeof window === 'undefined' ? '' : `${window.location.origin}/logo-taemyeong.png`,
+        }),
       { width: 800, height: 900 }
-    );
+    ).catch(error => showToast('PDF 출력 실패: ' + (error?.message || '알 수 없는 오류'), 'error'));
   }
 
   return {

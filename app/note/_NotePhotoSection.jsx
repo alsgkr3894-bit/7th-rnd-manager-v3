@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/icons';
 import { showToast } from '@/components/Toast';
 import { isSupportedImageFile } from '@/lib/image/resize';
+import { NOTE_PHOTO_STORE, storeNewPhoto } from '@/lib/image/photo-store';
 import { usePhotoResize } from '@/hooks/usePhotoResize';
 import { PhotoResizeStatus } from '@/components/note/PhotoResizeStatus';
 import { clipboardImageFiles } from '@/lib/image/clipboard';
@@ -11,7 +12,7 @@ import { UPLOAD_MAX_MB, checkFileSize } from '@/lib/upload-policy';
 const MAX_NOTE_PHOTOS = 8;
 
 /** 노트 사진 첨부 카드 (식자재 이슈 및 테스트 /샘플기록과 동일한 base64 JPEG 방식) */
-export function NotePhotoSection({ photos = [], onChange, disabled = false }) {
+export function NotePhotoSection({ photos = [], onChange, disabled = false, ownerStore }) {
   const fileRef = useRef(null);
   const safePhotos = Array.isArray(photos)
     ? photos.filter(photo => photo && typeof photo === 'object')
@@ -55,10 +56,22 @@ export function NotePhotoSection({ photos = [], onChange, disabled = false }) {
     const resized = [];
     const failed = [];
     const uploadedAt = new Date().toISOString();
-    settled.forEach((result, index) => {
-      if (result.status === 'fulfilled') resized.push({ ...result.value, caption: '', uploadedAt });
-      else failed.push(`${targets[index].name} (${result.reason?.message || '변환 실패'})`);
-    });
+    for (const [index, result] of settled.entries()) {
+      if (result.status !== 'fulfilled') {
+        failed.push(`${targets[index].name} (${result.reason?.message || '변환 실패'})`);
+        continue;
+      }
+      try {
+        const item = await storeNewPhoto(
+          NOTE_PHOTO_STORE,
+          { ...result.value, caption: '', uploadedAt },
+          { ownerStore }
+        );
+        resized.push(item);
+      } catch (error) {
+        failed.push(`${targets[index].name} (${error?.message || '저장 실패'})`);
+      }
+    }
     if (resized.length) {
       photosRef.current = [...photosRef.current, ...resized];
       change(photosRef.current);

@@ -9,6 +9,7 @@ import {
 } from '@/lib/sample';
 import { initDB } from '@/lib/db';
 import { isSupportedImageFile } from '@/lib/image/resize';
+import { NOTE_PHOTO_STORE, storeNewPhoto } from '@/lib/image/photo-store';
 import { usePhotoResize } from '@/hooks/usePhotoResize';
 import { clipboardImageFiles } from '@/lib/image/clipboard';
 import { UPLOAD_MAX_MB, checkFileSize } from '@/lib/upload-policy';
@@ -203,10 +204,19 @@ export function SampleFormBody({ form, setForm, readOnly = false, showRecordType
     }
     const resized = [];
     const failed = [];
-    settled.forEach((res, i) => {
-      if (res.status === 'fulfilled') resized.push(res.value);
-      else failed.push(`${toAdd[i].name} (${res.reason?.message || '변환 실패'})`);
-    });
+    for (const [i, res] of settled.entries()) {
+      if (res.status !== 'fulfilled') {
+        failed.push(`${toAdd[i].name} (${res.reason?.message || '변환 실패'})`);
+        continue;
+      }
+      try {
+        resized.push(
+          await storeNewPhoto(NOTE_PHOTO_STORE, res.value, { ownerStore: 'sample_records' })
+        );
+      } catch (error) {
+        failed.push(`${toAdd[i].name} (${error?.message || '저장 실패'})`);
+      }
+    }
     if (resized.length) {
       formPhotosRef.current = [...formPhotosRef.current, ...resized];
       upd('photos', formPhotosRef.current);
