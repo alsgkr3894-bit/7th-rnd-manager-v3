@@ -9,6 +9,11 @@ import {
   readPhotoMigrationPlan,
   runPhotoMigration,
 } from '@/lib/image/photo-migration';
+import {
+  PHOTO_STORES,
+  readOrphanPhotoPlan,
+  runOrphanPhotoCleanup,
+} from '@/lib/image/photo-orphans';
 
 const STORE_LABELS = {
   menu_dev_notes: '메뉴개발노트',
@@ -26,9 +31,29 @@ export function SystemPhotoCleanupCard({ isAdmin }) {
   } = useDBLoad(readPhotoMigrationPlan, {
     initialData: null,
   });
+  const orphans = useDBLoad(readOrphanPhotoPlan, { initialData: null });
   const [busy, setBusy] = useState(false);
   const [moved, setMoved] = useState(0);
+  const [cleaning, setCleaning] = useState(false);
   const total = plan?.total ?? 0;
+  const orphanTotal = orphans.data?.total ?? 0;
+
+  async function handleCleanOrphans() {
+    setCleaning(true);
+    try {
+      const recovery = await downloadRecoveryPoint(PHOTO_STORES, '사진원본정리');
+      const removed = await runOrphanPhotoCleanup();
+      showToast(
+        `남은 사진 원본 ${formatNumber(removed)}장을 지웠어요${recoveryNote(recovery)}`,
+        'ok'
+      );
+    } catch (error) {
+      showToast(`사진 원본 정리 실패: ${error?.message || String(error)}`, 'error');
+    } finally {
+      setCleaning(false);
+      orphans.reload();
+    }
+  }
 
   async function handleRun() {
     setBusy(true);
@@ -42,6 +67,7 @@ export function SystemPhotoCleanupCard({ isAdmin }) {
     } finally {
       setBusy(false);
       reload();
+      orphans.reload();
     }
   }
 
@@ -86,6 +112,37 @@ export function SystemPhotoCleanupCard({ isAdmin }) {
           </div>
         </>
       )}
+      <div style={{ borderTop: '1px solid var(--border)', marginTop: 14, paddingTop: 12 }}>
+        <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 10, lineHeight: 1.6 }}>
+          사진을 빼거나 작성을 취소하면 원본만 사진 저장소에 남습니다. 어느 기록도 쓰지 않는 원본을
+          지웁니다. 올린 지 하루가 안 된 원본은 다른 탭에서 작성 중일 수 있어 남깁니다. 식자재
+          사진은 지금 선택한 브랜드만 정리합니다. 실행 전에 사진 저장소의 복구 파일을 자동으로
+          내려받습니다.
+        </p>
+        {orphans.loading && !orphans.data ? (
+          <div style={{ color: 'var(--text-3)', fontSize: 13 }}>확인 중…</div>
+        ) : orphans.errorMessage ? (
+          <div style={{ color: 'var(--negative)', fontSize: 13 }}>
+            사진 저장소를 읽지 못했습니다: {orphans.errorMessage}
+          </div>
+        ) : (
+          <>
+            <div style={{ fontSize: 13, marginBottom: 10 }}>
+              지울 원본 <b>{formatNumber(orphanTotal)}장</b>
+              {orphans.data?.recent > 0 &&
+                ` (하루가 안 돼 남기는 원본 ${formatNumber(orphans.data.recent)}장)`}
+            </div>
+            <button
+              type="button"
+              className="btn sm"
+              disabled={!isAdmin || cleaning || busy || orphanTotal === 0}
+              onClick={handleCleanOrphans}
+            >
+              {cleaning ? '정리 중…' : '복구 파일 받고 남은 원본 정리'}
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }
