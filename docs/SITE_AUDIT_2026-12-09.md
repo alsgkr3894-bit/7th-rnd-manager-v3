@@ -43,3 +43,10 @@
 
 남긴 것
 - `npm audit --omit=dev`: high 3건 — 모두 `prisma` CLI → `@prisma/config` → `effect`(정규식 ReDoS). 사이트 실행 경로가 아니라 `prisma migrate/generate` 때 설정 파일을 읽는 도구라 실제 위험은 낮다. 고치려면 Prisma 6으로 내리라는 안내뿐이라 Prisma 업데이트 때 함께 본다.
+
+## 4. 미완성 기능
+
+검사
+- 코드의 TODO·FIXME·HACK 표시: 0건(`HOME_TODO_DONE`은 홈 할 일 위젯 이름).
+- "준비 중" 문구: 업로드·백업·복원의 진행 표시는 정상. **보고서 목록의 "공유 링크 생성" 창만 실제로 동작하지 않음** — 만료·비밀번호·워터마크 옵션이 보이지만 만들기를 누르면 "현재 준비 중" 토스트만 뜬다(`components/report/_ShareLinkModal.jsx`). 이 사이트는 사내 PC·LAN 전용이라 외부 공유 링크를 만들 서버가 없다 — 숨길지 사용자 결정 필요.
+- `DEFERRED_WORK.md` 대조: N-43(과거 단가 고정·마진표 과거 보기), JNL-1(연구일지 삭제)은 이미 구현돼 있어 완료로 바꿈. 남은 ⏸ 항목은 사용자 결정·데이터 대기·위험 대비 효과 낮음으로 보류 사유가 유효.
