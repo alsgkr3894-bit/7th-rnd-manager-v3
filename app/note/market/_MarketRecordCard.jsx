@@ -76,7 +76,7 @@ export function MarketRecordCard({
             <button
               key={index}
               type="button"
-              onClick={() => onPhotoClick(photo)}
+              onClick={() => onPhotoClick(photo, photos)}
               aria-label={`${photo.caption || photo.name || '사진'} 크게 보기`}
               style={{ all: 'unset', cursor: 'zoom-in', flex: '0 0 auto' }}
             >

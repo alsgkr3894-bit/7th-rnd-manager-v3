@@ -31,7 +31,7 @@ export function MarketDetailModal({ row, onClose, onEdit, onPdf, canEdit, onPhot
                 <figure key={index} style={{ margin: 0 }}>
                   <button
                     type="button"
-                    onClick={() => onPhotoClick(photo)}
+                    onClick={() => onPhotoClick(photo, photos)}
                     aria-label={`${photo.caption || photo.name || '사진'} 크게 보기`}
                     style={{
                       all: 'unset',

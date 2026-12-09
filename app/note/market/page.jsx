@@ -35,7 +35,8 @@ function MarketResearchContent() {
   const searchParams = useSearchParams();
   const editIdParam = searchParams.get('edit');
   const [detailRow, setDetailRow] = useState(null);
-  const [lightboxPhoto, setLightboxPhoto] = useState(null);
+  const [lightbox, setLightbox] = useState(null);
+  const openLightbox = (photo, photos) => setLightbox({ photo, photos });
 
   const list = useMarketResearchList();
   const write = useMarketWriteForm({
@@ -103,7 +104,7 @@ function MarketResearchContent() {
           onDetail={setDetailRow}
           onEdit={row => startWrite(row)}
           onDelete={write.handleDelete}
-          onPhotoClick={setLightboxPhoto}
+          onPhotoClick={openLightbox}
         />
       )}
 
@@ -142,11 +143,15 @@ function MarketResearchContent() {
             setDetailRow(null);
             startWrite(row);
           }}
-          onPhotoClick={setLightboxPhoto}
+          onPhotoClick={openLightbox}
         />
       )}
 
-      <MarketPhotoLightbox photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
+      <MarketPhotoLightbox
+        photo={lightbox?.photo}
+        photos={lightbox?.photos}
+        onClose={() => setLightbox(null)}
+      />
     </main>
   );
 }
