@@ -7,7 +7,6 @@ export function ReportRowActions({
   canEdit = false,
   setPreviewTarget,
   setPreviewPrintOnOpen,
-  setShareTarget,
 }) {
   return (
     <td>
@@ -20,10 +19,6 @@ export function ReportRowActions({
           }}
         >
           미리보기
-        </button>
-        <button className="btn sm" onClick={() => setShareTarget(report)}>
-          <Icon.upload style={{ width: 12, height: 12 }} />
-          공유
         </button>
         <button
           className="btn sm"

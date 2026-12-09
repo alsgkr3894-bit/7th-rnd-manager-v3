@@ -4,7 +4,7 @@ import { KIND_COLOR, KIND_LABEL } from '@/lib/report/constants';
 import { asDisplayText } from '@/lib/ui/prop-guards';
 import { formatReportDate, REPORT_PREVIEW_PAGES } from '@/components/report/ReportPreviewPages';
 
-export function ReportPreviewSidebar({ report, currentPage, onPage, onClose, onShare, onPrint }) {
+export function ReportPreviewSidebar({ report, currentPage, onPage, onClose, onPrint }) {
   const kind = asDisplayText(report.kind);
   const color = KIND_COLOR[kind] || '#888';
   const name = asDisplayText(report.name, '보고서');
@@ -85,11 +85,7 @@ export function ReportPreviewSidebar({ report, currentPage, onPage, onClose, onS
         ))}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <button className="btn sm primary" onClick={onShare}>
-          <Icon.upload style={{ width: 12, height: 12 }} />
-          공유
-        </button>
-        <button className="btn sm" onClick={onPrint}>
+        <button className="btn sm primary" onClick={onPrint}>
           <Icon.download style={{ width: 12, height: 12 }} />
           PDF
         </button>
