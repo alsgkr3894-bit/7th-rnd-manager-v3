@@ -34,7 +34,7 @@ function safePeriod(issue) {
 }
 
 export default function Page() {
-  const { ready, issues, resolve, bulkExclude, bulkRule } = useUnmatchedIssues();
+  const { ready, issues, resolve, bulkExclude, bulkRule, refresh } = useUnmatchedIssues();
   const { isAdmin, ready: roleReady } = useCurrentRole();
   const canEdit = roleReady && isAdmin;
   const [statusFilter, setStatusFilter] = useState('open'); // open | resolved | all
@@ -54,6 +54,7 @@ export default function Page() {
     try {
       await reapplyToUploadedData();
       setPendingReclassify(false);
+      await refresh();
     } finally {
       setReclassifying(false);
     }
@@ -131,6 +132,19 @@ export default function Page() {
             disabled={reclassifying || !canEdit}
           >
             {reclassifying ? '반영 중…' : '지금 반영'}
+          </button>
+        </div>
+      )}
+
+      {!pendingReclassify && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={handleReclassify}
+            disabled={reclassifying || !canEdit}
+          >
+            {reclassifying ? '다시 분류 중…' : '기존 데이터 다시 분류'}
           </button>
         </div>
       )}

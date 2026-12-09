@@ -3,6 +3,8 @@ import { UnmatchedBulkRulePanel } from './UnmatchedBulkRulePanel';
 
 export function UnmatchedBulkActions({
   selectedCount,
+  selectableCount = 0,
+  onSelectAll,
   confirmBulk,
   bulkBusy,
   showBulkRule,
@@ -23,7 +25,7 @@ export function UnmatchedBulkActions({
   onCancelBulkRule,
   onApplyBulkRule,
 }) {
-  if (selectedCount <= 0) return null;
+  const hasSelection = selectedCount > 0;
 
   return (
     <div style={{ marginBottom: 12 }}>
@@ -33,14 +35,30 @@ export function UnmatchedBulkActions({
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '10px 16px',
-          background: 'var(--accent-soft)',
-          borderRadius: showBulkRule ? '8px 8px 0 0' : 8,
+          minHeight: 48,
+          boxSizing: 'border-box',
+          background: hasSelection ? 'var(--accent-soft)' : 'var(--surface-2)',
+          borderRadius: showBulkRule && hasSelection ? '8px 8px 0 0' : 8,
         }}
       >
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent-text)' }}>
-          <b>{selectedCount}건</b> 선택됨
-        </span>
-        {confirmBulk ? (
+        {hasSelection ? (
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent-text)' }}>
+            <b>{selectedCount}건</b> 선택됨
+          </span>
+        ) : (
+          <span style={{ fontSize: 13, color: 'var(--text-3)' }}>
+            항목을 선택하면 일괄 분류·제외할 수 있어요
+          </span>
+        )}
+        {!hasSelection ? (
+          <button
+            className="btn sm"
+            onClick={onSelectAll}
+            disabled={!canEdit || selectableCount === 0}
+          >
+            전체 선택 ({selectableCount}건)
+          </button>
+        ) : confirmBulk ? (
           <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
             <span style={{ fontSize: 12, color: 'var(--negative)' }}>
               선택한 항목을 모두 제외 처리할까요?
@@ -63,6 +81,11 @@ export function UnmatchedBulkActions({
           </span>
         ) : (
           <span style={{ display: 'inline-flex', gap: 6 }}>
+            {selectedCount < selectableCount && (
+              <button className="btn sm" onClick={onSelectAll} disabled={!canEdit}>
+                전체 선택 ({selectableCount}건)
+              </button>
+            )}
             <button className="btn sm" onClick={onClearSelection}>
               선택 해제
             </button>
@@ -81,7 +104,7 @@ export function UnmatchedBulkActions({
         )}
       </div>
 
-      {showBulkRule && (
+      {hasSelection && showBulkRule && (
         <UnmatchedBulkRulePanel
           category={bulkRuleCat}
           groupName={bulkRuleGroup}

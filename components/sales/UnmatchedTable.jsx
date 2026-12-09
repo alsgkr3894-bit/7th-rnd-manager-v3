@@ -105,7 +105,7 @@ export function UnmatchedTable({ issues, canEdit = false, onResolve, onBulkExclu
     [selected, openIds]
   );
 
-  const catOpts = nameOpts[bulkRuleCat] || { groupNames: [], detailNames: [] };
+  const catOpts = nameOpts.byCategory?.[bulkRuleCat] || { groupNames: [], detailNames: [] };
   const allOpenSelected = selectedOpen.length === openIssues.length;
 
   function toggleSel(id) {
@@ -146,15 +146,17 @@ export function UnmatchedTable({ issues, canEdit = false, onResolve, onBulkExclu
   }
 
   async function handleBulkRuleApply() {
-    if (!canEdit || !handleBulkRule || selectedOpen.length === 0) return;
+    if (!canEdit || !handleBulkRule || selectedOpen.length === 0 || !bulkRuleGroup.trim()) return;
     dispatch({ type: 'BULK_RULE_START' });
     try {
       await handleBulkRule(selectedOpen, {
         category: bulkRuleCat,
-        groupName: bulkRuleGroup,
-        detailName: bulkRuleDetail,
+        groupName: bulkRuleGroup.trim(),
+        detailName: bulkRuleDetail.trim() || bulkRuleGroup.trim(),
       });
       dispatch({ type: 'BULK_RULE_DONE' });
+      setBulkRuleGroup('');
+      setBulkRuleDetail('');
     } catch {
       dispatch({ type: 'BULK_RULE_ERROR' });
     }
@@ -170,6 +172,10 @@ export function UnmatchedTable({ issues, canEdit = false, onResolve, onBulkExclu
     <div className="card" style={{ marginTop: 16 }}>
       <UnmatchedBulkActions
         selectedCount={selectedOpen.length}
+        selectableCount={openIssues.length}
+        onSelectAll={() =>
+          canEdit && dispatch({ type: 'SEL_ALL', ids: new Set(openIssues.map(i => i.id)) })
+        }
         confirmBulk={confirmBulk}
         bulkBusy={bulkBusy}
         showBulkRule={showBulkRule}

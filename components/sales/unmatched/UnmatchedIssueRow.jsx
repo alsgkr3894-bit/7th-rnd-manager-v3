@@ -30,9 +30,17 @@ export function UnmatchedIssueRow({
   const handleCheck = typeof onCheck === 'function' ? onCheck : undefined;
   const handleToggle = typeof onToggle === 'function' ? onToggle : undefined;
 
+  const rowSelectable = canResolve && canEdit && handleCheck;
+
   return (
     <>
-      <tr>
+      <tr
+        onClick={e => {
+          if (!rowSelectable || e.target.closest('button, input, a')) return;
+          handleCheck();
+        }}
+        style={rowSelectable ? { cursor: 'pointer' } : undefined}
+      >
         <td>
           {canResolve && (
             <input

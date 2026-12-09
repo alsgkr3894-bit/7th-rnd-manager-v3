@@ -66,7 +66,7 @@ export function UnmatchedBulkRulePanel({
           value={detailName}
           onChange={onDetailChange}
           options={catOpts.detailNames || []}
-          placeholder="상세명"
+          placeholder="상세명 (비우면 그룹명과 동일)"
           inputClassName="form-input"
           disabled={!canEdit}
         />
@@ -78,7 +78,7 @@ export function UnmatchedBulkRulePanel({
         <button
           className="btn sm primary"
           onClick={onApply}
-          disabled={busy || !canEdit || !category}
+          disabled={busy || !canEdit || !category || !String(groupName || '').trim()}
         >
           {busy ? '적용 중...' : `${selectedCount}건 분류 적용`}
         </button>

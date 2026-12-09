@@ -68,6 +68,13 @@ export function UnmatchedResolveForm({ issue, onSubmit, onCancel, busy, canEdit 
     }
   }
 
+  function handleKeyDown(e) {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    if (e.defaultPrevented || e.nativeEvent.isComposing || busy) return;
+    e.preventDefault();
+    handleSubmit();
+  }
+
   function handleSubmit() {
     if (!canEdit) return;
     if (actionType === 'alias') {
@@ -87,6 +94,7 @@ export function UnmatchedResolveForm({ issue, onSubmit, onCancel, busy, canEdit 
 
   return (
     <div
+      onKeyDown={handleKeyDown}
       style={{
         padding: '14px 18px',
         background: 'var(--surface-2)',
