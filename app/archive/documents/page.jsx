@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { DateInput } from '@/components/DateInput';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -13,8 +14,10 @@ import { UPLOAD_EXT, UPLOAD_MAX_MB } from '@/lib/upload-policy';
 import {
   addArchiveDocument,
   dataUrlToBlob,
+  ARCHIVE_DOCUMENT_KINDS,
   loadArchiveDocuments,
   removeArchiveDocument,
+  updateArchiveDocumentMeta,
 } from '@/lib/archive/document-store';
 
 export default function ArchiveDocumentsPage() {
@@ -31,6 +34,23 @@ export default function ArchiveDocumentsPage() {
   });
   const [removeTarget, setRemoveTarget] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState('');
+  const [kindFilter, setKindFilter] = useState('전체');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const shown = useMemo(
+    () =>
+      rows.filter(row => {
+        const date = row.docDate || row.createdAt.slice(0, 10);
+        return (
+          (kindFilter === '전체' || (row.kind || '기타') === kindFilter) &&
+          (!from || date >= from) &&
+          (!to || date <= to) &&
+          (!query.trim() || row.title.toLowerCase().includes(query.trim().toLowerCase()))
+        );
+      }),
+    [rows, kindFilter, from, to, query]
+  );
   const fileRef = useRef(null);
   const isEmpty = !loading && !errorMessage && rows.length === 0;
 
@@ -86,55 +106,137 @@ export default function ArchiveDocumentsPage() {
           />
         </section>
       ) : (
-        <div className="pt-scroll">
-          <table className="pt-table">
-            <thead>
-              <tr>
-                <th className="pt-head">서류명</th>
-                <th className="pt-head">올린 날짜</th>
-                <th className="pt-head">크기</th>
-                <th className="pt-head">작업</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(row => (
-                <tr key={row.id}>
-                  <td className="pt-name">{row.title}</td>
-                  <td>{row.createdAt.slice(0, 10)}</td>
-                  <td>{formatNumber(Math.ceil(row.sizeBytes / 1024))}KB</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="pt-mini"
-                      onClick={() => openBlobInNewTab(dataUrlToBlob(row.dataUrl))}
-                    >
-                      열기
-                    </button>{' '}
-                    <button
-                      type="button"
-                      className="pt-mini"
-                      onClick={() => downloadBlob(dataUrlToBlob(row.dataUrl), row.fileName)}
-                    >
-                      내려받기
-                    </button>
-                    {canEdit && (
-                      <>
-                        {' '}
-                        <button
-                          type="button"
-                          className="pt-mini"
-                          onClick={() => setRemoveTarget(row)}
-                        >
-                          삭제
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
+        <>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '14px 0' }}>
+            <input
+              className="form-input"
+              style={{ width: 220 }}
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              placeholder="서류명 검색"
+              aria-label="서류명 검색"
+            />
+            <select
+              className="form-input"
+              style={{ width: 110 }}
+              value={kindFilter}
+              onChange={event => setKindFilter(event.target.value)}
+              aria-label="구분"
+            >
+              {['전체', ...ARCHIVE_DOCUMENT_KINDS].map(kind => (
+                <option key={kind}>{kind}</option>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </select>
+            <DateInput
+              className="form-input"
+              style={{ width: 140 }}
+              value={from}
+              onChange={event => setFrom(event.target.value)}
+            />
+            <span style={{ alignSelf: 'center' }}>~</span>
+            <DateInput
+              className="form-input"
+              style={{ width: 140 }}
+              value={to}
+              min={from || undefined}
+              onChange={event => setTo(event.target.value)}
+            />
+            <span style={{ alignSelf: 'center', fontSize: 12, color: 'var(--text-3)' }}>
+              {shown.length}건 표시
+            </span>
+          </div>
+          <div className="pt-scroll">
+            <table className="pt-table">
+              <thead>
+                <tr>
+                  <th className="pt-head">서류명</th>
+                  <th className="pt-head">구분</th>
+                  <th className="pt-head">공문 날짜</th>
+                  <th className="pt-head">올린 날짜</th>
+                  <th className="pt-head">크기</th>
+                  <th className="pt-head">작업</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map(row => (
+                  <tr key={row.id}>
+                    <td className="pt-name">{row.title}</td>
+                    <td>
+                      {canEdit ? (
+                        <select
+                          className="form-input"
+                          value={row.kind || '기타'}
+                          disabled={busy}
+                          onChange={event =>
+                            run(
+                              () => updateArchiveDocumentMeta(row, { kind: event.target.value }),
+                              '구분을 바꿨습니다'
+                            )
+                          }
+                          aria-label={`${row.title} 구분`}
+                        >
+                          {ARCHIVE_DOCUMENT_KINDS.map(kind => (
+                            <option key={kind}>{kind}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        row.kind || '기타'
+                      )}
+                    </td>
+                    <td>
+                      {canEdit ? (
+                        <DateInput
+                          className="form-input"
+                          style={{ width: 140 }}
+                          value={row.docDate || ''}
+                          disabled={busy}
+                          onChange={event =>
+                            run(
+                              () => updateArchiveDocumentMeta(row, { docDate: event.target.value }),
+                              '공문 날짜를 바꿨습니다'
+                            )
+                          }
+                        />
+                      ) : (
+                        row.docDate || '-'
+                      )}
+                    </td>
+                    <td>{row.createdAt.slice(0, 10)}</td>
+                    <td>{formatNumber(Math.ceil(row.sizeBytes / 1024))}KB</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="pt-mini"
+                        onClick={() => openBlobInNewTab(dataUrlToBlob(row.dataUrl))}
+                      >
+                        열기
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="pt-mini"
+                        onClick={() => downloadBlob(dataUrlToBlob(row.dataUrl), row.fileName)}
+                      >
+                        내려받기
+                      </button>
+                      {canEdit && (
+                        <>
+                          {' '}
+                          <button
+                            type="button"
+                            className="pt-mini"
+                            onClick={() => setRemoveTarget(row)}
+                          >
+                            삭제
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       <ConfirmDialog
