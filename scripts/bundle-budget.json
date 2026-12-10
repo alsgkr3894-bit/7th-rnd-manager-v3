@@ -7,6 +7,10 @@
     "js": 245948,
     "css": 37386
   },
+  "/archive/channels": {
+    "js": 253710,
+    "css": 37387
+  },
   "/archive/documents": {
     "js": 253710,
     "css": 37387
@@ -160,6 +164,10 @@
     "css": 39885
   },
   "/note/market": {
+    "js": 269068,
+    "css": 39885
+  },
+  "/note/promo": {
     "js": 269068,
     "css": 39885
   },

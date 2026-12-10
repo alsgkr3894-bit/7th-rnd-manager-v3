@@ -19,6 +19,7 @@ const STORE_LABELS = {
   menu_dev_notes: '메뉴개발노트',
   sample_records: '샘플',
   market_research: '시장조사',
+  promo_records: '프로모션·행사',
   cost_ingredients: '식자재',
 };
 

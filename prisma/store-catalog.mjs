@@ -244,6 +244,14 @@ const STORE_OPTIONS = {
       index('createdAt', 'createdAt'),
     ],
   },
+  promo_records: {
+    keyPath: 'id',
+    indexes: [
+      index('startDate', 'startDate'),
+      index('kind', 'kind'),
+      index('createdAt', 'createdAt'),
+    ],
+  },
   note_schedules: {
     keyPath: 'id',
     autoIncrement: true,
@@ -338,6 +346,10 @@ const STORE_OPTIONS = {
   archive_documents: {
     keyPath: 'id',
     indexes: [index('createdAt', 'createdAt')],
+  },
+  archive_channel_info: {
+    keyPath: 'id',
+    indexes: [index('displayOrder', 'displayOrder')],
   },
   archive_pizza_sizes: {
     keyPath: 'id',

@@ -6,6 +6,7 @@ const PHOTO_OWNER_STORES = new Set([
   'menu_dev_notes',
   'sample_records',
   'market_research',
+  'promo_records',
   'cost_ingredients',
 ]);
 const CHANGE_DEBOUNCE_MS = 1500;

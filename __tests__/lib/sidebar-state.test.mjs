@@ -75,7 +75,7 @@ describe('sidebar navigation order', () => {
     expect(noteHrefs).not.toContain('/note/write');
     expect(noteHrefs).not.toContain('/note/board');
     expect(noteHrefs).toContain('/note');
-    expect(rndHrefs).toEqual(['/note/journal', '/note/market', '/rnd/login-info']);
+    expect(rndHrefs).toEqual(['/note/journal', '/note/market', '/note/promo', '/rnd/login-info']);
   });
 });
 

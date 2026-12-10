@@ -13,6 +13,14 @@ const GROUPS = [
         iconBg: 'var(--accent-soft)',
         iconColor: 'var(--accent-text)',
       },
+      {
+        href: '/archive/channels',
+        icon: 'doc',
+        title: '주문채널·연락처',
+        sub: '배달 플랫폼·주문 채널의 연락처와 수수료를 모아 둡니다',
+        iconBg: 'var(--accent-soft)',
+        iconColor: 'var(--accent-text)',
+      },
     ],
   },
   {
