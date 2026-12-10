@@ -4,6 +4,7 @@
  * 출력 기간(선택일·주간·월간·연간·선택기간)과 종합 PDF 버튼. _JournalHeaderActions.jsx에서 분리.
  */
 'use client';
+import { DateInput } from '@/components/DateInput';
 import { Icon } from '@/components/icons';
 
 export function JournalPrintControls({
@@ -52,16 +53,14 @@ export function JournalPrintControls({
       )}
       {printMode === 'custom' && (
         <>
-          <input
-            type="date"
+          <DateInput
             className="form-input"
             value={customStart}
             onChange={event => event.target.value && setCustomStart(event.target.value)}
             style={{ width: 142, minHeight: 40, flex: '0 1 142px' }}
             title="PDF 시작일"
           />
-          <input
-            type="date"
+          <DateInput
             className="form-input"
             value={customEnd}
             onChange={event => event.target.value && setCustomEnd(event.target.value)}

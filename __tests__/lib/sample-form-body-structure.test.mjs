@@ -44,7 +44,7 @@ describe('sample form body structure', () => {
     expect(basicSource).toContain('<ComboBox');
     expect(basicSource).toContain('<SegGroup');
     expect(basicSource).toContain('샘플 작성 날짜');
-    expect(basicSource).toContain('type="date"');
+    expect(basicSource).toContain('<DateInput');
     expect(basicSource).toContain('parseNoteQuickDate');
     expect(basicSource).toContain('placeholder="240502"');
     expect(basicSource).toContain('inputMode="numeric"');

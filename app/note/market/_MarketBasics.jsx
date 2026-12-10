@@ -1,5 +1,6 @@
 'use client';
 
+import { DateInput } from '@/components/DateInput';
 import { BrandTypeField, CountryField, Field, RegionField } from './_MarketFields';
 
 export function MarketBasics({ form, update, canEdit, brandOptions, countryOptions }) {
@@ -21,18 +22,16 @@ export function MarketBasics({ form, update, canEdit, brandOptions, countryOptio
       </div>
       <div className="market-form-row market-form-row-two">
         <Field label="조사 날짜">
-          <input
+          <DateInput
             className="form-input"
-            type="date"
             value={form.date}
             onChange={event => update('date', event.target.value)}
             disabled={!canEdit}
           />
         </Field>
         <Field label="출시 날짜">
-          <input
+          <DateInput
             className="form-input"
-            type="date"
             value={form.releaseDate || ''}
             onChange={event => update('releaseDate', event.target.value)}
             disabled={!canEdit}

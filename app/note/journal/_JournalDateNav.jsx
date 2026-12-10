@@ -4,6 +4,7 @@
  * 이전/다음 기록일·날짜 조회·빠른 날짜 입력(240502). _JournalHeaderActions.jsx에서 분리.
  */
 'use client';
+import { DateInput } from '@/components/DateInput';
 import { Icon } from '@/components/icons';
 
 export function JournalDateNav({
@@ -26,9 +27,8 @@ export function JournalDateNav({
       <button className="btn" onClick={goPrev} disabled={!hasPrev} title="이전 일자">
         <Icon.arrowUp style={{ width: 14, height: 14, transform: 'rotate(-90deg)' }} />
       </button>
-      <input
+      <DateInput
         aria-label="일지 날짜"
-        type="date"
         className="form-input"
         value={dateDraft}
         onChange={e => {

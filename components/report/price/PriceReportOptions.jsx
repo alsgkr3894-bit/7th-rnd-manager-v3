@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/DateInput';
 import { Check, OptGroup, Seg } from '@/components/report/ReportBuilderShell';
 
 function safeDateInput(value, fallback) {
@@ -33,19 +34,19 @@ export function PriceReportOptions({
         />
         {periodMode === 'custom' && (
           <div className="opt-period-row" style={{ marginTop: 8 }}>
-            <input
+            <DateInput
               aria-label="시작일"
-              type="date"
               className="input"
+              style={{ width: 140 }}
               value={safeDateInput(customFrom, weekAgoStr)}
               max={safeDateInput(customTo, todayStr)}
               onChange={event => onCustomFrom(event.target.value)}
             />
             <span style={{ color: 'var(--text-3)' }}>~</span>
-            <input
+            <DateInput
               aria-label="종료일"
-              type="date"
               className="input"
+              style={{ width: 140 }}
               value={safeDateInput(customTo, todayStr)}
               min={safeDateInput(customFrom, weekAgoStr)}
               onChange={event => onCustomTo(event.target.value)}

@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/DateInput';
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { ComboBox } from '@/components/ui/ComboBox';
@@ -166,10 +167,9 @@ export function SampleBasicInfoCard({
 
       <div className="sample-date-round-grid">
         <Field label="샘플 작성 날짜">
-          <input
+          <DateInput
             aria-label="샘플 작성 날짜"
             className="form-input"
-            type="date"
             value={form.testDate}
             onChange={event => updateTestDate(event.target.value)}
             disabled={readOnly}

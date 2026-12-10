@@ -1,4 +1,5 @@
 'use client';
+import { DateInput } from '@/components/DateInput';
 import { Icon } from '@/components/icons';
 import { FormField } from '@/components/settings/FormField';
 import { getInitial } from '@/lib/profile';
@@ -121,9 +122,8 @@ export function AccountProfileCard({
               </select>
             </FormField>
             <FormField label="입사일" required>
-              <input
+              <DateInput
                 className="input"
-                type="date"
                 value={form.hireDate || ''}
                 onChange={e => onFormChange('hireDate', e.target.value)}
               />

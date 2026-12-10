@@ -1,4 +1,5 @@
 'use client';
+import { DateInput } from '@/components/DateInput';
 import { useState } from 'react';
 import { showToast } from '@/components/Toast';
 import { SCHEDULE_TYPES, SCHEDULE_COLORS } from '@/lib/note/schedules';
@@ -163,9 +164,8 @@ export function ScheduleModal({ initial, defaultDate, onSave, onClose, onDelete 
             >
               시작일 *
             </label>
-            <input
+            <DateInput
               className="form-input"
-              type="date"
               value={date}
               onChange={e => {
                 const nextDate = e.target.value;
@@ -186,9 +186,8 @@ export function ScheduleModal({ initial, defaultDate, onSave, onClose, onDelete 
             >
               종료일 *
             </label>
-            <input
+            <DateInput
               className="form-input"
-              type="date"
               value={endDate}
               min={date || undefined}
               onChange={e => setEndDate(e.target.value)}
@@ -297,9 +296,8 @@ export function ScheduleModal({ initial, defaultDate, onSave, onClose, onDelete 
                 >
                   반복 종료 (선택)
                 </label>
-                <input
+                <DateInput
                   className="form-input"
-                  type="date"
                   value={repeatUntil}
                   onChange={e => setRepeatUntil(e.target.value)}
                   min={date || undefined}

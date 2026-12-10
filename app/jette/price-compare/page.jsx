@@ -1,4 +1,5 @@
 'use client';
+import { DateInput } from '@/components/DateInput';
 import { useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -76,8 +77,7 @@ export default function Page() {
               }}
             >
               <span style={{ marginBottom: 2 }}>적용 날짜</span>
-              <input
-                type="date"
+              <DateInput
                 value={uploadDate}
                 onChange={e => setUploadDate(e.target.value)}
                 style={{

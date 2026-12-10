@@ -46,7 +46,11 @@ export async function reapplyToUploadedData() {
     else showToast('반영할 업로드 파일이 없어요', 'info', 2000);
   } catch (err) {
     console.error('[settings] 재분류 실패:', err);
-    showToast('기존 데이터 반영 중 오류가 발생했어요', 'error');
+    showToast(
+      `기존 데이터 반영 중 오류가 발생했어요: ${err?.message || String(err)}`,
+      'error',
+      15000
+    );
   }
 }
 
