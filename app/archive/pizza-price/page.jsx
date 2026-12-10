@@ -9,18 +9,26 @@ import { PriceTrendTable } from '@/components/archive/PriceTrendTable';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { buildPriceTrend, formatMonth } from '@/lib/archive/price-trend';
+import { PIZZA_SERIES, SIDE_SERIES } from '@/lib/archive/pizza-price-seed';
+import { importSidePricesFromMaster } from '@/lib/archive/price-trend-sync';
+import { getAllMenuMaster } from '@/lib/menu-master/store';
 import {
   addPriceMenu,
   addPricePeriod,
   importPizzaPriceSeed,
-  loadPizzaPriceData,
+  loadPriceTrendData,
   removePriceMenu,
   removePricePeriod,
   savePricePoint,
   updatePriceMenu,
 } from '@/lib/archive/price-trend-store';
 
-const FOOTNOTE = '* 1인용피자, 자이언트 사이즈 등은 제외함';
+const FOOTNOTES = {
+  [PIZZA_SERIES]: '* 1인용피자, 자이언트 사이즈 등은 제외함',
+  [SIDE_SERIES]:
+    '* 사이드는 단일 규격이라 L 칸에 표시함. 메뉴마스터에서 판매가를 바꾸면 이번 달 열에 자동 기록됨',
+};
+const SERIES_LABELS = { [PIZZA_SERIES]: '피자', [SIDE_SERIES]: '사이드' };
 const EMPTY_MENU = { groupName: '', menuName: '', isBase: false };
 
 function errorText(error) {
@@ -30,8 +38,12 @@ function errorText(error) {
 export default function PizzaPriceTrendPage() {
   const { isAdmin, ready } = useCurrentRole();
   const canEdit = ready && isAdmin;
-  const { data, loading, errorMessage, reload } = useDBLoad(loadPizzaPriceData, {
+  const [series, setSeries] = useState(PIZZA_SERIES);
+  const label = SERIES_LABELS[series];
+  const { data, loading, errorMessage, reload } = useDBLoad(() => loadPriceTrendData(series), {
     initialData: { menus: [], points: [] },
+    deps: [series],
+    keepDataOnReload: false,
     onError: err => console.warn('[pizza-price] load failed:', err),
   });
   const [editing, setEditing] = useState(false);
@@ -66,7 +78,7 @@ export default function PizzaPriceTrendPage() {
       showToast('가격은 숫자만 입력할 수 있습니다 (비우면 판매 안 함)', 'error');
       return;
     }
-    run(() => savePricePoint({ menuId: menu.id, month, size, price }));
+    run(() => savePricePoint({ menuId: menu.id, month, size, price, series }));
   }
 
   const confirmCopy =
@@ -85,8 +97,8 @@ export default function PizzaPriceTrendPage() {
   return (
     <main className="main">
       <PageHeader
-        breadcrumb={['아카이브', '피자 가격 추이']}
-        title={trend.rangeLabel ? `피자 가격 추이 (${trend.rangeLabel})` : '피자 가격 추이'}
+        breadcrumb={['아카이브', `${label} 가격 추이`]}
+        title={trend.rangeLabel ? `${label} 가격 추이 (${trend.rangeLabel})` : `${label} 가격 추이`}
         sub={
           isEmpty
             ? '등록된 자료가 없습니다'
@@ -95,14 +107,28 @@ export default function PizzaPriceTrendPage() {
               }`
         }
         actions={
-          canEdit && !isEmpty ? (
-            <button
-              className={`btn${isEditing ? ' primary' : ''}`}
-              onClick={() => setEditing(value => !value)}
-            >
-              {isEditing ? '편집 끝내기' : '편집'}
-            </button>
-          ) : null
+          <>
+            {[PIZZA_SERIES, SIDE_SERIES].map(key => (
+              <button
+                key={key}
+                className={`btn${series === key ? ' primary' : ''}`}
+                onClick={() => {
+                  setEditing(false);
+                  setSeries(key);
+                }}
+              >
+                {SERIES_LABELS[key]}
+              </button>
+            ))}
+            {canEdit && !isEmpty ? (
+              <button
+                className={`btn${isEditing ? ' primary' : ''}`}
+                onClick={() => setEditing(value => !value)}
+              >
+                {isEditing ? '편집 끝내기' : '편집'}
+              </button>
+            ) : null}
+          </>
         }
       />
 
@@ -113,19 +139,34 @@ export default function PizzaPriceTrendPage() {
       ) : isEmpty ? (
         <section className="card" style={{ marginTop: 18 }}>
           <EmptyState
-            title="아직 가격 추이 자료가 없습니다"
+            title={`아직 ${label} 가격 추이 자료가 없습니다`}
             desc={
-              canEdit
-                ? '2026년 12월 기준 표(메뉴 35개 · 10개 시점)를 한 번에 불러올 수 있습니다. 이미 자료가 있으면 덮어쓰지 않습니다.'
-                : '관리자가 자료를 불러오면 이곳에 표시됩니다.'
+              canEdit && series === SIDE_SERIES
+                ? '지금 메뉴마스터의 사이드 판매가로 이번 달 첫 열을 만듭니다. 이후 메뉴마스터에서 가격을 바꾸면 자동으로 기록됩니다.'
+                : canEdit
+                  ? '2026년 12월 기준 표(메뉴 35개 · 10개 시점)를 한 번에 불러올 수 있습니다. 이미 자료가 있으면 덮어쓰지 않습니다.'
+                  : '관리자가 자료를 불러오면 이곳에 표시됩니다.'
             }
-            action={canEdit ? (busy ? '불러오는 중…' : '2026.12 기준 자료 불러오기') : undefined}
+            action={
+              canEdit
+                ? busy
+                  ? '불러오는 중…'
+                  : series === SIDE_SERIES
+                    ? '메뉴마스터에서 사이드 불러오기'
+                    : '2026.12 기준 자료 불러오기'
+                : undefined
+            }
             onAction={() =>
               !busy &&
-              run(
-                importPizzaPriceSeed,
-                result => `메뉴 ${result.menus}개 · 가격 ${result.points}칸을 불러왔습니다`
-              )
+              (series === SIDE_SERIES
+                ? run(
+                    async () => importSidePricesFromMaster(await getAllMenuMaster()),
+                    count => `사이드 ${count}개의 가격을 불러왔습니다`
+                  )
+                : run(
+                    importPizzaPriceSeed,
+                    result => `메뉴 ${result.menus}개 · 가격 ${result.points}칸을 불러왔습니다`
+                  ))
             }
           />
         </section>
@@ -150,7 +191,7 @@ export default function PizzaPriceTrendPage() {
                   disabled={busy || !newMonth}
                   onClick={() =>
                     run(
-                      () => addPricePeriod(newMonth),
+                      () => addPricePeriod(newMonth, series),
                       result =>
                         `${formatMonth(result.copiedFrom)}의 가격 ${result.count}칸을 복사해 시점을 추가했습니다. 바뀐 칸만 고쳐 주세요`
                     ).then(ok => ok && setNewMonth(''))
@@ -197,8 +238,8 @@ export default function PizzaPriceTrendPage() {
                   className="btn sm"
                   disabled={busy || !newMenu.groupName.trim() || !newMenu.menuName.trim()}
                   onClick={() =>
-                    run(() => addPriceMenu(newMenu), '메뉴를 추가했습니다').then(() =>
-                      setNewMenu(EMPTY_MENU)
+                    run(() => addPriceMenu({ ...newMenu, series }), '메뉴를 추가했습니다').then(
+                      () => setNewMenu(EMPTY_MENU)
                     )
                   }
                 >
@@ -231,10 +272,14 @@ export default function PizzaPriceTrendPage() {
             onSave={handleSave}
             onRemovePeriod={month => setConfirm({ kind: 'period', month })}
             onRemoveMenu={menu => setConfirm({ kind: 'menu', menu })}
-            onToggleBase={menu => run(() => updatePriceMenu(menu.id, { isBase: !menu.isBase }))}
-            onRename={(menu, name) => run(() => updatePriceMenu(menu.id, { menuName: name }))}
+            onToggleBase={menu =>
+              run(() => updatePriceMenu(menu.id, { isBase: !menu.isBase }, series))
+            }
+            onRename={(menu, name) =>
+              run(() => updatePriceMenu(menu.id, { menuName: name }, series))
+            }
           />
-          <div className="pt-foot">{FOOTNOTE}</div>
+          <div className="pt-foot">{FOOTNOTES[series]}</div>
         </>
       )}
 
@@ -249,9 +294,9 @@ export default function PizzaPriceTrendPage() {
           const target = confirm;
           setConfirm(null);
           if (target?.kind === 'period')
-            run(() => removePricePeriod(target.month), '시점을 삭제했습니다');
+            run(() => removePricePeriod(target.month, series), '시점을 삭제했습니다');
           if (target?.kind === 'menu')
-            run(() => removePriceMenu(target.menu.id), '메뉴를 삭제했습니다');
+            run(() => removePriceMenu(target.menu.id, series), '메뉴를 삭제했습니다');
         }}
       />
     </main>
