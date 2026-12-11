@@ -1,4 +1,6 @@
 > **[DEFERRED_WORK.md](DEFERRED_WORK.md)로 대체됨**
+>
+> **완료·대체됨 (2026-12-11 표시)** — 작성 당시의 기록이다. 아래 체크박스·"남은 작업"은 갱신하지 않으며, 현재 남은 일은 [DEFERRED_WORK.md](DEFERRED_WORK.md)와 [SITE_AUDIT_2026-12-09.md](SITE_AUDIT_2026-12-09.md) 16번 항목을 본다.
 
 # 남은 작업 통합본 및 협업 실행 계획
 
