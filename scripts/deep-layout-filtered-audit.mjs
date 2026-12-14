@@ -55,14 +55,12 @@ async function probe(page) {
     const visibleRectFor = el => {
       const rect = el.getBoundingClientRect();
       const style = getComputedStyle(el);
-      if (
-        !(
-          rect.width > 0 &&
-          rect.height > 0 &&
-          style.visibility !== 'hidden' &&
-          style.display !== 'none'
-        )
-      ) {
+      if (!(
+        rect.width > 0 &&
+        rect.height > 0 &&
+        style.visibility !== 'hidden' &&
+        style.display !== 'none'
+      )) {
         return null;
       }
       let visibleRect = intersectRect(rect, viewportRect());
