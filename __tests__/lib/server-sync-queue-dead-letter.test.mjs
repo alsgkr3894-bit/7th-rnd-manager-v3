@@ -94,6 +94,17 @@ describe('flushServerStoreSyncQueue — 영구 거절(4xx) 격리', () => {
     sync.clearServerStoreSyncDeadLetters();
     expect(sync.getServerStoreSyncDeadLetters()).toEqual([]);
   });
+
+  test('거절 누적 수는 목록을 비워도 줄지 않는다(복원 결과의 거절 건수 계산용)', async () => {
+    fetchAppJson.mockRejectedValue(httpError(400));
+    expect(sync.getServerStoreSyncDeadLetterTotal()).toBe(0);
+    sync.queueStoreRowUpsert('cost_ingredients', 1, { id: 1 });
+    sync.queueStoreRowUpsert('cost_ingredients', 2, { id: 2 });
+    await sync.flushServerStoreSyncQueue();
+    expect(sync.getServerStoreSyncDeadLetterTotal()).toBe(2);
+    sync.clearServerStoreSyncDeadLetters();
+    expect(sync.getServerStoreSyncDeadLetterTotal()).toBe(2);
+  });
 });
 
 describe('flushServerStoreSyncQueue — 일시 장애(5xx/네트워크) 재시도', () => {

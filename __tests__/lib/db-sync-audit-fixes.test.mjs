@@ -76,6 +76,18 @@ describe('서버에서 불러오기', () => {
   });
 });
 
+describe('복원 후 서버 거절 건수', () => {
+  test('복원 전송 전후의 거절 누적 수 차이를 복원 결과에 알린다', () => {
+    const src = read('lib/db/backup.js');
+    expect(src).toContain('const rejectedBefore = getServerStoreSyncDeadLetterTotal();');
+    expect(src).toContain('serverRejected = getServerStoreSyncDeadLetterTotal() - rejectedBefore;');
+    expect(src).toContain('서버가 형식 검사로 거절한 행 ${serverRejected}건');
+    expect(src.indexOf('if (serverRejected > 0)')).toBeGreaterThan(
+      src.indexOf('restoreLocalStorage(data.localStorage')
+    );
+  });
+});
+
 describe('브랜드 전환', () => {
   test('전환 전에 대기 중인 저장을 비우고, 다른 탭의 전환은 새로고침으로 따른다', () => {
     const src = read('hooks/useAppBrands.js');
