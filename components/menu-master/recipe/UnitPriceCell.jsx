@@ -84,7 +84,10 @@ export function UnitPriceCell({ idx, component, onOverride }) {
             }
             setEditing(false);
           }
-          if (e.key === 'Escape') setEditing(false);
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            setEditing(false);
+          }
         }}
         style={{
           width: 64,

@@ -149,6 +149,11 @@ export function CommonManageView({ tab = 'groups' }) {
   // ── Edges handlers ──────────────────────────────────────────
   async function handleSaveEdge(data) {
     if (!ensureCanEdit()) return;
+    if (!data.id && edges.some(e => e.edgeType === data.edgeType && e.size === data.size)) {
+      const message = `이미 등록된 ${data.edgeType} ${data.size}입니다. 목록에서 해당 항목을 수정해 주세요.`;
+      showToast(message, 'error');
+      throw new Error(message);
+    }
     try {
       await upsertEdge(data);
       showToast('저장 완료', 'ok');

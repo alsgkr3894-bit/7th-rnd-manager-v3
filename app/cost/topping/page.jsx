@@ -5,6 +5,7 @@ import { Icon } from '@/components/icons';
 import { showToast } from '@/components/Toast';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import {
   getAllMenuMaster,
   upsertMenuMaster,
@@ -31,6 +32,7 @@ import { ToppingCostTable } from '@/components/cost/topping/ToppingCostTable';
 export default function Page() {
   const { isViewer } = useCurrentRole();
   const canEdit = !isViewer;
+  const { showConfirm, confirmElement } = useConfirmDialog();
 
   const { data, loading, errorMessage, reload } = useDBLoad(async () => {
     const [menus, recipeMaps, ingredients, unitPriceMap, toppings] = await Promise.all([
@@ -134,6 +136,13 @@ export default function Page() {
   const handleRecipeSave = useCallback(
     async (row, componentChanges) => {
       if (!requireEdit()) return;
+      if (componentChanges.productCode === null && componentChanges.ingredientName === '') {
+        const ok = await showConfirm({
+          message: `'${row.menuName}'의 식자재 '${row.component?.ingredientName || ''}'를 지울까요?`,
+          danger: true,
+        });
+        if (!ok) return;
+      }
       try {
         await upsertMenuRecipeForMenu(buildToppingRecipePatch(row, componentChanges));
         reload();
@@ -141,12 +150,17 @@ export default function Page() {
         showToast('저장 실패: ' + err.message, 'error');
       }
     },
-    [requireEdit, reload]
+    [requireEdit, reload, showConfirm]
   );
 
   const handleDeleteRow = useCallback(
     async row => {
       if (!requireEdit()) return;
+      const ok = await showConfirm({
+        message: `'${row.menuName}' 토핑을 삭제할까요?`,
+        danger: true,
+      });
+      if (!ok) return;
       try {
         await deleteMenuMaster(row.id);
         await pushMasterToPrices({ skipAdminGuard: true });
@@ -158,7 +172,7 @@ export default function Page() {
         showToast('삭제 실패: ' + err.message, 'error');
       }
     },
-    [requireEdit, reload]
+    [requireEdit, reload, showConfirm]
   );
 
   return (
@@ -195,6 +209,7 @@ export default function Page() {
           onDeleteRow={handleDeleteRow}
         />
       )}
+      {confirmElement}
     </main>
   );
 }

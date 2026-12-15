@@ -198,7 +198,7 @@ export const MarginRow = memo(function MarginRow({
           >
             복사
           </button>
-          {r.menuCode && onToggleHide && (
+          {r.menuCode && !r.isDerivedEdge && onToggleHide && (
             <button
               className="btn sm"
               style={{

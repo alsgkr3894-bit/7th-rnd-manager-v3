@@ -53,7 +53,7 @@ export function useMarginActions({
 
   const handleToggleHide = useCallback(
     async r => {
-      if (!canEdit) return;
+      if (!canEdit || r.isDerivedEdge) return;
       const codes =
         Array.isArray(r.menuCodes) && r.menuCodes.length
           ? r.menuCodes

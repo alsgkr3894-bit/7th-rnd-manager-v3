@@ -22,6 +22,10 @@ describe('메뉴마스터 → 가격 추이 연결', () => {
       name: '포테이토',
       size: 'R',
     });
+    expect(priceTrendTarget(pizza('샘스테이크 피자', '프리미엄 스페셜', 'R'))).toMatchObject({
+      name: '샘스테이크',
+      size: 'R',
+    });
   });
 
   test('하프앤하프·프로모션 피자와 사이즈 없는 피자는 올리지 않는다', () => {

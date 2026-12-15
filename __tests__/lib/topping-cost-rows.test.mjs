@@ -135,6 +135,56 @@ describe('buildToppingMenuPatch / buildToppingRecipePatch', () => {
     const patch = buildToppingRecipePatch(row, {});
     expect(patch.components[0]).toEqual(row.component);
   });
+
+  test('구성품이 여러 개면 첫 구성품만 바꾸고 나머지는 그대로 저장한다', () => {
+    const [multi] = buildToppingCostRows({
+      menus: [
+        { id: 6, menuCode: 'T-ETC-006', menuName: '복합토핑', category: '추가토핑', price: 1000 },
+      ],
+      recipeMap: new Map([
+        [
+          'T-ETC-006',
+          {
+            components: [
+              { productCode: 'CHZ', quantity: 50 },
+              { productCode: 'PAR', quantity: 10 },
+            ],
+          },
+        ],
+      ]),
+    });
+    const patch = buildToppingRecipePatch(multi, { quantity: 60 });
+    expect(patch.components.map(c => [c.productCode, c.quantity])).toEqual([
+      ['CHZ', 60],
+      ['PAR', 10],
+    ]);
+  });
+
+  test('판매가만 바꿔도 메뉴의 비고·정렬순서·출처를 지우지 않는다', () => {
+    const [toppingRow] = buildToppingCostRows({
+      menus: [
+        {
+          id: 7,
+          menuCode: 'T-ETC-007',
+          menuName: '시즌토핑',
+          category: '추가토핑',
+          price: 1000,
+          note: '시즌 한정',
+          displayOrder: 12,
+          source: 'manual',
+        },
+      ],
+      recipeMap: new Map(),
+    });
+    const patch = buildToppingMenuPatch(toppingRow, { price: 1500 });
+    expect(patch).toMatchObject({
+      price: 1500,
+      note: '시즌 한정',
+      displayOrder: 12,
+      source: 'manual',
+      size: null,
+    });
+  });
 });
 
 /**
