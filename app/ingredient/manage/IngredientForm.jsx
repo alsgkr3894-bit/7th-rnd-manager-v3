@@ -96,7 +96,7 @@ export function IngredientForm({
         boxSizing: 'border-box',
       }}
       onClick={e => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) ctrl.requestClose();
       }}
     >
       <div
@@ -136,7 +136,7 @@ export function IngredientForm({
             type="button"
             className="btn ghost"
             style={{ padding: '4px 8px', flexShrink: 0 }}
-            onClick={onClose}
+            onClick={ctrl.requestClose}
           >
             <Icon.close style={{ width: 16, height: 16 }} />
           </button>
@@ -301,7 +301,7 @@ export function IngredientForm({
             flexShrink: 0,
           }}
         >
-          <button type="button" className="btn" onClick={onClose}>
+          <button type="button" className="btn" onClick={ctrl.requestClose}>
             취소
           </button>
           <button

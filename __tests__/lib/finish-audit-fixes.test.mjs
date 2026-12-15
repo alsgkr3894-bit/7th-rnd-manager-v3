@@ -263,3 +263,60 @@ describe('기타·설정', () => {
     );
   });
 });
+
+describe('편의 기능', () => {
+  test('통합 검색에 사이드바 메뉴가 모두 들어간다(중복 없이)', async () => {
+    const { PALETTE_STATIC_ITEMS, PALETTE_NAV_ITEMS } =
+      await import('../../hooks/usePaletteItems.js');
+    const { NAV_SECTIONS } = await import('../../lib/menu.js');
+    const paletteHrefs = new Set(
+      [...PALETTE_STATIC_ITEMS, ...PALETTE_NAV_ITEMS]
+        .filter(i => i.kind === 'menu')
+        .map(i => i.href)
+    );
+    const navHrefs = NAV_SECTIONS.flatMap(s => s.groups.flatMap(g => g.children.map(c => c.href)));
+    expect(navHrefs.filter(href => !paletteHrefs.has(href))).toEqual([]);
+    const menuHrefs = [...PALETTE_STATIC_ITEMS, ...PALETTE_NAV_ITEMS]
+      .filter(i => i.kind === 'menu')
+      .map(i => i.href);
+    expect(new Set(menuHrefs).size).toBe(menuHrefs.length);
+  });
+
+  test('로그인 후 돌아갈 주소는 같은 사이트 경로만 허용한다', async () => {
+    const { safeNextPath } = await import('../../lib/auth/login-next.js');
+    expect(safeNextPath('/cost/margin?x=1')).toBe('/cost/margin?x=1');
+    expect(safeNextPath('//evil.example')).toBe('/');
+    expect(safeNextPath('/\\evil.example')).toBe('/');
+    expect(safeNextPath('https://evil.example')).toBe('/');
+    expect(safeNextPath('/login?next=/x')).toBe('/');
+    expect(safeNextPath(null)).toBe('/');
+  });
+
+  test('작성 창은 내용이 바뀌었으면 닫기 전에 확인한다', () => {
+    expect(read('hooks/useModalShell.js')).toContain('!canCloseRef.current()');
+    for (const file of [
+      'app/note/promo/_PromoWriteModal.jsx',
+      'app/note/market/_MarketWriteModal.jsx',
+      'app/ingredient/manage/useIngredientFormController.js',
+      'components/menu-master/MenuMasterEditModal.jsx',
+    ]) {
+      expect(read(file)).toContain('confirmDiscardDraft(');
+    }
+  });
+
+  test('종합전메뉴원가 검색은 메뉴명·메뉴코드를 찾는다', async () => {
+    const { filterAllSummaryRows } = await import('../../app/cost/all-summary/allSummaryUtils.js');
+    const rows = [
+      { menuName: '불고기', menuCode: 'P-1', category: '피자' },
+      { menuName: '콜라', menuCode: 'D-1', category: '사이드' },
+    ];
+    expect(filterAllSummaryRows(rows, '전체', 'd-1').map(r => r.menuName)).toEqual(['콜라']);
+    expect(filterAllSummaryRows(rows, '피자', '불').map(r => r.menuName)).toEqual(['불고기']);
+  });
+
+  test('단축키 G B는 백업, G S는 설정으로 간다', () => {
+    const source = read('hooks/useKeyboardShortcuts.js');
+    expect(source).toContain("b: '/settings/backup'");
+    expect(source).toContain("s: '/settings/system'");
+  });
+});

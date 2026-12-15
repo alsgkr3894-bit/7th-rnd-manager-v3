@@ -31,6 +31,7 @@ import { useRankCompareData } from '@/lib/sales/use-rank-compare-data';
 import { formatShareText } from '@/lib/sales/share-formatter';
 import { asDisplayText, asFiniteNumber, asObjectArray } from '@/lib/ui/prop-guards';
 import { copyText } from '@/lib/ui/clipboard';
+import { exportCompareXlsx, exportSingleMonthXlsx } from '@/lib/sales/export-xlsx';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 
 const VALID_MODES = new Set(['single', 'mom', 'yoy', 'custom']);
@@ -170,6 +171,20 @@ export default function Page() {
     }
   }
 
+  async function handleExcel() {
+    try {
+      if (safeMode === 'single') {
+        if (!singleDetail) return;
+        await exportSingleMonthXlsx(safePeriodA, singleDetail, singleMenus);
+      } else {
+        if (!compare) return;
+        await exportCompareXlsx(safePeriodA, safePeriodB, compare);
+      }
+    } catch (err) {
+      showToast('엑셀 저장 실패: ' + (err?.message || String(err)), 'error');
+    }
+  }
+
   return (
     <main className="main">
       <PageHeader
@@ -182,6 +197,10 @@ export default function Page() {
               <button className="btn ghost" onClick={handleShare}>
                 <Icon.copy style={{ width: 14, height: 14 }} />
                 공유
+              </button>
+              <button className="btn ghost" onClick={handleExcel}>
+                <Icon.download style={{ width: 14, height: 14 }} />
+                엑셀
               </button>
               <button
                 className="btn primary"

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Pagination } from '@/components/ui/Pagination';
 import { formatNumber } from '@/lib/format';
 import { MC } from '@/lib/cost/margin/rate-color';
-import { MENU_MASTER_ROUTE } from '@/lib/cost/routes';
+import { menuMasterHref } from '@/lib/menu-master/links';
 
 export function AllSummaryTable({
   rows,
@@ -24,7 +24,7 @@ export function AllSummaryTable({
             <tr>
               <th style={{ minWidth: 160 }}>메뉴명</th>
               <th style={{ minWidth: 90 }}>카테고리</th>
-              <th style={{ minWidth: 100, textAlign: 'right' }}>원가 (첫 사이즈)</th>
+              <th style={{ minWidth: 100, textAlign: 'right' }}>원가</th>
               <th style={{ minWidth: 100, textAlign: 'right' }}>판매가</th>
               <th style={{ minWidth: 90, textAlign: 'right' }}>원가율</th>
             </tr>
@@ -74,7 +74,7 @@ function AllSummaryTableRow({ row, warnPct, critPct }) {
           `${formatNumber(row.cost)}원`
         ) : (
           <Link
-            href={MENU_MASTER_ROUTE}
+            href={menuMasterHref(row.menuCode, 'recipe')}
             style={{
               color: 'var(--accent)',
               fontSize: 12,

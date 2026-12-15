@@ -2,6 +2,7 @@
 
 import { DateInput } from '@/components/DateInput';
 import { ModalFrame } from '@/components/ui/ModalFrame';
+import { confirmDiscardDraft } from '@/lib/ui/unsaved-changes';
 import { StickySaveBar } from '@/components/ui/StickySaveBar';
 import { NotePhotoSection } from '@/app/note/_NotePhotoSection';
 import { PROMO_KINDS } from '@/lib/note/promo-records';
@@ -16,11 +17,21 @@ function Field({ label, children }) {
 }
 
 /** 프로모션·행사 작성/수정 모달 */
-export function PromoWriteModal({ form, brandOptions, saving, onUpdate, onClose, onSave }) {
+export function PromoWriteModal({
+  form,
+  brandOptions,
+  saving,
+  dirty = false,
+  onUpdate,
+  onClose,
+  onSave,
+}) {
+  const canClose = () => confirmDiscardDraft(dirty);
   return (
     <ModalFrame
       title={form.id ? '프로모션·행사 수정' : '프로모션·행사 작성'}
       onClose={onClose}
+      canClose={canClose}
       width="min(760px, 96vw)"
       zIndex={300}
     >
@@ -111,7 +122,7 @@ export function PromoWriteModal({ form, brandOptions, saving, onUpdate, onClose,
           ownerStore="promo_records"
         />
         <StickySaveBar
-          onCancel={onClose}
+          onCancel={() => canClose() && onClose()}
           onSave={onSave}
           saving={saving}
           savingLabel="저장 중"

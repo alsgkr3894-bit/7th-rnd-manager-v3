@@ -17,6 +17,7 @@ import { INGREDIENT_PHOTO_STORE, storeNewPhoto } from '@/lib/image/photo-store';
 import { showToast } from '@/components/Toast';
 import { normalizeCostBaseUnit } from '@/lib/cost/unit-policy';
 import { pickRememberedUnit } from './ingredientFormPrefill';
+import { confirmDiscardDraft } from '@/lib/ui/unsaved-changes';
 
 function normalizeUnitType(value) {
   return normalizeCostBaseUnit(value);
@@ -194,13 +195,17 @@ export function useIngredientFormController({
 
   useKeyboardSave(() => handleSubmit({ preventDefault() {} }));
 
+  function requestClose() {
+    if (confirmDiscardDraft(isDirty)) onClose();
+  }
+
   useEffect(() => {
     function onKey(e) {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && confirmDiscardDraft(isDirty)) onClose();
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, isDirty]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -319,6 +324,7 @@ export function useIngredientFormController({
     saving,
     errors,
     isDirty,
+    requestClose,
     datalistId,
     isJetteLinked,
     catOptions,

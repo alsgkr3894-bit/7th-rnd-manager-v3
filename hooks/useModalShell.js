@@ -27,8 +27,15 @@ export function normalizeCloseHandler(onClose) {
  * @param {{ closeMs?: number, autoFocus?: boolean }} [opts]
  * @returns {{ containerRef: React.RefObject, isClosing: boolean, close: () => void }}
  */
-export function useModalShell(onClose, { closeMs = CLOSE_MS, autoFocus = true } = {}) {
+export function useModalShell(
+  onClose,
+  { closeMs = CLOSE_MS, autoFocus = true, canClose = null } = {}
+) {
   const containerRef = useRef(null);
+  const canCloseRef = useRef(canClose);
+  useEffect(() => {
+    canCloseRef.current = canClose;
+  });
   const previousFocusRef = useRef(null);
   const closeTimerRef = useRef(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -39,6 +46,7 @@ export function useModalShell(onClose, { closeMs = CLOSE_MS, autoFocus = true } 
 
   const close = useCallback(() => {
     if (closeTimerRef.current) return; // 이미 닫히는 중
+    if (typeof canCloseRef.current === 'function' && !canCloseRef.current()) return;
     setIsClosing(true);
     closeTimerRef.current = setTimeout(closeHandler, normalizeCloseMs(closeMs));
   }, [closeHandler, closeMs]);

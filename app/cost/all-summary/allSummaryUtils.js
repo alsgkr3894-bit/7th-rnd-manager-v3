@@ -37,7 +37,20 @@ export function buildAllSummaryCategories(rows) {
   return ['전체', ...sorted];
 }
 
-export function filterAllSummaryRows(rows, category) {
-  if (category === '전체') return rows;
-  return rows.filter(row => row.category === category);
+export function filterAllSummaryRows(rows, category, search = '') {
+  const q = String(search || '')
+    .trim()
+    .toLowerCase();
+  if (category === '전체' && !q) return rows;
+  return rows.filter(
+    row =>
+      (category === '전체' || row.category === category) &&
+      (!q ||
+        String(row.menuName || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(row.menuCode || '')
+          .toLowerCase()
+          .includes(q))
+  );
 }

@@ -10,7 +10,8 @@ const G_NAV = {
   r: '/report',
   i: '/ingredient',
   u: '/nutrition',
-  b: '/report',
+  b: '/settings/backup',
+  s: '/settings/system',
   j: '/jette',
 };
 

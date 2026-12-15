@@ -124,6 +124,7 @@ function MarketResearchContent() {
           form={form}
           canEdit={canEdit}
           saving={write.saving}
+          dirty={write.dirty}
           brandOptions={list.brandOptions}
           countryOptions={list.countryOptions}
           onUpdate={write.update}

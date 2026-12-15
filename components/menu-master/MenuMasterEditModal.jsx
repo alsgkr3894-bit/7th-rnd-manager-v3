@@ -9,6 +9,7 @@ import { useKeyboardSave } from '@/hooks/useKeyboardSave';
 import { MenuMasterEditFields } from '@/components/menu-master/MenuMasterEditFields';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { showToast } from '@/components/Toast';
+import { confirmDiscardDraft } from '@/lib/ui/unsaved-changes';
 import { useMenuCodeConflict } from '@/components/menu-master/useMenuCodeConflict';
 import {
   formatMenuCodeCascadeSummary,
@@ -76,6 +77,7 @@ export function MenuMasterEditModal({
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [missingConfirm, setMissingConfirm] = useState(null);
+  const [touched, setTouched] = useState(false);
   // 새 메뉴 추가 중 메뉴 저장은 성공했는데(insert) 이어지는 레시피 저장이 실패하면,
   // 모달을 닫지 않고 그대로 유지해 재시도할 수 있게 한다 — 재시도부터는 이미 만들어진
   // 행을 갱신하는(update) 흐름이어야 하므로 그 id를 기억해둔다.
@@ -223,11 +225,15 @@ export function MenuMasterEditModal({
       // 중첩 모달(ConfirmDialog 등)이 위에 떠 있으면 이 모달은 닫지 않음
       const dialogs = document.querySelectorAll('[role="dialog"]');
       if (dialogs.length && dialogs[dialogs.length - 1] !== containerRef.current) return;
-      onClose();
+      if (confirmDiscardDraft(touched)) onClose();
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, touched]);
+
+  function requestClose() {
+    if (confirmDiscardDraft(touched)) onClose();
+  }
 
   const missingFields = [];
   if (!form.menuCode.trim()) missingFields.push('메뉴코드');
@@ -252,6 +258,7 @@ export function MenuMasterEditModal({
         ref={containerRef}
         role="dialog"
         aria-modal="true"
+        onInputCapture={() => setTouched(true)}
         className="card"
         style={{
           width: 'min(1280px, 97vw)',
@@ -319,7 +326,7 @@ export function MenuMasterEditModal({
                 {missingFields.join(', ')} 필수
               </span>
             )}
-            <button className="btn" onClick={onClose}>
+            <button className="btn" onClick={requestClose}>
               취소
             </button>
             <button className="btn primary" disabled={!canSave || saving} onClick={submit}>
@@ -328,7 +335,7 @@ export function MenuMasterEditModal({
             <button
               className="btn ghost"
               style={{ padding: '4px 8px' }}
-              onClick={onClose}
+              onClick={requestClose}
               aria-label="닫기"
             >
               <Icon.close style={{ width: 16, height: 16 }} />

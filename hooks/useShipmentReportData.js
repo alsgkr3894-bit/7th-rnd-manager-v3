@@ -75,7 +75,13 @@ export function useShipmentReportData(shipYear, shipMonth, setShipYear, setShipM
           setAggRows(aggregateShipmentRows(targetRows, managedProducts));
 
           // 추이 차트: 최대 7개월, 각 월 전체 파일 합산
-          const recentMonths = monthList.slice(0, 7).reverse(); // 오래된 달부터
+          const recentMonths = Array.from({ length: 7 }, (_, index) => {
+            const offset = targetMonth.year * 12 + (targetMonth.month - 1) - (6 - index);
+            const year = Math.floor(offset / 12);
+            const month = (offset % 12) + 1;
+            const found = monthList.find(m => m.year === year && m.month === month);
+            return { year, month, files: found ? found.files : [] };
+          });
           const labels = recentMonths.map(m => `${m.year}.${String(m.month).padStart(2, '0')}`);
           const monthlyRows = await Promise.all(
             recentMonths.map(async m => {

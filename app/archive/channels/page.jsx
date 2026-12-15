@@ -37,8 +37,15 @@ export default function ArchiveChannelsPage() {
   const isEmpty = !loading && !errorMessage && rows.length === 0;
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const digits = needle.replace(/\D/g, '');
     return rows.filter(
-      row => !needle || [row.name, row.phone, row.fees].join('\n').toLowerCase().includes(needle)
+      row =>
+        !needle ||
+        [row.name, row.phone, row.fees].join('\n').toLowerCase().includes(needle) ||
+        (digits.length >= 3 &&
+          String(row.phone || '')
+            .replace(/\D/g, '')
+            .includes(digits))
     );
   }, [rows, query]);
 
@@ -64,7 +71,7 @@ export default function ArchiveChannelsPage() {
         title="주문채널·연락처"
         sub={isEmpty ? '등록된 자료가 없습니다' : `${rows.length}건`}
         actions={
-          canEdit && !isEmpty ? (
+          canEdit && !errorMessage ? (
             <button className="btn primary" onClick={() => setForm(EMPTY_FORM)}>
               추가
             </button>

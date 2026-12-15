@@ -20,9 +20,10 @@ export function ModalFrame({
   zIndex = 200,
   padding = '22px 26px',
   maxHeight = '92vh',
+  canClose = null,
   children,
 }) {
-  const { containerRef, isClosing, close: handleClose } = useModalShell(onClose);
+  const { containerRef, isClosing, close: handleClose } = useModalShell(onClose, { canClose });
   const modalStyle = normalizeModalFrameStyle({ width, zIndex, padding, maxHeight });
 
   return createPortal(

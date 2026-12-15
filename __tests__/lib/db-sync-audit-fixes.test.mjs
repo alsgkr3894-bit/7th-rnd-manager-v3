@@ -93,7 +93,7 @@ describe('브랜드 전환', () => {
     const src = read('hooks/useAppBrands.js');
     expect(src).toContain('await drainServerStoreSyncQueue()');
     expect(src.indexOf('await drainServerStoreSyncQueue()')).toBeLessThan(
-      src.indexOf('if (!setActiveBrandId(c.id)) return;')
+      src.indexOf('if (!setActiveBrandId(c.id)) {')
     );
     expect(src).toContain(
       "event.key === 'v3:active-brand' && event.newValue && event.newValue !== loadedBrandId"

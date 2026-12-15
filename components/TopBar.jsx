@@ -163,12 +163,12 @@ export default function TopBar({
         onCompanyChange={onCompanyChange}
       />
 
-      <button className="search" onClick={onOpenPalette} aria-label="통합 검색 열기 (⌘K)">
+      <button className="search" onClick={onOpenPalette} aria-label="통합 검색 열기 (Ctrl+K)">
         <Icon.search aria-hidden="true" style={{ width: 16, height: 16 }} />
         <span className="search-placeholder" aria-hidden="true">
           메뉴, 재료, 보고서 검색
         </span>
-        <kbd aria-hidden="true">⌘K</kbd>
+        <kbd aria-hidden="true">Ctrl K</kbd>
       </button>
 
       <div className="topbar-actions">

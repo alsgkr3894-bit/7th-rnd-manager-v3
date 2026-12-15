@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { inspectSessionToken } from '@/lib/server/session-auth';
+import { safeNextPath } from '@/lib/auth/login-next';
 
 const PUBLIC_PATHS = ['/_next', '/favicon.ico', '/logo-', '/manifest.json', '/api/'];
 const COOKIE_NAME = 'v3:session';
@@ -16,9 +17,19 @@ function dropInvalidCookie(res: NextResponse, session: string) {
   return res;
 }
 
-function redirectTo(req: NextRequest, pathname: string) {
+function redirectToLogin(req: NextRequest) {
   const url = req.nextUrl.clone();
-  url.pathname = pathname;
+  const next = safeNextPath(req.nextUrl.pathname + req.nextUrl.search);
+  url.pathname = '/login';
+  url.search = next === '/' ? '' : `?next=${encodeURIComponent(next)}`;
+  return NextResponse.redirect(url);
+}
+
+function redirectAfterLogin(req: NextRequest) {
+  const url = req.nextUrl.clone();
+  const target = new URL(safeNextPath(req.nextUrl.searchParams.get('next')), url.origin);
+  url.pathname = target.pathname;
+  url.search = target.search;
   return NextResponse.redirect(url);
 }
 
@@ -41,11 +52,11 @@ export function proxy(req: NextRequest) {
   const session = sessionOf(req);
 
   if (pathname.startsWith('/login')) {
-    if (session === 'valid') return redirectTo(req, '/');
+    if (session === 'valid') return redirectAfterLogin(req);
     return dropInvalidCookie(NextResponse.next(), session);
   }
 
-  if (session !== 'valid') return dropInvalidCookie(redirectTo(req, '/login'), session);
+  if (session !== 'valid') return dropInvalidCookie(redirectToLogin(req), session);
 
   return NextResponse.next();
 }

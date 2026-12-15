@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { getProfile } from '@/lib/profile';
 import { clearLegacyAuthStorage, establishServerSession, getServerAuthStatus } from '@/lib/auth';
 import { PASSWORD_MIN_LENGTH, passwordProblem } from '@/lib/auth/password-policy';
+import { safeNextPath } from '@/lib/auth/login-next';
 import { PasswordField } from './PasswordField';
 import { PARENT_COMPANY } from '@/lib/companies';
 
@@ -67,7 +68,7 @@ function LoginForm() {
       }
       // 틀린 횟수와 잠금은 서버가 세고 안내 문장도 서버가 보낸다
       await establishServerSession(password, { remember, setupToken });
-      router.replace('/');
+      router.replace(safeNextPath(new URLSearchParams(window.location.search).get('next')));
     } catch (err) {
       setError(err?.message || '오류가 발생했습니다. 다시 시도해 주세요.');
     } finally {

@@ -19,6 +19,7 @@ import { AllSummaryLoadingSkeleton } from './components/AllSummaryLoadingSkeleto
 import { AllSummaryRecipeNotice } from './components/AllSummaryRecipeNotice';
 import { AllSummaryStats } from './components/AllSummaryStats';
 import { AllSummaryTable } from './components/AllSummaryTable';
+import { SearchBox } from '@/components/ui/SearchBox';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { KEYS } from '@/lib/note/keys';
 import {
@@ -30,6 +31,7 @@ const PAGE_SIZE = 60;
 
 export default function Page() {
   const [catFilter, setCatFilter] = useState('전체');
+  const [search, setSearch] = useState('');
   const fetchFn = useCallback(() => loadAllSummaryRows(), []);
   const { data: rawData, loading, error: dbErrorObj, reload } = useDBLoad(fetchFn);
 
@@ -43,7 +45,10 @@ export default function Page() {
   const initialLoading = loading && !rawData;
   const stats = useMemo(() => buildAllSummaryStats(rows, critPct), [rows, critPct]);
   const categories = useMemo(() => buildAllSummaryCategories(rows), [rows]);
-  const filtered = useMemo(() => filterAllSummaryRows(rows, catFilter), [rows, catFilter]);
+  const filtered = useMemo(
+    () => filterAllSummaryRows(rows, catFilter, search),
+    [rows, catFilter, search]
+  );
   const hasAnyData = rows.length > 0;
   const hasRecipeData = rows.some(row => row.hasCost);
   const { page, goTo, totalPages, paged, total } = usePagination(filtered, PAGE_SIZE);
@@ -82,6 +87,9 @@ export default function Page() {
           activeCategory={catFilter}
           onChange={setCatFilter}
         />
+      )}
+      {!initialLoading && hasAnyData && (
+        <SearchBox value={search} onChange={setSearch} placeholder="메뉴명·메뉴코드 검색" />
       )}
 
       {initialLoading && <AllSummaryLoadingSkeleton />}

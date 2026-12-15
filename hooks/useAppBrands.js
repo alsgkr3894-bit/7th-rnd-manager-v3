@@ -1,9 +1,10 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { showToast } from '@/components/Toast';
 import { BRAND_MASTER_EVENT, BRAND_MASTER_KEY, getVisibleBrands } from '@/lib/brand-master';
 import { getActiveBrand, getActiveBrandId, setActiveBrandId } from '@/lib/active-brand';
 import { COMPANIES } from '@/lib/companies';
-import { drainServerStoreSyncQueue } from '@/lib/db/server-sync';
+import { drainServerStoreSyncQueue, getPendingServerStoreSyncCount } from '@/lib/db/server-sync';
 import { confirmUnsavedLeave } from '@/lib/ui/unsaved-changes';
 
 const SSR_ACTIVE_COMPANY = COMPANIES.find(company => company.id === 'main') ||
@@ -88,10 +89,21 @@ export function useAppBrands() {
     return () => obs.disconnect();
   }, [activeCompany]);
 
+  const switchingRef = useRef(false);
+
   const handleCompanyChange = async c => {
-    if (!c || c.id === getActiveBrandId()) return;
+    if (!c || c.id === getActiveBrandId() || switchingRef.current) return;
     // 브랜드를 바꾸면 페이지가 새로고침되어 작성 중이던 내용이 사라진다 — 먼저 확인
     if (!confirmUnsavedLeave()) return;
+    switchingRef.current = true;
+    const pending = getPendingServerStoreSyncCount();
+    if (pending > 0) {
+      showToast(
+        `브랜드 전환 전에 서버로 보내는 중… (${pending.toLocaleString('ko-KR')}건)`,
+        'ok',
+        60000
+      );
+    }
     // 대기 중인 저장을 전환 전에 서버로 비운다 — 새로고침과 함께 메모리 큐가 사라져 마지막 저장이
     // 유실되던 문제(sendBeacon은 크기 제한이 있어 믿을 수 없다). 실패해도 전환은 막지 않는다.
     try {
@@ -99,7 +111,10 @@ export function useAppBrands() {
     } catch (error) {
       console.warn('[brand] 전환 전 동기화 실패:', error?.message || String(error));
     }
-    if (!setActiveBrandId(c.id)) return;
+    if (!setActiveBrandId(c.id)) {
+      switchingRef.current = false;
+      return;
+    }
     window.location.reload();
   };
 

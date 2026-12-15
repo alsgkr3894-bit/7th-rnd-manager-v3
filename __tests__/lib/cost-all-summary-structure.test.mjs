@@ -81,7 +81,7 @@ describe('cost all summary structure', () => {
     expect(pageSource).toContain('loadAllSummaryRows()');
     expect(pageSource).toContain('buildAllSummaryStats(rows, critPct)');
     expect(pageSource).toContain('buildAllSummaryCategories(rows)');
-    expect(pageSource).toContain('filterAllSummaryRows(rows, catFilter)');
+    expect(pageSource).toContain('filterAllSummaryRows(rows, catFilter, search)');
     expect(pageSource).toContain('<AllSummaryStats');
     expect(pageSource).toContain('<AllSummaryCategoryFilter');
     expect(pageSource).toContain('<AllSummaryLoadingSkeleton');
@@ -118,7 +118,7 @@ describe('cost all summary structure', () => {
     expect(tableSource).toContain('export function AllSummaryTable');
     expect(tableSource).toContain('function AllSummaryTableRow');
     expect(tableSource).toContain('<Pagination');
-    expect(tableSource).toContain('MENU_MASTER_ROUTE');
+    expect(tableSource).toContain("menuMasterHref(row.menuCode, 'recipe')");
     expect(tableSource).toContain('레시피 미등록');
     expect(loadingSource).toContain('export function AllSummaryLoadingSkeleton');
     expect(emptySource).toContain('export function AllSummaryEmptyState');

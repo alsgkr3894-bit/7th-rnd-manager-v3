@@ -1,6 +1,7 @@
 'use client';
 
 import { ModalFrame } from '@/components/ui/ModalFrame';
+import { confirmDiscardDraft } from '@/lib/ui/unsaved-changes';
 import { StickySaveBar } from '@/components/ui/StickySaveBar';
 import { NotePhotoSection } from '@/app/note/_NotePhotoSection';
 import { Field } from './_MarketFields';
@@ -14,13 +15,16 @@ export function MarketWriteModal({
   brandOptions,
   countryOptions,
   onUpdate: update,
+  dirty = false,
   onClose,
   onSave,
 }) {
+  const canClose = () => confirmDiscardDraft(dirty);
   return (
     <ModalFrame
       title={form.id ? '시장조사 수정' : '시장조사 작성'}
       onClose={onClose}
+      canClose={canClose}
       width="min(760px, 96vw)"
       zIndex={300}
     >
@@ -92,7 +96,7 @@ export function MarketWriteModal({
         />
 
         <StickySaveBar
-          onCancel={onClose}
+          onCancel={() => canClose() && onClose()}
           onSave={onSave}
           saving={saving}
           canSave={canEdit}

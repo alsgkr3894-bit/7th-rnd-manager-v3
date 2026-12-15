@@ -74,6 +74,15 @@ export function useBackupActions({
           'warn'
         );
       }
+      if (Array.isArray(data.failedStores) && data.failedStores.length > 0) {
+        showToast(
+          `일부 저장소를 읽지 못해 백업 파일에서 빠졌어요(${data.failedStores.length}개): ${data.failedStores
+            .map(item => item.store)
+            .join(', ')} — 다시 백업해 주세요.`,
+          'warn',
+          12000
+        );
+      }
     } catch (err) {
       console.error('[Backup] 실패');
       showToast('백업 중 오류가 발생했습니다.', 'error');

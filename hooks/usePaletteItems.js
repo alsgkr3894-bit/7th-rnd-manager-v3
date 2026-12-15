@@ -5,6 +5,7 @@ import { MENU_SALES_ANALYSIS_ROUTE } from '@/lib/sales/navigation';
 import { asDisplayText, asObjectArray, clampInteger } from '@/lib/ui/prop-guards';
 import { isRoleItemVisible } from '@/lib/navigation/role-visibility';
 import { menuMasterHref } from '@/lib/menu-master/links';
+import { NAV_SECTIONS } from '@/lib/menu';
 
 const CACHE_TTL = 30_000;
 let _cache = { notes: null, samples: null, ingredients: null, menus: null, at: 0 };
@@ -47,6 +48,23 @@ export const PALETTE_STATIC_ITEMS = [
   },
   { kind: 'nav', label: '공통 원가 관리', href: COST_COMMON_GROUPS_ROUTE, icon: 'doc' },
 ];
+
+const STATIC_MENU_HREFS = new Set(
+  PALETTE_STATIC_ITEMS.filter(item => item.kind === 'menu').map(item => item.href)
+);
+
+export const PALETTE_NAV_ITEMS = NAV_SECTIONS.flatMap(section =>
+  asObjectArray(section.groups).flatMap(group =>
+    asObjectArray(group.children)
+      .filter(child => child.href && !STATIC_MENU_HREFS.has(child.href))
+      .map(child => ({
+        kind: 'menu',
+        label: child.label,
+        href: child.href,
+        ...(child.requiresEdit ? { requiresEdit: true } : {}),
+      }))
+  )
+);
 
 const STAR_ICON = ['', '★', '★★', '★★★', '★★★★', '★★★★★'];
 const STATUS_ICON = {
@@ -193,6 +211,7 @@ export function usePaletteItems(open, { canEdit = false } = {}) {
 
   return [
     ...PALETTE_STATIC_ITEMS,
+    ...PALETTE_NAV_ITEMS,
     ...noteItems,
     ...sampleItems,
     ...ingredientItems,

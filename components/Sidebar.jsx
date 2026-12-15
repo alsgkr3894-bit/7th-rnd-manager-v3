@@ -128,6 +128,7 @@ export default function Sidebar({
   useEffect(() => {
     const handler = e => {
       if (e.key !== 'Escape') return;
+      if (!sidebarRef.current?.contains(document.activeElement)) return;
       setOpenIds(o => {
         const next = { ...o };
         let changed = false;

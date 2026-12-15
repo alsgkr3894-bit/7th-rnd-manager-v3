@@ -63,6 +63,7 @@ export function useMarginFilters({ rows, activePlatform, discount, warnPct, crit
       result = result.filter(
         r =>
           (r.menuName || '').toLowerCase().includes(q) ||
+          (r.menuCode || '').toLowerCase().includes(q) ||
           (r.menuCategory || '').toLowerCase().includes(q) ||
           (r.menuSubCategory || '').toLowerCase().includes(q) ||
           (r.menuSubCategoryCode || '').toLowerCase().includes(q)

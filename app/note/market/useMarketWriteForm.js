@@ -23,6 +23,7 @@ export function useMarketWriteForm({
   const [form, setForm] = useState(() => withToday());
   const [saving, setSaving] = useState(false);
   const [writing, setWriting] = useState(false);
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
     if (!editIdParam || !canEdit) return;
@@ -31,11 +32,13 @@ export function useMarketWriteForm({
     if (!target) return;
     appliedEditIdRef.current = editIdParam;
     setForm(withToday(target));
+    setDirty(false);
     setWriting(true);
   }, [editIdParam, rows, canEdit]);
 
   function update(field, value) {
     if (!canEdit) return;
+    setDirty(true);
     setForm(prev => ({ ...prev, [field]: value }));
   }
 
@@ -43,6 +46,7 @@ export function useMarketWriteForm({
     if (!canEdit) return;
     closeDetail();
     setForm(withToday(row || {}));
+    setDirty(false);
     setWriting(true);
   }
 
@@ -91,5 +95,5 @@ export function useMarketWriteForm({
     }
   }
 
-  return { form, saving, writing, update, startWrite, closeWrite, handleSave, handleDelete };
+  return { form, saving, writing, dirty, update, startWrite, closeWrite, handleSave, handleDelete };
 }

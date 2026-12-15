@@ -24,7 +24,8 @@ export const SHORTCUTS = [
   { key: 'G R', desc: '보고서로 이동' },
   { key: 'G I', desc: '식자재로 이동' },
   { key: 'G U', desc: '영양성분으로 이동' },
-  { key: 'G B', desc: '보고서로 이동' },
+  { key: 'G B', desc: '데이터 백업으로 이동' },
+  { key: 'G S', desc: '시스템 설정으로 이동' },
   { key: 'G J', desc: '제때로 이동' },
 ];
 

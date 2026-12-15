@@ -62,6 +62,7 @@ export default function PromoRecordsPage() {
   const [kindFilter, setKindFilter] = useState('전체');
   const [statusFilter, setStatusFilter] = useState('전체');
   const [form, setForm] = useState(null);
+  const [formDirty, setFormDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [detail, setDetail] = useState(null);
   const [lightbox, setLightbox] = useState(null);
@@ -87,9 +88,11 @@ export default function PromoRecordsPage() {
     if (!canEdit) return;
     setDetail(null);
     setForm({ ...EMPTY_FORM, ...(row || {}) });
+    setFormDirty(false);
   }
 
   function update(field, value) {
+    setFormDirty(true);
     setForm(prev => ({ ...prev, [field]: value }));
   }
 
@@ -288,6 +291,7 @@ export default function PromoRecordsPage() {
           form={form}
           brandOptions={brandOptions}
           saving={saving}
+          dirty={formDirty}
           onUpdate={update}
           onClose={() => setForm(null)}
           onSave={handleSave}
