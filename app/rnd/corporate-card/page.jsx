@@ -10,6 +10,7 @@ import { readSpreadsheetFile } from '@/lib/excel';
 import { UPLOAD_EXT, UPLOAD_MAX_MB } from '@/lib/upload-policy';
 import {
   buildCorporateCardMonthlySummary,
+  corporateCardMonthKey,
   downloadCorporateCardStatement,
   getCorporateCardEntries,
   importCorporateCardEntries,
@@ -126,7 +127,10 @@ export default function CorporateCardPage() {
 
   const monthlySummary = useMemo(() => buildCorporateCardMonthlySummary(rows), [rows]);
   const visibleRows = useMemo(
-    () => (selectedMonth === 'all' ? rows : rows.filter(row => row.yearMonth === selectedMonth)),
+    () =>
+      selectedMonth === 'all'
+        ? rows
+        : rows.filter(row => corporateCardMonthKey(row) === selectedMonth),
     [rows, selectedMonth]
   );
   const total = rows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);

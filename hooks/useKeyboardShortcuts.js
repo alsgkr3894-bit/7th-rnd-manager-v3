@@ -76,6 +76,11 @@ export function useKeyboardShortcuts({
       const active = document.activeElement;
       const tag = active?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'Escape') {
+        onCloseShortcuts();
+        onClosePalette();
+        return;
+      }
       // 모달/다이얼로그 내부에 포커스가 있으면 전역 단축키(n/d/g 등) 비활성화
       // — 편집 중 'n'으로 페이지 이탈해 미저장 폼이 소실되는 것 방지
       if (active?.closest?.('[role="dialog"], [contenteditable="true"]')) return;
@@ -106,10 +111,6 @@ export function useKeyboardShortcuts({
       }
 
       if (e.key === '?') onToggleShortcuts();
-      if (e.key === 'Escape') {
-        onCloseShortcuts();
-        onClosePalette();
-      }
     };
 
     window.addEventListener('keydown', handleKeyDown);

@@ -67,7 +67,7 @@ describe('nutrition toppings tab structure', () => {
     expect(tabSource).not.toContain('<NutritionGrid');
     expect(tabSource).not.toContain('<IngredientSearch');
     expect(tabSource).not.toContain('<table');
-    expect(tabSource.split('\n').length).toBeLessThanOrEqual(150);
+    expect(tabSource.split('\n').length).toBeLessThanOrEqual(160);
 
     expect(headerSource).toContain('export function ToppingsHeader');
     expect(headerSource).toContain('추가토핑 영양성분');

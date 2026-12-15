@@ -9,6 +9,7 @@ import { showToast } from '@/components/Toast';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { formatNumber } from '@/lib/format';
+import { formatLocalDateInput } from '@/lib/date/local-date';
 import { downloadBlob, openBlobInNewTab } from '@/lib/download';
 import { UPLOAD_EXT, UPLOAD_MAX_MB } from '@/lib/upload-policy';
 import {
@@ -41,7 +42,7 @@ export default function ArchiveDocumentsPage() {
   const shown = useMemo(
     () =>
       rows.filter(row => {
-        const date = row.docDate || row.createdAt.slice(0, 10);
+        const date = row.docDate || formatLocalDateInput(row.createdAt);
         return (
           (kindFilter === '전체' || (row.kind || '기타') === kindFilter) &&
           (!from || date >= from) &&
@@ -201,7 +202,7 @@ export default function ArchiveDocumentsPage() {
                         row.docDate || '-'
                       )}
                     </td>
-                    <td>{row.createdAt.slice(0, 10)}</td>
+                    <td>{formatLocalDateInput(row.createdAt)}</td>
                     <td>{formatNumber(Math.ceil(row.sizeBytes / 1024))}KB</td>
                     <td>
                       <button

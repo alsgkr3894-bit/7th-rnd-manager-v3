@@ -16,6 +16,11 @@ import { dbNameFor } from '@/lib/db/constants';
 import { MAIN_BRAND_ID, planBrandReset } from '@/lib/db/reset-plan';
 import { getActiveBrandId } from '@/lib/active-brand';
 import { clearHydrateJournal } from '@/lib/db/server-hydrate';
+import {
+  drainServerStoreSyncQueue,
+  getPendingServerStoreSyncCount,
+  retryServerStoreSyncNow,
+} from '@/lib/db/server-sync';
 import { getSetting, getSettingDefault, setSetting } from '@/lib/settings';
 import { Toggle } from '@/components/ui/Toggle';
 import { useDBLoad } from '@/hooks/useDBLoad';
@@ -135,6 +140,23 @@ export default function Page() {
     }
     setBusy(true);
     try {
+      retryServerStoreSyncNow();
+      try {
+        await drainServerStoreSyncQueue();
+      } catch (err) {
+        console.warn('[Recreate] 못 보낸 변경이 남음', err?.message);
+      }
+      const unsent = await getPendingServerStoreSyncCount();
+      if (
+        unsent > 0 &&
+        !window.confirm(
+          `서버에 아직 보내지 못한 변경이 ${unsent.toLocaleString('ko-KR')}건 있습니다.\n` +
+            'DB를 재생성하면 이 변경은 복구 파일에만 남고 서버에는 저장되지 않습니다.\n\n계속할까요?'
+        )
+      ) {
+        setBusy(false);
+        return;
+      }
       // 지워질 DB에 담긴 저장소를 먼저 내려받는다(공용 데이터는 7번가 DB에만 있다)
       const { stores: owned } = planBrandReset(ALL_STORES, getActiveBrandId());
       const recovery = await downloadRecoveryPoint(owned, 'DB재생성');
@@ -170,15 +192,26 @@ export default function Page() {
       const { stores, skippedShared } = planBrandReset(ALL_STORES, getActiveBrandId());
       const recovery = await downloadRecoveryPoint(stores, '전체초기화');
       if (!confirmRecoverySaved(recovery)) return;
+      const failedStores = [];
       for (const name of stores) {
         if (!hasStore(name)) continue;
         try {
           await clearStore(name);
         } catch (err) {
           console.warn(`[Reset] ${name} skip:`, err);
+          failedStores.push(name);
         }
       }
       reloadStats();
+      if (failedStores.length > 0) {
+        showToast(
+          `일부 저장소를 초기화하지 못했습니다(${failedStores.length}개): ${failedStores.join(', ')}` +
+            recoveryNote(recovery),
+          'warn',
+          12000
+        );
+        return;
+      }
       showToast(
         (skippedShared.length
           ? `이 브랜드의 데이터가 초기화되었습니다. 공유 데이터 ${skippedShared.length}개(노트·샘플·법인카드 등)는 7번가 데이터 보호를 위해 유지했습니다.`

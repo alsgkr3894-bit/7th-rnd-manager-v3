@@ -73,6 +73,7 @@ export default function HomePage() {
   const [todayStr, setTodayStr] = useState(INITIAL_TODAY_LABEL);
   const [greeting, setGreeting] = useState(INITIAL_GREETING);
   const quickResetTimer = useRef(null);
+  const quickSavingRef = useRef(false);
   const [widgetConfigOpen, setWidgetConfigOpen] = useState(false);
   // 확인 전인 "원가 상승 메뉴" 알림 — 단가 업로드/저장 직후 팝업에서 [확인]을 누르기 전까지 남는다
   const [priceRisePending, setPriceRisePending] = useState(null);
@@ -162,11 +163,12 @@ export default function HomePage() {
       return;
     }
     const text = quickNote.trim();
-    if (!text) return;
+    if (!text || quickSaved || quickSavingRef.current) return;
     if (text.length > 200) {
       showToast('빠른 메모는 200자 이내로 작성해주세요', 'warn');
       return;
     }
+    quickSavingRef.current = true;
     try {
       await addNote({
         title: text.slice(0, 30),
@@ -197,6 +199,8 @@ export default function HomePage() {
     } catch (err) {
       devError('[Home] 빠른 메모 저장 실패:', err);
       showToast('저장에 실패했습니다', 'error');
+    } finally {
+      quickSavingRef.current = false;
     }
   }
 

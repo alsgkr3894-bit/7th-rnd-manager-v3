@@ -196,3 +196,70 @@ describe('보고서·원가표 숫자', () => {
     expect(rows[0].costRate).toBeCloseTo(25);
   });
 });
+
+describe('기타·설정', () => {
+  test('법인카드 "날짜 없음" 월 버튼은 요약과 같은 월 키로 거른다', async () => {
+    const { corporateCardMonthKey } = await import('../../lib/rnd/corporate-card.js');
+    expect(corporateCardMonthKey({ yearMonth: '', usedAt: '' })).toBe('날짜 없음');
+    expect(corporateCardMonthKey({ yearMonth: '', usedAt: '2026-05-02' })).toBe('2026-05');
+    expect(read('app/rnd/corporate-card/page.jsx')).toContain(
+      'corporateCardMonthKey(row) === selectedMonth'
+    );
+  });
+
+  test('공문 파일명: 없는 날짜는 비우고, 괄호 앞 공백·4자리 연도도 읽는다', async () => {
+    const { parseArchiveDocumentName } = await import('../../lib/archive/document-store.js');
+    expect(parseArchiveDocumentName('공문(26-02-30) 제목.pdf')).toEqual({
+      kind: '공문',
+      docDate: '',
+    });
+    expect(parseArchiveDocumentName('공문 (26-04-10) 제목.pdf')).toEqual({
+      kind: '공문',
+      docDate: '2026-04-10',
+    });
+    expect(parseArchiveDocumentName('공문(2026-04-10) 제목.pdf')).toEqual({
+      kind: '공문',
+      docDate: '2026-04-10',
+    });
+  });
+
+  test('백업 권장 알림 id는 경과일이 바뀌어도 같아 보류가 유지된다', async () => {
+    const { buildBackupActions } = await import('../../lib/action-center/build.js');
+    const day8 = buildBackupActions({ backupReminder: { stale: true, daysSince: 8 } });
+    const day9 = buildBackupActions({ backupReminder: { stale: true, daysSince: 9 } });
+    expect(day8[0].id).toBe(day9[0].id);
+  });
+
+  test('복원 시 서버 전송 문제는 브라우저 설정 복원을 막지 않고 "DB 재생성" 안내도 띄우지 않는다', () => {
+    expect(read('lib/db/backup.js')).toContain("e.store !== 'server_store_sync'");
+    expect(read('app/settings/restore/page.jsx')).toContain(
+      "[SHARED_SKIP_STORE, '__legacy_skipped__', 'server_store_sync'].includes(e?.store)"
+    );
+  });
+
+  test('DB 재생성은 먼저 못 보낸 변경을 보내 보고, 남으면 건수를 묻는다. 전체 초기화 실패 저장소를 알린다', () => {
+    const system = read('app/settings/system/page.jsx');
+    expect(system).toContain('const unsent = await getPendingServerStoreSyncCount();');
+    expect(system).toContain('failedStores.push(name);');
+  });
+
+  test('서버에서 불러오기·홈 빠른 메모는 중복 실행을 막는다', () => {
+    expect(read('app/settings/sync/page.jsx')).toContain('hydrateLockRef.current = true;');
+    expect(read('app/page.jsx')).toContain(
+      'if (!text || quickSaved || quickSavingRef.current) return;'
+    );
+  });
+
+  test('DateInput은 부모 값(value)을 기준으로 되돌린다', () => {
+    const source = read('components/DateInput.jsx');
+    expect(source).not.toContain('committed.current');
+    expect(source).toContain('if (draft !== current) setDraft(current);');
+  });
+
+  test('단축키 도움말 창 안에서도 Esc로 닫힌다', () => {
+    const source = read('hooks/useKeyboardShortcuts.js');
+    expect(source.indexOf("if (e.key === 'Escape')")).toBeLessThan(
+      source.indexOf('active?.closest?.(\'[role="dialog"]')
+    );
+  });
+});

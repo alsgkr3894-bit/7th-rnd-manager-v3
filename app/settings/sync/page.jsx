@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { showToast } from '@/components/Toast';
 import { getActiveBrandId } from '@/lib/active-brand';
@@ -44,6 +44,7 @@ export default function ServerSyncPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [running, setRunning] = useState(false);
+  const hydrateLockRef = useRef(false);
   const [progress, setProgress] = useState(null);
   const [journal, setJournal] = useState(null);
   const [deadLetters, setDeadLetters] = useState([]);
@@ -143,7 +144,16 @@ export default function ServerSyncPage() {
   }
 
   async function handleHydrate() {
-    if (running) return;
+    if (running || hydrateLockRef.current) return;
+    hydrateLockRef.current = true;
+    try {
+      await runHydrate();
+    } finally {
+      hydrateLockRef.current = false;
+    }
+  }
+
+  async function runHydrate() {
     // 운영 PC에서 실행하면 서버의 낡은 상태로 로컬 원본을 덮어쓸 수 있다.
     if (!isReadonly) {
       const unsent = await sendPendingChanges();

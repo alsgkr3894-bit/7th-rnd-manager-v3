@@ -92,7 +92,12 @@ export function TabToppings({ toppings, ingredients, menuMasters, onRefresh, can
     const name = asDisplayText(topping.toppingName, '추가토핑');
     const ok = await showConfirm({ message: `'${name}' 추가토핑을 삭제할까요?`, danger: true });
     if (!ok) return;
-    await deleteTopping(topping.id);
+    try {
+      await deleteTopping(topping.id);
+    } catch (err) {
+      showToast('삭제 실패: ' + (err?.message || String(err)), 'error');
+      return;
+    }
     showToast('삭제 완료', 'ok');
     refresh();
   };

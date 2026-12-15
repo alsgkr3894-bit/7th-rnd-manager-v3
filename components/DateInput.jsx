@@ -48,17 +48,13 @@ export function DateInput({
 }) {
   const current = value || '';
   const [draft, setDraft] = useState(current);
-  const committed = useRef(current);
   const inputRef = useRef(null);
   const pickerRef = useRef(null);
   const caretDigits = useRef(null);
   const { layout, rest: inputStyle } = splitStyle(style);
 
   useEffect(() => {
-    if (current !== committed.current) {
-      committed.current = current;
-      setDraft(current);
-    }
+    setDraft(current);
   }, [current]);
 
   useLayoutEffect(() => {
@@ -69,7 +65,6 @@ export function DateInput({
   }, [draft]);
 
   function commit(next) {
-    committed.current = next;
     onChange?.({ target: { value: next, name }, currentTarget: { value: next, name } });
   }
 
@@ -80,15 +75,15 @@ export function DateInput({
     const next = formatDateDigits(raw);
     setDraft(next);
     if (next === '') {
-      if (committed.current !== '') commit('');
-    } else if (isValidIsoDate(next) && next !== committed.current) {
+      if (current !== '') commit('');
+    } else if (isValidIsoDate(next) && next !== current) {
       commit(next);
     }
   }
 
   function handleBlur(event) {
     // 덜 친 날짜는 마지막으로 확정된 값으로 되돌린다
-    if (draft !== committed.current) setDraft(committed.current);
+    if (draft !== current) setDraft(current);
     onBlur?.(event);
   }
 

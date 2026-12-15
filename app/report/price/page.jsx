@@ -49,7 +49,6 @@ export default function Page() {
     if (draft.opts) setOpts(o => ({ ...o, ...draft.opts }));
   });
 
-  // 월마감 패키지에서 `?year&month`로 들어오면 그 달 1일~말일 기간으로 연다
   useEffect(() => {
     const range = monthRangeFromQuery(window.location.search);
     if (!range) return;

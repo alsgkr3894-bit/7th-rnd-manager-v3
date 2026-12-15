@@ -171,8 +171,11 @@ export default function Page() {
       });
       const { imported, skipped, errors } = result || {};
       const restoreErrors = Array.isArray(errors) ? errors : [];
-      const realErrors = restoreErrors.filter(e => e?.store !== SHARED_SKIP_STORE);
+      const realErrors = restoreErrors.filter(
+        e => ![SHARED_SKIP_STORE, '__legacy_skipped__', 'server_store_sync'].includes(e?.store)
+      );
       const sharedSkip = restoreErrors.find(e => e?.store === SHARED_SKIP_STORE);
+      const serverSyncErrors = restoreErrors.filter(e => e?.store === 'server_store_sync');
 
       if (realErrors.length > 0) {
         const partial = realErrors.find(e => e?.store === '__partial__');
@@ -193,6 +196,15 @@ export default function Page() {
         console.warn('[Restore] 일부 실패:', restoreErrors);
       } else if (sharedSkip) {
         showToast(sharedSkip.error, 'ok', 7000);
+      }
+      if (realErrors.length === 0 && serverSyncErrors.length > 0) {
+        showToast(
+          `이 브라우저에는 복원됐지만 서버 저장에 문제가 있습니다 — ${serverSyncErrors
+            .map(e => e.error)
+            .join(' / ')}`,
+          'warn',
+          9000
+        );
       }
 
       // 건강검사의 행 수는 작업 로그가 행을 더하기 전에 센다
