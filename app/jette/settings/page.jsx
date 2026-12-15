@@ -17,6 +17,7 @@ import {
 
 export default function Page() {
   const [ready, setReady] = useState(false);
+  const [thresholdDraft, setThresholdDraft] = useState(null);
   const mountedRef = useMounted();
   const [settings, setSettings] = useLocalStorage(
     JETTE_SETTINGS_KEY,
@@ -114,9 +115,15 @@ export default function Page() {
               min={1}
               max={50}
               step={1}
-              value={settings.priceAlertThreshold}
-              onChange={e => {
-                update('priceAlertThreshold', normalizePriceAlertThreshold(e.target.value));
+              value={thresholdDraft ?? settings.priceAlertThreshold}
+              onChange={e => setThresholdDraft(e.target.value)}
+              onBlur={() => {
+                if (thresholdDraft == null) return;
+                update('priceAlertThreshold', normalizePriceAlertThreshold(thresholdDraft));
+                setThresholdDraft(null);
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter') e.currentTarget.blur();
               }}
               style={{
                 width: 60,

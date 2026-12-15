@@ -12,6 +12,7 @@ import { buildPriceTrend, formatMonth } from '@/lib/archive/price-trend';
 import { PIZZA_SERIES, SIDE_SERIES } from '@/lib/archive/pizza-price-seed';
 import { importSidePricesFromMaster } from '@/lib/archive/price-trend-sync';
 import { getAllMenuMaster } from '@/lib/menu-master/store';
+import { formatLocalDateInput } from '@/lib/date/local-date';
 import {
   addPriceMenu,
   addPricePeriod,
@@ -31,6 +32,8 @@ const FOOTNOTES = {
 const SERIES_LABELS = { [PIZZA_SERIES]: '피자', [SIDE_SERIES]: '사이드' };
 const EMPTY_MENU = { groupName: '', menuName: '', isBase: false };
 
+const EMPTY_TREND_DATA = { menus: [], points: [] };
+
 function errorText(error) {
   return error?.message || '알 수 없는 오류';
 }
@@ -40,12 +43,17 @@ export default function PizzaPriceTrendPage() {
   const canEdit = ready && isAdmin;
   const [series, setSeries] = useState(PIZZA_SERIES);
   const label = SERIES_LABELS[series];
-  const { data, loading, errorMessage, reload } = useDBLoad(() => loadPriceTrendData(series), {
-    initialData: { menus: [], points: [] },
+  const {
+    data: loaded,
+    loading,
+    errorMessage,
+    reload,
+  } = useDBLoad(async () => ({ ...(await loadPriceTrendData(series)), series }), {
+    initialData: EMPTY_TREND_DATA,
     deps: [series],
-    keepDataOnReload: false,
     onError: err => console.warn('[pizza-price] load failed:', err),
   });
+  const data = loaded.series === series ? loaded : EMPTY_TREND_DATA;
   const [editing, setEditing] = useState(false);
   const [newMonth, setNewMonth] = useState('');
   const [newMenu, setNewMenu] = useState(EMPTY_MENU);
@@ -103,7 +111,7 @@ export default function PizzaPriceTrendPage() {
           isEmpty
             ? '등록된 자료가 없습니다'
             : `메뉴 ${data.menus.length}개 · 가격 시점 ${trend.months.length}개${
-                trend.updatedAt ? ` · 마지막 수정 ${trend.updatedAt.slice(0, 10)}` : ''
+                trend.updatedAt ? ` · 마지막 수정 ${formatLocalDateInput(trend.updatedAt)}` : ''
               }`
         }
         actions={
@@ -239,7 +247,7 @@ export default function PizzaPriceTrendPage() {
                   disabled={busy || !newMenu.groupName.trim() || !newMenu.menuName.trim()}
                   onClick={() =>
                     run(() => addPriceMenu({ ...newMenu, series }), '메뉴를 추가했습니다').then(
-                      () => setNewMenu(EMPTY_MENU)
+                      ok => ok && setNewMenu(EMPTY_MENU)
                     )
                   }
                 >

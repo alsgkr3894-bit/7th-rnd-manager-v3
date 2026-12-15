@@ -218,7 +218,7 @@ const ALLOWED_SILENT_CATCHES = [
   },
   {
     file: 'lib/price/use-price-upload.js',
-    snippets: ['logPriceChangeToWorkLog()'],
+    snippets: ['logPriceChangeToWorkLog(updateDate)'],
     reason: 'price/cost change summary work log is best-effort after upload succeeds',
   },
   {

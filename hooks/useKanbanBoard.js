@@ -205,6 +205,10 @@ export function useKanbanBoard({ canEdit = false } = {}) {
         newCol.splice(Math.min(beforeIdx, newCol.length), 0, note);
         const targetOrder = Math.min(beforeIdx, newCol.length - 1) * 10;
         await updateNoteChainStatus(note.id, status, { boardOrder: targetOrder });
+        const card = boardNotes.find(n => String(n.id) === String(note.id));
+        for (const id of new Set(card?._kanbanGroupIds || [])) {
+          if (String(id) !== String(note.id)) await updateNoteChainStatus(id, status);
+        }
         const siblingUpdates = newCol
           .filter(n => n.id !== note.id)
           .map((n, i) => ({

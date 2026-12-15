@@ -50,9 +50,10 @@ export function TabEdge({ edges, edgeMap, rawMap, menus, onRefresh, onOpenBase }
 
   const existing = safeEdgeMap[selCode];
 
+  const existingSig = existing ? JSON.stringify(existing) : '';
   useEffect(() => {
-    setForm(existing ? { ...existing } : {});
-  }, [selCode, existing]);
+    setForm(existingSig ? JSON.parse(existingSig) : {});
+  }, [selCode, existingSig]);
 
   const setField = (k, v) => setForm(f => ({ ...f, [k]: v }));
 

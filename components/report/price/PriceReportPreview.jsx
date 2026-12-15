@@ -269,7 +269,7 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
                           className="num right"
                           style={{ fontWeight: 700, color: STATUS_COLOR[status] }}
                         >
-                          {isSpecial
+                          {isSpecial || change.changeRate == null
                             ? STATUS_MARK[status]
                             : `${STATUS_MARK[status] || ''} ${Math.abs(pct).toFixed(1)}%`}
                         </td>

@@ -48,7 +48,9 @@ beforeEach(async () => {
     createElement: () => {
       const canvas = {
         getContext: () =>
-          'context' in canvasBehaviour ? canvasBehaviour.context : { drawImage: () => {} },
+          'context' in canvasBehaviour
+            ? canvasBehaviour.context
+            : { drawImage: () => {}, fillRect: () => {} },
         toDataURL: () => {
           if (canvasBehaviour.throws) throw new Error('canvas 실패');
           return (

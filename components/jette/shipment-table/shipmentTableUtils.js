@@ -55,7 +55,10 @@ export function filterAndSortShipmentRows({
 
 export function getShipmentRowValues(row) {
   const safeRow = normalizeManagedProductRecord(row);
-  const priceNumber = Number(safeRow.priceWithTax);
+  const priceNumber =
+    safeRow.priceWithTax == null || safeRow.priceWithTax === ''
+      ? null
+      : Number(safeRow.priceWithTax);
 
   return {
     productCode: asDisplayText(safeRow.productCode, '-'),

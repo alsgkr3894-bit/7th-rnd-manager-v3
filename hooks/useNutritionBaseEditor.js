@@ -52,10 +52,11 @@ export function useNutritionBaseEditor({ safeRawMap, refresh, canEdit = false })
     };
   }, []);
 
+  const existingSig = existing ? JSON.stringify(existing) : '';
+  const selMenuCode = selMenu?.menuCode;
   useEffect(() => {
-    if (existing) setForm({ ...existing });
-    else setForm({});
-  }, [existing, selMenu, selCrust]);
+    setForm(existingSig ? JSON.parse(existingSig) : {});
+  }, [existingSig, selMenuCode, selCrust]);
 
   const setField = (k, v) => setForm(f => ({ ...f, [k]: v }));
 

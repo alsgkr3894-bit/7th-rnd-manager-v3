@@ -227,3 +227,26 @@ describe('upsertMenuMaster — 이름/카테고리만 바뀐 경우 연결 store
     expect(result.cascadedIdentity).toBeNull();
   });
 });
+
+describe('upsertMenuMaster — 코드 변경 시 코드를 값으로 든 곳도 옮긴다', () => {
+  beforeEach(() => {
+    stores = {
+      menu_master: [
+        { id: 1, menuCode: 'X-SD-001', menuName: '치즈볼', category: '사이드' },
+        { id: 2, menuCode: 'X-SD-009', menuName: '치즈볼(매장)', outputMenuCode: 'X-SD-001' },
+      ],
+      nutrition_menu_ref: [{ id: 10, menuCode: 'X-SD-001', menuName: '치즈볼' }],
+      nutrition_pizza_composition: [{ id: 50, menuCode: 'X-PZ-100', baseMenuCode: 'X-SD-001' }],
+      nutrition_set_composition: [
+        { id: 60, setCode: 'X-ST-001', slots: [{ label: '사이드', menuCodes: ['X-SD-001'] }] },
+      ],
+    };
+  });
+
+  test('세트 슬롯·피자 구성·출력 대표 코드가 새 코드를 가리킨다', async () => {
+    await upsertMenuMaster({ id: 1, menuCode: 'X-SD-002', menuName: '치즈볼', category: '사이드' });
+    expect(stores.nutrition_set_composition[0].slots[0].menuCodes).toEqual(['X-SD-002']);
+    expect(stores.nutrition_pizza_composition[0].baseMenuCode).toBe('X-SD-002');
+    expect(stores.menu_master.find(r => r.id === 2).outputMenuCode).toBe('X-SD-002');
+  });
+});

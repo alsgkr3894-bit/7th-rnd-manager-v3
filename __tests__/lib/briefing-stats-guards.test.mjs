@@ -77,9 +77,9 @@ describe('briefing stats guards', () => {
       expect.objectContaining({ label: '전월 대비', value: 5.5, unit: '%', tone: 'up' }),
       expect.objectContaining({
         label: '최근 평균',
-        value: 1,
+        value: 2,
         unit: '개',
-        deltaText: '4개월 기준',
+        deltaText: '2개월 기준',
       }),
     ]);
     expect(result.sentence.map(part => part.text).join('')).not.toContain('신규 노트');

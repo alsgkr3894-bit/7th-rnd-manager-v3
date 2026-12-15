@@ -1,5 +1,31 @@
 'use client';
 
+import { useState } from 'react';
+
+function PctInput({ value, onCommit, style }) {
+  const [draft, setDraft] = useState(null);
+  function commit() {
+    if (draft == null) return;
+    const num = parseFloat(draft);
+    if (Number.isFinite(num)) onCommit(Math.max(0, Math.min(100, num)));
+    setDraft(null);
+  }
+  return (
+    <input
+      type="number"
+      min={0}
+      max={100}
+      value={draft ?? value}
+      onChange={e => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={e => {
+        if (e.key === 'Enter') e.currentTarget.blur();
+      }}
+      style={style}
+    />
+  );
+}
+
 export function MarginCostThresholdBar({
   warnPct,
   setWarnPct,
@@ -24,12 +50,9 @@ export function MarginCostThresholdBar({
       <span style={{ fontWeight: 700 }}>원가율 경고선</span>
       <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         경고 ≥
-        <input
-          type="number"
-          min={0}
-          max={100}
+        <PctInput
           value={warnPct}
-          onChange={e => setWarnPct(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
+          onCommit={setWarnPct}
           style={{
             width: 56,
             minHeight: 32,
@@ -44,12 +67,9 @@ export function MarginCostThresholdBar({
       </label>
       <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         비상 ≥
-        <input
-          type="number"
-          min={0}
-          max={100}
+        <PctInput
           value={critPct}
-          onChange={e => setCritPct(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
+          onCommit={setCritPct}
           style={{
             width: 56,
             minHeight: 32,

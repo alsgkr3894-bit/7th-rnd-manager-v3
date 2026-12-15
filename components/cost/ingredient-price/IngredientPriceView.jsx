@@ -9,6 +9,7 @@ import { useIngredientPriceFilters } from '@/hooks/useIngredientPriceFilters';
 import { useIngredientPriceData } from '@/hooks/useIngredientPriceData';
 import { IngredientPriceSkeleton } from '@/components/ui/Skeleton';
 import { useCostManageTable } from '@/components/cost/manage/table-utils';
+import { isDeletableIngredientRow } from '@/components/ingredient/manage-row/manageRowUtils';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import {
   IngredientPriceEmbeddedActions,
@@ -109,8 +110,17 @@ export function IngredientPriceView({ embedded = false }) {
 
   async function handleSelectedDelete() {
     if (isViewer) return;
-    const ids = Array.from(priceTable.selected);
-    if (ids.length === 0) return;
+    const selectedIds = Array.from(priceTable.selected);
+    if (selectedIds.length === 0) return;
+    const deletableIds = new Set(
+      filtered.filter(r => !r.productCode && isDeletableIngredientRow(r.meta)).map(r => r.meta.id)
+    );
+    const ids = selectedIds.filter(id => deletableIds.has(id));
+    const linkedCount = selectedIds.length - ids.length;
+    if (ids.length === 0) {
+      showToast('제때 연동 식자재는 삭제할 수 없어요 — 단종 처리를 사용하세요', 'warn');
+      return;
+    }
     try {
       const { removed, failures } = await bulkDeleteIngredients(ids);
       if (removed.length > 0) priceTable.clearSelection();
@@ -118,7 +128,8 @@ export function IngredientPriceView({ embedded = false }) {
         const prefix = removed.length > 0 ? `${removed.length}개 삭제, ` : '';
         showToast(`${prefix}${failures.length}개 삭제 실패`, 'error');
       } else {
-        showToast(`${removed.length}개 삭제 완료`, 'ok');
+        const linkedNote = linkedCount > 0 ? ` (제때 연동 ${linkedCount}개는 삭제하지 않음)` : '';
+        showToast(`${removed.length}개 삭제 완료${linkedNote}`, 'ok');
       }
       await load();
     } catch (err) {

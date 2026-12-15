@@ -115,3 +115,22 @@ describe('nutrition topping import', () => {
     });
   });
 });
+
+describe('추가토핑 가져오기 — 4차 점검', () => {
+  test('파일 안 같은 토핑 두 줄은 뒤 줄을 기본 선택하지 않는다', async () => {
+    const { buildToppingImportRows } = await import('@/lib/nutrition/values/topping-import');
+    const rows = buildToppingImportRows({
+      rawRows: [{ toppingName: '치즈 80g' }, { toppingName: '치즈 80g' }],
+    });
+    expect(rows.map(r => r.include)).toEqual([true, false]);
+  });
+
+  test('이름으로 찾은 기존 토핑은 파일의 다른 코드 대신 기존 코드를 유지한다', async () => {
+    const { buildToppingImportRows } = await import('@/lib/nutrition/values/topping-import');
+    const [row] = buildToppingImportRows({
+      rawRows: [{ toppingName: '치즈 80g', toppingCode: 'T-CHZ-001' }],
+      toppings: [{ id: 5, toppingCode: 'TOP-1', toppingName: '치즈 80g' }],
+    });
+    expect(row).toMatchObject({ existingId: 5, toppingCode: 'TOP-1' });
+  });
+});

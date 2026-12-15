@@ -30,6 +30,11 @@ jest.unstable_mockModule('@/lib/db', () => ({
 
 jest.unstable_mockModule('@/lib/menu-master/recipe-summary', () => ({
   loadLatestUnitPriceMap: async () => state.unitPriceMap,
+  summarizeMenuEdge: () => null,
+}));
+
+jest.unstable_mockModule('@/lib/cost/edge-dough', () => ({
+  getAllEdges: async () => [],
 }));
 
 jest.unstable_mockModule('@/lib/cost/recipe-groups/store', () => ({
@@ -177,5 +182,28 @@ describe('ingredient impact preview', () => {
     expect(result.oldUnitPrice).toBeNull();
     expect(result.newUnitPrice).toBe(12);
     expect(getAllMenuRecipes).not.toHaveBeenCalled();
+  });
+});
+
+describe('ingredient impact — 코드 없는 옛 구성품', () => {
+  test('이름으로 연결된 옛 구성품도 영향 메뉴로 잡고 새 단가로 계산한다', async () => {
+    state.unitPriceMap = new Map([['CHEESE', { ingredientName: '모짜렐라', unitPrice: 10 }]]);
+    state.recipes = [
+      {
+        menuCode: 'PZ-009',
+        components: [{ ingredientName: '모짜렐라', quantity: 100, unitPrice: 10 }],
+      },
+    ];
+    state.prices = [{ menuCode: 'PZ-009', price: 10000 }];
+    state.menus = [{ menuCode: 'PZ-009', menuName: '옛 피자' }];
+
+    const result = await computeIngredientPriceImpact('CHEESE', 10000, 20000, {
+      oldBaseQuantity: 1000,
+      newBaseQuantity: 1000,
+    });
+
+    expect(result.totalAffected).toBe(1);
+    expect(result.affectedMenus[0].oldCostRate).toBeCloseTo(10);
+    expect(result.affectedMenus[0].newCostRate).toBeCloseTo(20);
   });
 });

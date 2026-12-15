@@ -8,6 +8,7 @@ import { showToast } from '@/components/Toast';
 import { PizzaSizeTable } from '@/components/archive/PizzaSizeTable';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
+import { formatLocalDateInput } from '@/lib/date/local-date';
 import {
   addPizzaSizeBrand,
   importPizzaSizeSeed,
@@ -60,7 +61,7 @@ export default function PizzaSizePage() {
         sub={
           isEmpty
             ? '등록된 자료가 없습니다'
-            : `브랜드 ${rows.length}곳${updatedAt ? ` · 마지막 수정 ${updatedAt.slice(0, 10)}` : ''}`
+            : `브랜드 ${rows.length}곳${updatedAt ? ` · 마지막 수정 ${formatLocalDateInput(updatedAt)}` : ''}`
         }
         actions={
           canEdit && rows.length > 0 ? (

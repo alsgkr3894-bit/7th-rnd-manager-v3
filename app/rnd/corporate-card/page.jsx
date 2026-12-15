@@ -74,8 +74,13 @@ export default function CorporateCardPage() {
     try {
       const parsed = await readSpreadsheetFile(file);
       const result = parseCorporateCardRows(parsed);
-      if (result.entries.length === 0) {
-        showToast('업로드할 법인카드 내역을 찾지 못했습니다', 'warn');
+      if (result.entries.length === 0 || !result.columns.usedAt) {
+        showToast(
+          result.columns.usedAt
+            ? '업로드할 법인카드 내역을 찾지 못했습니다'
+            : '날짜 열(사용일·이용일자 등)을 찾지 못해 올리지 않았습니다',
+          'warn'
+        );
         setLastImport({
           fileName: file.name,
           inserted: 0,

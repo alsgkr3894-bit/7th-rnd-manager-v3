@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { showToast } from '@/components/Toast';
@@ -65,12 +65,17 @@ export default function LoginInfoPage() {
     setForm(prev => ({ ...prev, [key]: value }));
   }
 
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+
   async function handleSave() {
-    if (!canEdit) return;
+    if (!canEdit || savingRef.current) return;
     if (!form.siteName.trim() || !form.loginId.trim()) {
       showToast('사이트명과 로그인 아이디를 입력하세요', 'warn');
       return;
     }
+    savingRef.current = true;
+    setSaving(true);
     try {
       await saveLoginCredential(form);
       setForm(EMPTY_FORM);
@@ -79,6 +84,9 @@ export default function LoginInfoPage() {
     } catch (err) {
       console.error('[login-info] save failed');
       showToast('저장 중 오류가 발생했습니다', 'error');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   }
 
@@ -182,7 +190,7 @@ export default function LoginInfoPage() {
               disabled={!canEdit}
               style={{ marginTop: 10, minHeight: 64, resize: 'vertical' }}
             />
-            <button className="btn primary" onClick={handleSave} disabled={!canEdit}>
+            <button className="btn primary" onClick={handleSave} disabled={!canEdit || saving}>
               로그인정보 저장
             </button>
           </section>

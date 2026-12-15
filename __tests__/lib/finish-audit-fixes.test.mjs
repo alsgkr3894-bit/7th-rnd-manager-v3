@@ -464,3 +464,105 @@ describe('12-15 깊은 점검 수정', () => {
     expect(read('lib/rnd/corporate-card.js')).toContain('(오전|오후|AM|PM)');
   });
 });
+
+describe('12-15 4차 점검 수정', () => {
+  test('이전 가격이 0원이면 변동률을 0%로 만들지 않고 비워 두고, 알림 대상으로 본다', async () => {
+    const { comparePriceLists } = await import('../../lib/price/compare.js');
+    const { isPriceChangeAlert } = await import('../../lib/jette/settings.js');
+    const [row] = comparePriceLists(
+      [{ productCode: 'A1', productName: '가', price: 0 }],
+      [{ productCode: 'A1', productName: '가', price: 5000 }]
+    );
+    expect(row.changeStatus).toBe('인상');
+    expect(row.changeRate).toBeNull();
+    expect(isPriceChangeAlert(row, 10)).toBe(true);
+  });
+
+  test('선거일은 공휴일로 본다', async () => {
+    const { isKrHoliday } = await import('../../lib/note/kr-holidays.js');
+    expect(isKrHoliday('2026-06-03')).toBe(true);
+    expect(isKrHoliday('2028-04-12')).toBe(true);
+  });
+
+  test('최근 평균은 판매량이 없는 달을 빼고 낸다', () => {
+    expect(read('lib/stats/briefing-stats.js')).toContain('Number.isFinite(value) && value > 0');
+  });
+});
+
+describe('12-15 4차 점검 — 업로드·연결', () => {
+  test('법인카드: 이용일자 열을 날짜로 읽고, 합계 행은 빼고, ₩ 대신 \\ 금액도 읽는다', async () => {
+    const { parseCorporateCardRows } = await import('../../lib/rnd/corporate-card.js');
+    const parsed = parseCorporateCardRows(
+      ['No', '이용일자', '가맹점명', '이용금액'],
+      [
+        { No: '1', 이용일자: '2026-12-01', 가맹점명: '마트', 이용금액: '\\12,000' },
+        { No: '합계', 이용일자: '', 가맹점명: '', 이용금액: '12,000' },
+      ]
+    );
+    expect(parsed.columns.usedAt).toBe('이용일자');
+    expect(parsed.entries).toHaveLength(1);
+    expect(parsed.entries[0]).toMatchObject({ usedAt: '2026-12-01', amount: 12000 });
+  });
+
+  test('법인카드: 적요·계정을 채운 뒤 다시 올려도 같은 행으로 본다', async () => {
+    const { planCorporateCardImport } = await import('../../lib/rnd/corporate-card.js');
+    const existing = [{ usedAt: '2026-12-01', vendor: '마트', amount: 12000, vat: 0, memo: '' }];
+    const incoming = [
+      {
+        usedAt: '2026-12-01',
+        vendor: '마트',
+        amount: 12000,
+        vat: 0,
+        memo: '시식',
+        category: '개발비',
+      },
+    ];
+    expect(planCorporateCardImport(existing, incoming)).toMatchObject({ skipped: 1 });
+  });
+
+  test('판매가 업로드: 같은 메뉴코드 두 줄·음수 판매가는 오류로 막는다', async () => {
+    const { parseMenuPriceRows } = await import('../../lib/cost/menu-price/parse.js');
+    const result = parseMenuPriceRows(
+      ['메뉴코드', '메뉴명', '판매가'],
+      [
+        { 메뉴코드: 'A-1', 메뉴명: '가', 판매가: '1000' },
+        { 메뉴코드: 'A-1', 메뉴명: '나', 판매가: '2000' },
+        { 메뉴코드: 'A-2', 메뉴명: '다', 판매가: '-500' },
+      ]
+    );
+    expect(result.success).toHaveLength(1);
+    expect(result.failed.map(f => f.reason)).toEqual([
+      '메뉴코드 중복 (1행과 같음)',
+      '판매가가 0보다 작음',
+    ]);
+  });
+
+  test('인쇄 창 자동 인쇄 스크립트는 실제 </script>로 닫힌다', async () => {
+    const { buildAutoPrintScript } = await import('../../lib/print/window-print.js');
+    expect(buildAutoPrintScript()).toMatch(/<\/script>$/);
+    expect(buildAutoPrintScript({ waitForImages: true })).toMatch(/<\/script>$/);
+  });
+
+  test('출고표: 현재 단가가 없는 제품은 0원이 아니라 빈칸', async () => {
+    const { getShipmentRowValues } =
+      await import('../../components/jette/shipment-table/shipmentTableUtils.js');
+    expect(getShipmentRowValues({ productCode: 'P1', priceWithTax: null }).priceWithTax).toBeNull();
+  });
+
+  test('구조: 판매가 업로드는 단종 메뉴 가격을 지우지 않고, 식자재 키 변경은 참조를 옮긴다', () => {
+    expect(read('lib/menu-master/index.js')).toContain(
+      "if (prev.status === 'discontinued') continue;"
+    );
+    expect(read('lib/menu-master/index.js')).toContain(
+      'syncMenuPriceToTrend(previousPrice, record)'
+    );
+    expect(read('lib/ingredient/crud.js')).toContain('planIngredientKeyRelink(');
+    expect(read('lib/ingredient/destructive.js')).toContain('codeKey(ingredientPriceKey(target))');
+    expect(read('components/cost/ingredient-price/IngredientPriceView.jsx')).toContain(
+      'isDeletableIngredientRow(r.meta)'
+    );
+    expect(read('hooks/useKanbanBoard.js')).toContain('card?._kanbanGroupIds');
+    expect(read('hooks/useNutritionBaseEditor.js')).toContain('existingSig');
+    expect(read('lib/image/resize.js')).toContain("context.fillStyle = '#fff';");
+  });
+});
