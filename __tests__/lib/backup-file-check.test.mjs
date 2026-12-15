@@ -63,7 +63,12 @@ describe('저장한 파일 확인', () => {
     expect(result).toMatchObject({ ok: true, rows: 2 });
     expect(history.markFileChecked(result.entry.id)).toBe(true);
     expect(history.getLastFileCheckedAt()).not.toBeNull();
-    expect(history.getBackupReminder()).toEqual({ stale: false, daysSince: 0, never: false });
+    expect(history.getBackupReminder()).toEqual({
+      stale: false,
+      daysSince: 0,
+      never: false,
+      lastBackupAt: expect.any(Number),
+    });
   });
 
   test('이력에 없는 파일, 행이 모자란 파일, 저장소가 빠진 파일은 통과하지 않는다', () => {
@@ -89,7 +94,12 @@ describe('저장한 파일 확인', () => {
 
   test('구분이 생기기 전의 이력은 확인된 것으로 본다', () => {
     stored['v3:backup-history'] = JSON.stringify([{ id: 'BK-legacy', at: daysAgo(1) }]);
-    expect(history.getBackupReminder()).toEqual({ stale: false, daysSince: 1, never: false });
+    expect(history.getBackupReminder()).toEqual({
+      stale: false,
+      daysSince: 1,
+      never: false,
+      lastBackupAt: expect.any(Number),
+    });
     expect(history.getLastFileCheckedAt()).toBeNull();
   });
 });

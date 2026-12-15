@@ -79,7 +79,9 @@ export default function Page() {
         }
       />
 
-      {!initialLoading && hasAnyData && <AllSummaryStats stats={stats} />}
+      {!initialLoading && hasAnyData && (
+        <AllSummaryStats stats={stats} warnPct={warnPct} critPct={critPct} />
+      )}
 
       {!initialLoading && hasAnyData && (
         <AllSummaryCategoryFilter

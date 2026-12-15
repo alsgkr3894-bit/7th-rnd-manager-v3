@@ -82,7 +82,12 @@ describe('backup history guards', () => {
 
     storageData[HISTORY_KEY] = JSON.stringify([{ id: 'BK-ok', at: new Date().toISOString() }]);
 
-    expect(getBackupReminder('bad')).toEqual({ stale: false, daysSince: 0, never: false });
+    expect(getBackupReminder('bad')).toEqual({
+      stale: false,
+      daysSince: 0,
+      never: false,
+      lastBackupAt: expect.any(Number),
+    });
   });
 
   test('손상 항목이 섞여 있어도 pin 토글이 예외 없이 저장된다', () => {

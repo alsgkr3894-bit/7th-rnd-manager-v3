@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReportBuilderShell from '@/components/report/ReportBuilderShell';
 import { PriceReportOptions } from '@/components/report/price/PriceReportOptions';
 import { PriceReportPreview } from '@/components/report/price/PriceReportPreview';
@@ -19,6 +19,8 @@ import { buildDiscontinuedMenuCodeSet } from '@/lib/report/recipe-print-rows';
 import { exportPriceReportXlsx } from '@/lib/report/price-export';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { useDraftRestore } from '@/hooks/useDraftRestore';
+import { setJSONLS } from '@/lib/note/storage';
+import { booleanReportOpts, pickSavedReportOpts } from '@/lib/report/saved-options';
 import { todayLocalDate, localDateBefore } from '@/lib/date/local-date';
 
 const DRAFT_KEY = 'report_draft_price';
@@ -44,10 +46,22 @@ export default function Page() {
   const [customFrom, setCustomFrom] = useState(weekAgoStr);
   const [customTo, setCustomTo] = useState(todayStr);
 
+  const [defaultOpts] = useState(opts);
   useDraftRestore(DRAFT_KEY, draft => {
     if (draft.periodMode) setPeriodMode(draft.periodMode);
-    if (draft.opts) setOpts(o => ({ ...o, ...draft.opts }));
+    const saved = pickSavedReportOpts(defaultOpts, draft.opts);
+    setOpts(o => ({ ...o, ...saved }));
+    return Object.keys(saved).some(key => saved[key] !== defaultOpts[key]);
   });
+
+  const saveReadyRef = useRef(false);
+  useEffect(() => {
+    if (!saveReadyRef.current) {
+      saveReadyRef.current = true;
+      return;
+    }
+    setJSONLS(DRAFT_KEY, { opts: booleanReportOpts(opts) });
+  }, [opts]);
 
   useEffect(() => {
     const range = monthRangeFromQuery(window.location.search);

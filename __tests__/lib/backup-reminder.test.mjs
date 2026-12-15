@@ -22,6 +22,7 @@ describe('자동 백업을 센 백업 리마인더', () => {
       stale: false,
       daysSince: 0,
       never: false,
+      lastBackupAt: expect.any(Number),
     });
   });
 

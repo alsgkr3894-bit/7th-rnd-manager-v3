@@ -27,8 +27,8 @@ export function useDraftRestore(key, apply) {
       const raw = localStorage.getItem(key);
       const draft = parseDraftRestoreValue(raw);
       if (!draft || typeof applyRef.current !== 'function') return;
-      applyRef.current(draft);
-      showToast('이전 임시 저장본을 복원했어요', 'ok');
+      if (applyRef.current(draft) === false) return;
+      showToast('지난번에 고른 보고서 옵션을 불러왔어요', 'ok');
     } catch {}
   }, [key]);
 }

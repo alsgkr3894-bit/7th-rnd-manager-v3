@@ -1,6 +1,6 @@
-import { costRateColor } from '@/lib/cost/rate-color';
+import { MC } from '@/lib/cost/margin/rate-color';
 
-export function AllSummaryStats({ stats }) {
+export function AllSummaryStats({ stats, warnPct, critPct }) {
   return (
     <div className="stat-row" style={{ marginTop: 8 }}>
       <AllSummaryStatCard label="등록 메뉴 수" value={stats.total} unit="개" />
@@ -9,7 +9,7 @@ export function AllSummaryStats({ stats }) {
         label="평균 원가율"
         value={stats.avgRate != null ? stats.avgRate.toFixed(1) : '—'}
         unit="%"
-        color={stats.avgRate != null ? costRateColor(stats.avgRate) : undefined}
+        color={stats.avgRate != null ? MC(stats.avgRate, 'cost', warnPct, critPct) : undefined}
       />
       <AllSummaryStatCard
         label={`원가율 경보 (${stats.threshold ?? 40}% 초과)`}

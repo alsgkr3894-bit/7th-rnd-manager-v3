@@ -23,7 +23,7 @@ describe('action center action identity', () => {
     });
 
     expect(never.id).toBe('backup-recommended__never');
-    expect(stale.id).toBe('backup-recommended__stale');
+    expect(stale.id).toBe('backup-recommended__stale-unknown');
     expect(never.id).not.toBe(stale.id);
   });
 

@@ -290,6 +290,9 @@ describe('편의 기능', () => {
     expect(safeNextPath('https://evil.example')).toBe('/');
     expect(safeNextPath('/login?next=/x')).toBe('/');
     expect(safeNextPath(null)).toBe('/');
+    expect(safeNextPath('/\t/evil.example')).toBe('/');
+    expect(safeNextPath('/\n\\evil.example')).toBe('/');
+    expect(safeNextPath('/a\\b')).toBe('/');
   });
 
   test('작성 창은 내용이 바뀌었으면 닫기 전에 확인한다', () => {
@@ -328,5 +331,69 @@ describe('판매량 보고서 빠진 달 경고', () => {
     expect(missingMonthsInPeriod('year', 2026, null, avail)).toEqual([{ year: 2026, month: 12 }]);
     expect(missingMonthsInPeriod('quarter', 2025, 4, avail)).toEqual([]);
     expect(missingMonthsInPeriod('quarter', 2025, 3, avail)).toHaveLength(3);
+  });
+});
+
+describe('보고서 옵션 기억', () => {
+  test('저장된 옵션은 지금 화면에 있는 체크박스 항목만 되살린다', async () => {
+    const { pickSavedReportOpts, booleanReportOpts } =
+      await import('../../lib/report/saved-options.js');
+    const initial = { summary: false, perCategory: true, recipeSelection: {} };
+    expect(
+      pickSavedReportOpts(initial, { summary: true, removedOpt: true, recipeSelection: { a: 1 } })
+    ).toEqual({ summary: true });
+    expect(pickSavedReportOpts(initial, null)).toEqual({});
+    expect(pickSavedReportOpts(initial, { perCategory: 'yes' })).toEqual({});
+    expect(booleanReportOpts({ summary: true, recipeSelection: { a: true } })).toEqual({
+      summary: true,
+    });
+  });
+
+  test('보고서 화면은 옵션을 바꾸면 저장한다', () => {
+    expect(read('hooks/useReportPageState.js')).toContain('setJSONLS(draftKey');
+    expect(read('app/report/price/page.jsx')).toContain('setJSONLS(DRAFT_KEY');
+  });
+});
+
+describe('재점검 수정', () => {
+  test('백업 권장 알림 숨김은 새 백업 뒤 다시 오래되면 풀린다', async () => {
+    const { buildBackupActions } = await import('../../lib/action-center/build.js');
+    const first = buildBackupActions({
+      backupReminder: { stale: true, daysSince: 10, lastBackupAt: 1 },
+    });
+    const later = buildBackupActions({
+      backupReminder: { stale: true, daysSince: 11, lastBackupAt: 1 },
+    });
+    const afterNewBackup = buildBackupActions({
+      backupReminder: { stale: true, daysSince: 10, lastBackupAt: 2 },
+    });
+    expect(first[0].id).toBe(later[0].id);
+    expect(afterNewBackup[0].id).not.toBe(first[0].id);
+  });
+
+  test('기본 코드 등록은 이미 있는 메뉴 코드를 건드리지 않는다', () => {
+    const source = read('lib/menu-master/seed.js');
+    expect(source).toContain('existingCodes.has(entry.menuCode)');
+  });
+
+  test('추가토핑 원가 저장은 구성품 비고와 레시피 그룹을 지우지 않는다', async () => {
+    const { buildToppingRecipePatch } = await import('../../lib/cost/topping/rows.js');
+    const patch = buildToppingRecipePatch(
+      {
+        menuCode: 'T-1',
+        menuName: '치즈',
+        component: {
+          productCode: 'A',
+          ingredientName: '치즈',
+          quantity: 10,
+          unit: 'g',
+          note: '비고',
+        },
+        extraComponents: [],
+      },
+      { quantity: 20 }
+    );
+    expect(patch.components[0].note).toBe('비고');
+    expect('selectedRecipeGroupIds' in patch).toBe(false);
   });
 });

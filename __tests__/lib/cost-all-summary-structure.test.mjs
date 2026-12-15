@@ -110,7 +110,7 @@ describe('cost all summary structure', () => {
     expect(utilsSource).toContain('export function filterAllSummaryRows');
 
     expect(statsSource).toContain('export function AllSummaryStats');
-    expect(statsSource).toContain('costRateColor');
+    expect(statsSource).toContain("MC(stats.avgRate, 'cost', warnPct, critPct)");
     expect(filterSource).toContain('export function AllSummaryCategoryFilter');
     expect(filterSource).toContain(
       "className={'chip' + (activeCategory === category ? ' active' : '')}"

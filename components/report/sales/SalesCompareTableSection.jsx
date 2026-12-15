@@ -25,6 +25,7 @@ export function SalesCompareTableSection({
       asDisplayText(item.category, '미분류') || '미분류',
     ])
   );
+  const hiddenZeroCount = asObjectArray(compareData.rows).filter(row => row.aIsZero).length;
   const sortedRows = asObjectArray(compareData.rows)
     .filter(row => !row.aIsZero)
     .sort((a, b) => safeQuantity(b.a) - safeQuantity(a.a));
@@ -113,6 +114,9 @@ export function SalesCompareTableSection({
           ? ` ${compareData.totalPct >= 0 ? '+' : ''}${compareData.totalPct.toFixed(1)}%`
           : ' —'}
         ({cmpPeriodLabel} {formatNumber(safeQuantity(compareData.totalB))}건)
+        {hiddenZeroCount > 0
+          ? ` · 이번 기간 판매 0건 메뉴 ${formatNumber(hiddenZeroCount)}개는 표에서 빼고 합계에는 포함`
+          : ''}
       </div>
     </>
   );
