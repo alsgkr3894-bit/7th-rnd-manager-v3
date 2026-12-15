@@ -15,7 +15,7 @@ import { MC } from '@/components/cost/margin/MarginRow';
  * @param {'cost'|'margin'} props.viewMode - 원가율 / 마진율 보기 모드
  * @param {boolean} props.hasAdjustment - 플랫폼·할인 적용 중일 때 ⟳ 표시
  */
-export function MarginSummaryCards({ stats, viewMode, hasAdjustment }) {
+export function MarginSummaryCards({ stats, viewMode, hasAdjustment, warnPct = 30, critPct = 40 }) {
   if (!stats) return null;
 
   return (
@@ -28,7 +28,14 @@ export function MarginSummaryCards({ stats, viewMode, hasAdjustment }) {
         <div
           key={stats.avg}
           className="stat-value count-landed"
-          style={{ color: MC(viewMode === 'margin' ? 100 - stats.avg : stats.avg, viewMode) }}
+          style={{
+            color: MC(
+              viewMode === 'margin' ? 100 - stats.avg : stats.avg,
+              viewMode,
+              warnPct,
+              critPct
+            ),
+          }}
         >
           {viewMode === 'margin' ? (100 - stats.avg).toFixed(1) : stats.avg.toFixed(1)}
           <span className="unit">%</span>
@@ -37,7 +44,7 @@ export function MarginSummaryCards({ stats, viewMode, hasAdjustment }) {
       {viewMode === 'cost' ? (
         <>
           <div className="stat-card">
-            <div className="stat-label">원가율 30% 이하</div>
+            <div className="stat-label">원가율 {warnPct}% 이하</div>
             <div
               key={stats.lowCostCount}
               className="stat-value count-landed"
@@ -48,7 +55,7 @@ export function MarginSummaryCards({ stats, viewMode, hasAdjustment }) {
             </div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">원가율 40% 초과</div>
+            <div className="stat-label">원가율 {critPct}% 초과</div>
             <div
               key={stats.highCostCount}
               className="stat-value count-landed"
@@ -62,7 +69,7 @@ export function MarginSummaryCards({ stats, viewMode, hasAdjustment }) {
       ) : (
         <>
           <div className="stat-card">
-            <div className="stat-label">마진율 70% 이상</div>
+            <div className="stat-label">마진율 {100 - warnPct}% 이상</div>
             <div
               key={stats.goodMarginCount ?? stats.lowCostCount}
               className="stat-value count-landed"
@@ -73,7 +80,7 @@ export function MarginSummaryCards({ stats, viewMode, hasAdjustment }) {
             </div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">마진율 60% 미만</div>
+            <div className="stat-label">마진율 {100 - critPct}% 미만</div>
             <div
               key={stats.badMarginCount ?? stats.highCostCount}
               className="stat-value count-landed"

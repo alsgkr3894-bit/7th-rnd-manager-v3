@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { buildSalesStats } from '@/lib/report/build-sales-report';
+import { buildSalesStats, salesScopeIncludes } from '@/lib/report/build-sales-report';
 import { buildRangeCompare } from '@/lib/sales/compare';
 import { monthsInPeriod } from '@/lib/report/period';
 
@@ -61,7 +61,8 @@ export function useSalesReportComputed({
       const monthsB = monthsInPeriod(safePeriodMode, safeCmpYear, safeCmpMonth);
       const result = buildRangeCompare(normRows, monthsA, monthsB, {
         groupBy: 'group',
-        category: safeScope === 'all' ? null : safeScope,
+        categoryFilter:
+          safeScope === 'all' ? null : category => salesScopeIncludes(safeScope, category),
         topN: 5,
       });
       setCompareData(result);

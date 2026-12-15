@@ -223,7 +223,13 @@ export default function Page() {
         </div>
       )}
 
-      <MarginSummaryCards stats={stats} viewMode={viewMode} hasAdjustment={hasAdjustment} />
+      <MarginSummaryCards
+        stats={stats}
+        viewMode={viewMode}
+        hasAdjustment={hasAdjustment}
+        warnPct={warnPct}
+        critPct={critPct}
+      />
 
       <MarginFilterBar
         platforms={platforms}

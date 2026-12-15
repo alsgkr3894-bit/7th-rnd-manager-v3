@@ -104,6 +104,7 @@ export default function Page() {
   const { compactDateLabel, profileName } = useReportGeneratedMeta();
   const defaultApplied = useRef(false);
   const queryAppliedRef = useRef(false);
+  const queryCompareRef = useRef(null);
 
   const safePeriodMode = normalizePeriodMode(periodMode);
   const safeYearValue = safeYear(year);
@@ -132,6 +133,19 @@ export default function Page() {
 
   // 기준 기간(연/월/분기)이 바뀌면 비교 기간을 자동으로 직전 기간(전월/전분기/전년)으로 맞춘다.
   useEffect(() => {
+    // 순위·비교 화면에서 넘어온 비교 기간은 그 기준 월에 한해 자동 맞춤보다 우선한다
+    const fromQuery = queryCompareRef.current;
+    queryCompareRef.current = null;
+    if (
+      fromQuery &&
+      safePeriodMode === 'month' &&
+      fromQuery.year === safeYearValue &&
+      fromQuery.month === monthOrQuarter
+    ) {
+      setCmpYear(fromQuery.cmpYear);
+      setCmpMonth(fromQuery.cmpMonth);
+      return;
+    }
     const prev = previousPeriod(safePeriodMode, safeYearValue, monthOrQuarter);
     setCmpYear(prev.year);
     if (safePeriodMode === 'quarter') setCmpQuarter(prev.monthOrQuarter);
@@ -151,6 +165,14 @@ export default function Page() {
     }
     if (query.viewMode) setViewMode(query.viewMode);
     if (query.viewMode === 'compare' && query.cmpYear && query.cmpMonth) {
+      if (query.year && query.month) {
+        queryCompareRef.current = {
+          year: query.year,
+          month: query.month,
+          cmpYear: query.cmpYear,
+          cmpMonth: query.cmpMonth,
+        };
+      }
       setCmpYear(query.cmpYear);
       setCmpMonth(query.cmpMonth);
     }
@@ -329,6 +351,8 @@ export default function Page() {
       catShares: safeCatShares,
       groupRanking: safeGroupRanking,
       opts: safeOpts,
+      compareData: safeViewMode === 'compare' ? safeCompareData : null,
+      cmpPeriodLabel,
       brandName: getActiveBrand()?.name,
     });
   };

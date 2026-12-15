@@ -21,7 +21,10 @@ import { AllSummaryStats } from './components/AllSummaryStats';
 import { AllSummaryTable } from './components/AllSummaryTable';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { KEYS } from '@/lib/note/keys';
-import { normalizeCritPercentSetting } from '@/app/cost/margin/marginPageUtils';
+import {
+  normalizeCritPercentSetting,
+  normalizeWarnPercentSetting,
+} from '@/app/cost/margin/marginPageUtils';
 
 const PAGE_SIZE = 60;
 
@@ -33,6 +36,7 @@ export default function Page() {
   useEffect(() => onPriceUpload(reload), [reload]);
 
   const [critPct] = useLocalStorage(KEYS.MARGIN_COST_CRIT, 40, normalizeCritPercentSetting);
+  const [warnPct] = useLocalStorage(KEYS.MARGIN_COST_WARN, 30, normalizeWarnPercentSetting);
   const rows = useMemo(() => rawData ?? [], [rawData]);
   const dbError = dbErrorObj?.message ?? null;
   // 다시 불러오는 동안에는 보던 표를 그대로 둔다
@@ -93,6 +97,8 @@ export default function Page() {
           filteredCount={filtered.length}
           category={catFilter}
           pageSize={PAGE_SIZE}
+          warnPct={warnPct}
+          critPct={critPct}
         />
       )}
     </main>

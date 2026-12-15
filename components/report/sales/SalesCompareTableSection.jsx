@@ -30,7 +30,8 @@ export function SalesCompareTableSection({
     .sort((a, b) => safeQuantity(b.a) - safeQuantity(a.a));
   const grouped = {};
   for (const row of sortedRows) {
-    const category = catNameMap.get(asDisplayText(row.name, '—')) || '미분류';
+    const category =
+      asDisplayText(row.category) || catNameMap.get(asDisplayText(row.name, '—')) || '미분류';
     if (!grouped[category]) grouped[category] = [];
     grouped[category].push(row);
   }

@@ -8,7 +8,7 @@ import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 import { getCurrentPriceRows, getPriceFiles, getPriceRowsByFileId } from '@/lib/price/store';
 import { onPriceChange } from '@/lib/price/price-events';
 import { buildPriceReportData } from '@/lib/report/build-price-report';
-import { pickPriceReportFiles } from '@/lib/report/price-period';
+import { monthRangeFromQuery, pickPriceReportFiles } from '@/lib/report/price-period';
 import { buildPriceCostImpact } from '@/lib/report/price-cost-impact';
 import { getAllIngredients } from '@/lib/ingredient';
 import { loadMenuRecipeMaps } from '@/lib/menu-recipes';
@@ -48,6 +48,15 @@ export default function Page() {
     if (draft.periodMode) setPeriodMode(draft.periodMode);
     if (draft.opts) setOpts(o => ({ ...o, ...draft.opts }));
   });
+
+  // 월마감 패키지에서 `?year&month`로 들어오면 그 달 1일~말일 기간으로 연다
+  useEffect(() => {
+    const range = monthRangeFromQuery(window.location.search);
+    if (!range) return;
+    setPeriodMode('custom');
+    setCustomFrom(range.from);
+    setCustomTo(range.to);
+  }, []);
 
   // 파일 선택 로직이 periodMode·날짜에 따라 다른 파일 ID를 조회하므로 deps 사용.
   // keepDataOnReload:false — 기간 변경 시 이전 기간 데이터가 잠시라도 표시되지 않도록.

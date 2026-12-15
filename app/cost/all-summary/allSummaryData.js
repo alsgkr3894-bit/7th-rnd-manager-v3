@@ -7,7 +7,8 @@ import { getAllMenuMaster } from '@/lib/menu-master';
 import { buildHiddenMenuCodeSet } from '@/lib/report/recipe-print-rows';
 import { buildCurrentPriceRowMap } from '@/lib/price/price-lookup';
 import { getMenuCodeRank } from '@/lib/menu-categories';
-import { buildRows, catRank } from '@/lib/cost/shared/buildSummaryRows';
+import { applyEdgeSummaryCosts, buildRows, catRank } from '@/lib/cost/shared/buildSummaryRows';
+import { getAllEdges } from '@/lib/cost/edge-dough';
 
 export function sortAllSummaryRows(rows) {
   return rows.sort((a, b) => {
@@ -20,7 +21,7 @@ export function sortAllSummaryRows(rows) {
 }
 
 export async function loadAllSummaryRows() {
-  const [allMenuPrices, allIngredients, recipeMaps, latestPriceRows, recipeGroups, masters] =
+  const [allMenuPrices, allIngredients, recipeMaps, latestPriceRows, recipeGroups, masters, edges] =
     await Promise.all([
       getAllMenuPrices(),
       getAllIngredients(),
@@ -28,6 +29,7 @@ export async function loadAllSummaryRows() {
       buildCurrentPriceRowMap(),
       getAllRecipeGroups(),
       getAllMenuMaster(),
+      getAllEdges(),
     ]);
 
   const unitPriceMap = buildUnitPriceMap(allIngredients, latestPriceRows);
@@ -35,6 +37,8 @@ export async function loadAllSummaryRows() {
   const hiddenCodes = buildHiddenMenuCodeSet(masters);
   const visiblePrices = allMenuPrices.filter(price => !hiddenCodes.has(price.menuCode));
   const rows = buildRows(visiblePrices, recipeMaps, unitPriceMap, recipeGroups);
+  const masterByCode = new Map(masters.map(master => [master.menuCode, master]));
+  applyEdgeSummaryCosts(rows, edges, unitPriceMap, masterByCode);
 
   return sortAllSummaryRows(rows);
 }

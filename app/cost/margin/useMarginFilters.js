@@ -112,7 +112,7 @@ export function useMarginFilters({ rows, activePlatform, discount, warnPct, crit
         if (m == null) continue;
         sum += m;
         count++;
-        if (m < warnPct) lowCostCount++;
+        if (m <= warnPct) lowCostCount++;
         if (isCostRateOverThreshold(m, critPct)) highCostCount++;
         const margin = 100 - m;
         if (margin >= 100 - warnPct) goodMarginCount++;

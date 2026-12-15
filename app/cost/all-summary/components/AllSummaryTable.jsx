@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Pagination } from '@/components/ui/Pagination';
 import { formatNumber } from '@/lib/format';
-import { costRateColor } from '@/lib/cost/rate-color';
+import { MC } from '@/lib/cost/margin/rate-color';
 import { MENU_MASTER_ROUTE } from '@/lib/cost/routes';
 
 export function AllSummaryTable({
@@ -13,6 +13,8 @@ export function AllSummaryTable({
   filteredCount,
   category,
   pageSize,
+  warnPct,
+  critPct,
 }) {
   return (
     <div className="card table-card">
@@ -29,7 +31,7 @@ export function AllSummaryTable({
           </thead>
           <tbody>
             {rows.map(row => (
-              <AllSummaryTableRow key={row.id} row={row} />
+              <AllSummaryTableRow key={row.id} row={row} warnPct={warnPct} critPct={critPct} />
             ))}
           </tbody>
         </table>
@@ -53,7 +55,7 @@ export function AllSummaryTable({
   );
 }
 
-function AllSummaryTableRow({ row }) {
+function AllSummaryTableRow({ row, warnPct, critPct }) {
   return (
     <tr>
       <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
@@ -89,7 +91,7 @@ function AllSummaryTableRow({ row }) {
       </td>
       <td style={{ textAlign: 'right' }}>
         {row.costRate != null ? (
-          <span style={{ fontWeight: 700, color: costRateColor(row.costRate) }}>
+          <span style={{ fontWeight: 700, color: MC(row.costRate, 'cost', warnPct, critPct) }}>
             {row.costRate.toFixed(1)}%
           </span>
         ) : (
