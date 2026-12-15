@@ -64,7 +64,9 @@ export function useMarginData({ asOfFileId = null } = {}) {
       const upm = buildUnitPriceMap(meta, priceRowMap, { ignorePinned: asOfFileId != null });
 
       const detailRows = buildDetailRows(
-        allMenuPrices,
+        allMenuPrices.map(m =>
+          m.edgeKey ? m : { ...m, edgeKey: masterByCode.get(m.menuCode)?.edgeKey || '' }
+        ),
         {
           pizzaMap: recipeMaps.pizza,
           personalMap: recipeMaps.personal,

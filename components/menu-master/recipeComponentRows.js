@@ -109,6 +109,7 @@ export function buildRecipeComponentForSave(component, unitPriceMap) {
     unit: normalizeCostBaseUnit(info?.baseUnitType || component.unit),
     // 단가표에서 단가를 못 구하면 저장돼 있던 마지막 단가를 지우지 않고 그대로 둔다
     unitPrice: latestUnitPrice ?? optionalNonNegativeNumber(component.unitPrice),
+    ...(component.note ? { note: component.note } : {}),
   };
 }
 

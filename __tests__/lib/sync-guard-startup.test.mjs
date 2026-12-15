@@ -244,3 +244,34 @@ describe('가드 — 평가 전(pending) 상태', () => {
     expect(guard.isSyncGuardPending()).toBe(false);
   });
 });
+
+describe('가드 — 다른 브랜드', () => {
+  test('main DB에 데이터가 있어도 이 브랜드 DB가 비어 있고 서버에 이 브랜드 행이 있으면 막는다', async () => {
+    snapshot.recordStartupRows(constants.dbNameFor('main'), fakeDb({ note_items: 40 }));
+    snapshot.recordStartupRows(constants.dbNameFor('brand-x'), fakeDb({ menu_master: 0 }));
+    readServerManifest.mockResolvedValue({
+      totalRows: 140,
+      stores: [
+        { storeName: 'menu_master', shared: false, rows: 100 },
+        { storeName: 'note_items', shared: true, rows: 40 },
+      ],
+    });
+
+    const state = await guard.evaluateSyncGuard('brand-x');
+
+    expect(state.blocked).toBe(true);
+  });
+
+  test('서버에 이 브랜드 행이 없고 공유 데이터는 이미 있으면(새 브랜드) 막지 않는다', async () => {
+    snapshot.recordStartupRows(constants.dbNameFor('main'), fakeDb({ note_items: 40 }));
+    snapshot.recordStartupRows(constants.dbNameFor('brand-x'), fakeDb({ menu_master: 0 }));
+    readServerManifest.mockResolvedValue({
+      totalRows: 40,
+      stores: [{ storeName: 'note_items', shared: true, rows: 40 }],
+    });
+
+    const state = await guard.evaluateSyncGuard('brand-x');
+
+    expect(state.blocked).toBe(false);
+  });
+});

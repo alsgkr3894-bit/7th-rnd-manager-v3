@@ -11,6 +11,8 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { showToast } from '@/components/Toast';
 import { confirmDiscardDraft } from '@/lib/ui/unsaved-changes';
 import { useMenuCodeConflict } from '@/components/menu-master/useMenuCodeConflict';
+import { getAllMenuMaster } from '@/lib/menu-master/store';
+import { findMenuCodeConflict } from '@/lib/menu-master/linked-code-plan';
 import {
   formatMenuCodeCascadeSummary,
   hasSiblingSharingBase,
@@ -102,6 +104,14 @@ export function MenuMasterEditModal({
     if (!form.menuName.trim()) errs.menuName = '메뉴명을 입력하세요';
     const price = parseOptionalNonNegativeNumber(form.price);
     if (!price.ok) errs.price = '판매가는 0 이상의 숫자만 입력하세요';
+    if (!errs.menuCode) {
+      const conflict = findMenuCodeConflict(
+        await getAllMenuMaster(),
+        trimmedMenuCode,
+        persistedRow?.id ?? row?.id
+      );
+      if (conflict) errs.menuCode = `이미 있는 메뉴코드입니다 (${conflict.menuName})`;
+    }
     if (Object.keys(errs).length) {
       setErrors(errs);
       return;

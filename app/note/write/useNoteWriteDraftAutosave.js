@@ -11,6 +11,7 @@ import { isMenuWriteType } from './writeTypes';
 
 export function useNoteWriteDraftAutosave({
   canEdit,
+  paused,
   form,
   writeType,
   isDirtyRef,
@@ -37,6 +38,7 @@ export function useNoteWriteDraftAutosave({
     if (!canEdit) return;
     if (!isMenuWriteType(writeType)) return;
     if (!isDirtyRef.current) return;
+    if (paused) return;
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(writeDraft, 800);
     return () => {
@@ -44,7 +46,7 @@ export function useNoteWriteDraftAutosave({
       clearTimeout(draftTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canEdit, form, writeType]);
+  }, [canEdit, form, writeType, paused]);
 
   return { retryDraftSave: writeDraft };
 }

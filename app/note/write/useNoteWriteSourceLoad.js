@@ -91,6 +91,13 @@ export function useNoteWriteSourceLoad({
 
     const fromId = consumeNoteFrom();
     const homeDraft = consumeHomeNoteDraft(); // note-from-note 분기 시에도 항상 소비 (stale key 방지)
+    const previousDraft = loadDraft(KEYS.NOTE_DRAFT_WRITE);
+    if (
+      previousDraft &&
+      (previousDraft.title || previousDraft.menuName || previousDraft.testContent)
+    ) {
+      setShowDraftBanner(true);
+    }
     const sourceNoteId = Number(fromId);
     if (Number.isSafeInteger(sourceNoteId) && sourceNoteId > 0) {
       initDB()
@@ -114,11 +121,6 @@ export function useNoteWriteSourceLoad({
         );
         setIsDirty(true);
         isDirtyRef.current = true;
-      } else {
-        const draft = loadDraft(KEYS.NOTE_DRAFT_WRITE);
-        if (draft && (draft.title || draft.menuName || draft.testContent)) {
-          setShowDraftBanner(true);
-        }
       }
     }
     return () => {

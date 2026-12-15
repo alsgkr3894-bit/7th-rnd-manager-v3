@@ -397,3 +397,70 @@ describe('재점검 수정', () => {
     expect('selectedRecipeGroupIds' in patch).toBe(false);
   });
 });
+
+describe('12-15 깊은 점검 수정', () => {
+  test('추가토핑-메뉴 이름 비교는 띄어쓰기만 무시하고 글자 s는 지우지 않는다', async () => {
+    const { findToppingMenus } = await import('../../lib/nutrition/menu-exclusion.js');
+    const menus = [
+      { menuName: '불고기추가', menuCode: 'T-1', category: '추가토핑' },
+      { menuName: 'auce', menuCode: 'T-2', category: '추가토핑' },
+    ];
+    expect(findToppingMenus({ toppingName: '불고기 추가' }, menus).map(m => m.menuCode)).toEqual([
+      'T-1',
+    ]);
+    expect(findToppingMenus({ toppingName: 'Sauce' }, menus)).toEqual([]);
+  });
+
+  test('연차 사용일에서 공휴일(추석)은 빠진다', async () => {
+    const { calculateLeaveBalance } = await import('../../lib/note/annual-leave.js');
+    const result = calculateLeaveBalance({
+      hireDate: '2020-01-01',
+      annualLeaveDays: 15,
+      today: '2026-10-01',
+      schedules: [{ id: 1, type: '연차', date: '2026-09-21', endDate: '2026-09-25' }],
+    });
+    const entry = result.entries.find(item => item.id === 1);
+    expect(entry.countedDates).toEqual(['2026-09-21', '2026-09-22', '2026-09-23']);
+  });
+
+  test('판매가 업로드의 빈 메뉴코드는 파일 뒤쪽·기존 메뉴 코드와 겹치지 않는다', async () => {
+    const { generateMenuCodesForBatch } = await import('../../lib/cost/menu-price/code.js');
+    const rows = generateMenuCodesForBatch(
+      [
+        { menuName: '새 사이드', category: '사이드' },
+        { menuName: '기존 사이드', category: '사이드', menuCode: 'S-ETC-001' },
+      ],
+      [{ menuName: '마스터 사이드', category: '사이드', menuCode: 'S-ETC-002' }]
+    );
+    const codes = rows.map(row => row.menuCode);
+    expect(new Set(codes).size).toBe(2);
+    expect(codes[0]).not.toBe('S-ETC-001');
+    expect(codes[0]).not.toBe('S-ETC-002');
+  });
+
+  test('엣지에 없는 영양값은 0으로 치지 않고 비워 둔다', async () => {
+    const { combineBaseWithEdge } = await import('../../lib/nutrition/values/calc.js');
+    const result = combineBaseWithEdge(
+      { weight: 900, kcal: 250, sodium: 600 },
+      { weight: 150, kcal: 400, sodium: '' }
+    );
+    expect(result.kcal).toBeDefined();
+    expect(result.sodium).toBeUndefined();
+  });
+
+  test('저장 경로 가드가 들어 있다', () => {
+    expect(read('components/menu-master/MenuMasterEditModal.jsx')).toContain(
+      'findMenuCodeConflict(\n        await getAllMenuMaster()'
+    );
+    expect(read('lib/ingredient/product-replace.js')).toContain('단가 단위가 다른 제품');
+    expect(read('lib/stats/schedule-stats.js')).toContain('expandOccurrences(');
+    expect(read('lib/stats/todo-stats.js')).toContain('expandOccurrences(');
+    expect(
+      read('app/settings/brands/useBrandActions.jsx').indexOf('await flushSyncBestEffort()')
+    ).toBeLessThan(
+      read('app/settings/brands/useBrandActions.jsx').indexOf('if (setActiveBrandId(brand.id))')
+    );
+    expect(read('app/note/write/useNoteWriteDraftAutosave.js')).toContain('if (paused) return;');
+    expect(read('lib/rnd/corporate-card.js')).toContain('(오전|오후|AM|PM)');
+  });
+});

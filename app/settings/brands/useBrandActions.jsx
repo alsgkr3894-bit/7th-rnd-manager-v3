@@ -92,11 +92,13 @@ export function useBrandActions({
       setBrandHidden(brand.id, hidden);
       if (hidden && brand.id === activeId) {
         const next = getBrands().find(item => item.isDefault && !item.hidden);
-        if (next && setActiveBrandId(next.id)) {
-          showToast('활성 브랜드가 숨김 처리되어 기본 브랜드로 전환합니다.', 'warn');
+        if (next) {
           await flushSyncBestEffort();
-          window.location.reload();
-          return;
+          if (setActiveBrandId(next.id)) {
+            showToast('활성 브랜드가 숨김 처리되어 기본 브랜드로 전환합니다.', 'warn');
+            window.location.reload();
+            return;
+          }
         }
       }
       reloadBrands();
@@ -123,8 +125,8 @@ export function useBrandActions({
       return;
     }
     if (brand.id === activeId) return;
+    await flushSyncBestEffort();
     if (setActiveBrandId(brand.id)) {
-      await flushSyncBestEffort();
       window.location.reload();
     }
   }

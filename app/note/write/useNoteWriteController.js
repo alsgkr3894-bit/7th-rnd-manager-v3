@@ -166,6 +166,7 @@ export function useNoteWriteController() {
 
   const { retryDraftSave } = useNoteWriteDraftAutosave({
     canEdit,
+    paused: showDraftBanner,
     form,
     writeType,
     isDirtyRef,
