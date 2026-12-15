@@ -10,6 +10,7 @@ import { safeRevenue } from '@/lib/sales/revenue';
 import { useReportGeneratedMeta } from '@/hooks/useReportGeneratedMeta';
 import {
   formatPeriodLabel,
+  missingMonthsInPeriod,
   monthsOfQuarter,
   normalizePeriodMode,
   normalizeScope,
@@ -356,8 +357,37 @@ export default function Page() {
     });
   };
 
+  const comparePeriod =
+    safeViewMode === 'compare'
+      ? { year: safeCmpYear || safeYearValue, monthOrQuarter: cmpMonthOrQuarter }
+      : previousPeriod(safePeriodMode, safeYearValue, monthOrQuarter);
+  const missingMonths =
+    safePeriodMode === 'month'
+      ? []
+      : [
+          ...missingMonthsInPeriod(
+            safePeriodMode,
+            safeYearValue,
+            monthOrQuarter,
+            availMonthsByYear
+          ),
+          ...missingMonthsInPeriod(
+            safePeriodMode,
+            comparePeriod.year,
+            comparePeriod.monthOrQuarter,
+            availMonthsByYear
+          ),
+        ];
+  const missingMonthsNote =
+    missingMonths.length > 0
+      ? `판매량을 올리지 않은 달이 있어요: ${missingMonths
+          .map(m => `${m.year}년 ${m.month}월`)
+          .join(', ')} — 기간끼리 비교한 수치가 실제와 다를 수 있습니다.`
+      : '';
+
   return (
     <ReportBuilderShell
+      exportNote={missingMonthsNote}
       breadcrumb={['보고서센터', '판매량 보고서']}
       title="판매량 보고서 생성"
       sub="기간·범위·표시 항목을 선택하면 미리보기가 즉시 갱신돼요."

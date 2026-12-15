@@ -320,3 +320,13 @@ describe('편의 기능', () => {
     expect(source).toContain("s: '/settings/system'");
   });
 });
+
+describe('판매량 보고서 빠진 달 경고', () => {
+  test('분기·연 기간에서 판매량을 올리지 않은 달을 찾는다', async () => {
+    const { missingMonthsInPeriod } = await import('../../lib/report/period.js');
+    const avail = { 2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 2025: [10, 11, 12] };
+    expect(missingMonthsInPeriod('year', 2026, null, avail)).toEqual([{ year: 2026, month: 12 }]);
+    expect(missingMonthsInPeriod('quarter', 2025, 4, avail)).toEqual([]);
+    expect(missingMonthsInPeriod('quarter', 2025, 3, avail)).toHaveLength(3);
+  });
+});
