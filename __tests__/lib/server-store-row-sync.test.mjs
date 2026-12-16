@@ -234,8 +234,8 @@ describe('같은 작업을 다시 받아도 한 번만 적용한다', () => {
           return data.filter(row => !ledger.has(row.key) && ledger.add(row.key));
         },
         deleteMany: async ({ where }) => {
-          expect(['sync-op', 'sync-ver']).toContain(where.category);
-          if (where.category === 'sync-op') prunes += 1;
+          expect(where.category).toBe('sync-op');
+          prunes += 1;
         },
       },
     };

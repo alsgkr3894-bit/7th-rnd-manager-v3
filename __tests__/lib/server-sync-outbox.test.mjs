@@ -145,6 +145,25 @@ describe('미전송 작업 보관', () => {
     }
   );
 
+  test('조회자 권한으로 거절된 쓰기는 보관하지 않아 관리자로 바꿔도 다시 반영되지 않는다', async () => {
+    const sync = await openApp();
+    fetchAppJson.mockRejectedValue(
+      Object.assign(
+        new Error('관리자만 할 수 있는 작업입니다. 조회자 로그인은 조회만 할 수 있습니다.'),
+        {
+          status: 403,
+        }
+      )
+    );
+    sync.queueStoreRowUpsert('menu_master', 1, { id: 1 });
+    await sync.flushServerStoreSyncQueue();
+    await settle();
+    expect(await outbox.list()).toEqual([]);
+    expect(sync.getServerStoreSyncDeadLetters()).toEqual([
+      expect.objectContaining({ storeName: 'menu_master', recordKey: '1' }),
+    ]);
+  });
+
   test('보관함에 옮겨 적는 중에 닫으려 하면 브라우저가 묻고, 끝나면 묻지 않는다', async () => {
     let finish;
     const memory = createMemoryOutbox();
