@@ -172,7 +172,7 @@ describe('price latest view structure', () => {
     ).toEqual(['C', 'A', 'B']);
     expect(buildLatestPriceCsvRows(rows.slice(0, 1), lookup)).toEqual([
       ['제품코드', '제품명', '분류', '과세구분', '판매단위', '온도', '단가', '부가세포함가'],
-      ['A', '치즈', 'exclusive', '과세', '팩', '냉장', 1000, 1100],
+      ['A', '치즈', '전용', '과세', '팩', '냉장', 1000, 1100],
     ]);
     expect(latestTaxChipStyle('과세')).toMatchObject({ background: 'var(--accent-soft)' });
     expect(latestTaxChipStyle('면세')).toMatchObject({ background: 'var(--surface-2)' });

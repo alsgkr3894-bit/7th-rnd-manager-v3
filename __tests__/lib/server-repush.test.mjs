@@ -9,7 +9,7 @@ const readServerManifest = jest.fn();
 const queueStoreRowUpsert = jest.fn();
 const queueStoreRowDelete = jest.fn();
 const drainServerStoreSyncQueue = jest.fn(async () => undefined);
-const getServerStoreSyncDeadLetters = jest.fn(() => []);
+const getServerStoreSyncDeadLetterTotal = jest.fn(() => 0);
 const isAuthoritativeClient = jest.fn(() => true);
 const isSyncModeForcedReadonly = jest.fn(() => false);
 const isSyncGuardBlocked = jest.fn(() => false);
@@ -63,7 +63,7 @@ jest.unstable_mockModule('../../lib/db/module-stores.js', () => ({
 jest.unstable_mockModule('../../lib/db/server-hydrate.js', () => ({ readServerManifest }));
 jest.unstable_mockModule('../../lib/db/server-sync.js', () => ({
   drainServerStoreSyncQueue,
-  getServerStoreSyncDeadLetters,
+  getServerStoreSyncDeadLetterTotal,
   keyPathForStore: () => 'id',
   queueStoreRowDelete,
   queueStoreRowUpsert,
@@ -89,7 +89,7 @@ beforeEach(async () => {
   isAuthoritativeClient.mockReturnValue(true);
   isSyncModeForcedReadonly.mockReturnValue(false);
   isSyncGuardBlocked.mockReturnValue(false);
-  getServerStoreSyncDeadLetters.mockReturnValue([]);
+  getServerStoreSyncDeadLetterTotal.mockReturnValue(0);
   globalThis.window = {};
   globalThis.IDBKeyRange = { lowerBound: (lower, open) => ({ lower, open }) };
   localStores = {
@@ -188,7 +188,7 @@ describe('runServerRepush', () => {
     localStores = { menu_master: rows(3) };
     readServerManifest.mockResolvedValue({ stores: [{ storeName: 'menu_master', rows: 3 }] });
     const plan = await repush.planServerRepush('main');
-    getServerStoreSyncDeadLetters.mockReturnValueOnce([]).mockReturnValue([{}, {}]);
+    getServerStoreSyncDeadLetterTotal.mockReturnValueOnce(0).mockReturnValue(2);
 
     const result = await repush.runServerRepush(plan);
 

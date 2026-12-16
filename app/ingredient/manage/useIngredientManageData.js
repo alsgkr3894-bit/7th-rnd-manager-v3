@@ -96,6 +96,7 @@ export function useIngredientManageData() {
       // 있었는데 최신 파일에 없는 행은 jetteMissing으로 표시해 구분한다.
       const currentRows = await getCurrentPriceRows(latest.id);
       const lastPrices = lastKnownPriceByCode(currentRows);
+      const priceLookup = new Map(currentRows.map(row => [row.productCode, row]));
       const fileDateById = new Map(files.map(file => [file.id, file.updateDate]));
       const lastSeenByCode = new Map(
         currentRows
@@ -111,6 +112,7 @@ export function useIngredientManageData() {
           const row = buildMetaOnlyRow(meta, {
             jetteMissing: !!meta.productCode,
             lastJettePrice: lastPrices.get(meta.productCode),
+            priceLookup,
           });
           const lastSeen = lastSeenByCode.get(meta.productCode);
           if (!lastSeen) return row;

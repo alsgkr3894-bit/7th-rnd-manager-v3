@@ -82,6 +82,12 @@ export async function restoreDeletedIngredientBackup(backup) {
       if (link?.id != null) await restoreRecord('nutrition_allergy_links', link);
     }
   }
+  for (const [storeName, rows] of Object.entries(backup.cascadeOriginals || {})) {
+    if (!hasStore(storeName)) continue;
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (row?.id != null) await restoreRecord(storeName, row);
+    }
+  }
 }
 
 const MAX_FAILED_NAMES = 5;
@@ -95,7 +101,7 @@ function restoreTargetName(backup) {
 /** 일괄 실행취소 — 일부가 실패해도 나머지는 계속 복구하고, 실패한 항목을 알려 준다 */
 export async function restoreDeletedIngredientBackups(backups) {
   const failed = [];
-  for (const backup of backups) {
+  for (const backup of [...backups].reverse()) {
     try {
       await restoreDeletedIngredientBackup(backup);
     } catch (err) {
@@ -103,6 +109,7 @@ export async function restoreDeletedIngredientBackups(backups) {
       failed.push(restoreTargetName(backup));
     }
   }
+  failed.reverse();
   if (failed.length > 0) {
     const shown = failed.slice(0, MAX_FAILED_NAMES).join(', ');
     const rest = failed.length - MAX_FAILED_NAMES;

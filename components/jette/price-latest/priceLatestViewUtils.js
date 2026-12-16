@@ -1,5 +1,5 @@
 import { sortByKey, getProductTypeCounts } from '@/lib/jette/utils';
-import { normalizeProductType } from '@/lib/jette/product-types';
+import { getProductTypeLabel, normalizeProductType } from '@/lib/jette/product-types';
 
 export const PRODUCT_SORT_DIR = key =>
   key === 'productName' || key === 'productCode' ? 'asc' : 'desc';
@@ -57,7 +57,7 @@ export function buildLatestPriceCsvRows(rows, productTypeLookup) {
     row.productCode || '',
     row.productName || '',
     productTypeLookup.get(row.productCode)
-      ? normalizeProductType(productTypeLookup.get(row.productCode)?.productType)
+      ? getProductTypeLabel(productTypeLookup.get(row.productCode)?.productType, true)
       : '',
     row.taxType || '',
     row.salesUnit || '',

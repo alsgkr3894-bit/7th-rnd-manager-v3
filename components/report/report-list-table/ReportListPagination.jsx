@@ -5,11 +5,7 @@ export function ReportListPagination({ totalPages, safePage, setPage }) {
 
   return (
     <div className="report-pagination">
-      <button
-        className="page-btn"
-        disabled={safePage === 1}
-        onClick={() => setPage(page => page - 1)}
-      >
+      <button className="page-btn" disabled={safePage === 1} onClick={() => setPage(safePage - 1)}>
         ‹
       </button>
       {buildReportPaginationItems(totalPages, safePage).map((page, index) =>
@@ -30,7 +26,7 @@ export function ReportListPagination({ totalPages, safePage, setPage }) {
       <button
         className="page-btn"
         disabled={safePage === totalPages}
-        onClick={() => setPage(page => page + 1)}
+        onClick={() => setPage(safePage + 1)}
       >
         ›
       </button>

@@ -57,6 +57,7 @@ export function useSampleBatchMode(onDeletedOptimistic, onRefresh, canEdit = fal
     batchMode,
     setBatchMode,
     selected,
+    setSelected,
     toggleSelect,
     exitBatchMode,
     handleBatchDelete,

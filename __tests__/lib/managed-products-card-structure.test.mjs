@@ -114,14 +114,14 @@ describe('managed products card structure', () => {
     expect(managedProductsSortDir('enable')).toBe('desc');
     expect(buildManagedProductsCsvData(products.slice(0, 2))).toEqual([
       ['제품코드', '제품명', '활성', '분류', '관리품목'],
-      ['A', '치즈', '활성', 'exclusive', ''],
-      ['B', '소스', '비활성', 'generic', ''],
+      ['A', '치즈', '활성', '전용', ''],
+      ['B', '소스', '비활성', '범용', ''],
     ]);
     expect(buildManagedProductsCsvData(products.slice(2, 3))[1]).toEqual([
       'C',
       '박스',
       '활성',
-      'generic',
+      '범용',
       'Y',
     ]);
   });

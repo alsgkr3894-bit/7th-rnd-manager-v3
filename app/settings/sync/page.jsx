@@ -166,7 +166,7 @@ export default function ServerSyncPage() {
           '정말 진행할까요?'
       );
       if (!ok) return;
-      if (unsent > 0) await discardPendingServerStoreSync();
+      if (unsent > 0) await discardPendingServerStoreSync(brandId);
     } else {
       const ok = window.confirm(
         '서버 데이터로 이 PC의 로컬 데이터를 덮어씁니다.\n이 PC에서 따로 입력한 내용은 사라집니다.\n\n진행할까요?'

@@ -148,7 +148,7 @@ export default function Page() {
             <button
               className="btn"
               onClick={() =>
-                exportReportListToExcel(reports).catch(err =>
+                exportReportListToExcel(filtered).catch(err =>
                   showToast('엑셀 출력 실패: ' + (err?.message || '알 수 없는 오류'), 'error')
                 )
               }

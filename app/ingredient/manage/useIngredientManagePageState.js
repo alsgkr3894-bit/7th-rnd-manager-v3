@@ -55,6 +55,7 @@ export function useIngredientManagePageState() {
       if (highlightParam || productCodeParam) {
         // 태그 필터가 남아 있으면 강조할 행이 목록에서 빠질 수 있다
         setTagFilter('all');
+        if (!catParam) setCatFilter('all');
         setHighlightId(highlightParam);
         setHighlightProductCode(productCodeParam);
       }

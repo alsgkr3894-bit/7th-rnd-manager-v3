@@ -2,6 +2,7 @@ import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 import { sortByKey } from '@/lib/jette/utils';
 import {
   normalizeManagedProductRecord,
+  getProductTypeLabel,
   normalizeProductType,
   PRODUCT_TYPE_ORDER,
 } from '@/lib/jette/product-types';
@@ -76,7 +77,7 @@ export function buildManagedProductsCsvData(products = []) {
       asDisplayText(normalized.productCode),
       asDisplayText(normalized.productName),
       normalized.enable === false ? '비활성' : '활성',
-      normalized.productType,
+      getProductTypeLabel(normalized.productType, true),
       normalized.isManaged ? 'Y' : '',
     ];
   });

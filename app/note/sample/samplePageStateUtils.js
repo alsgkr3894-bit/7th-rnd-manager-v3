@@ -28,7 +28,7 @@ export function filterSortSamples(samples, { catFilter, ratingMin, search, sortB
   if (ratingMin === -1) list = list.filter(sample => !sample.rating);
   else if (ratingMin > 0) list = list.filter(sample => (sample.rating || 0) >= ratingMin);
   if (String(search || '').trim()) {
-    const query = String(search).toLowerCase();
+    const query = String(search).trim().toLowerCase();
     list = list.filter(
       sample =>
         (sample.title || '').toLowerCase().includes(query) ||

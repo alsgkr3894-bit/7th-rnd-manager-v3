@@ -138,3 +138,14 @@ describe('assertLocalRequest — RND_ALLOW_LAN=1', () => {
     ).toThrow(RequestNotLocalError);
   });
 });
+
+describe('assertLocalRequest — 같은 PC 다른 포트', () => {
+  test('Host에 포트가 있으면 Origin 포트가 달라도 막는다', () => {
+    expect(() =>
+      assertLocalRequest(req({ origin: 'http://localhost:5173', host: 'localhost:3000' }))
+    ).toThrow(RequestNotLocalError);
+    expect(() =>
+      assertLocalRequest(req({ origin: 'http://localhost:3000', host: 'localhost:3000' }))
+    ).not.toThrow();
+  });
+});

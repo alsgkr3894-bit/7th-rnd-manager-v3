@@ -14,6 +14,7 @@ jest.unstable_mockModule('@/lib/db/sync-mode', () => ({ isAuthoritativeClient: (
 jest.unstable_mockModule('../../lib/db/sync-guard.js', () => ({
   isSyncGuardBlocked: () => false,
   isSyncGuardPending: () => false,
+  getSyncGuardBrandId: () => 'main',
   ensureSyncGuardEvaluated: async () => ({ blocked: false }),
   noteSyncGuardHeld: () => {},
 }));

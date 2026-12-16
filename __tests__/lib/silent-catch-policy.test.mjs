@@ -78,12 +78,12 @@ const ALLOWED_SILENT_CATCHES = [
   },
   {
     file: 'components/sales/shared/SectionUtils.jsx',
-    snippets: ['localStorage.setItem(PENDING_KEY'],
+    snippets: ['localStorage.setItem(brandScopedKey(PENDING_KEY)'],
     reason: 'pending section marker is optional browser storage',
   },
   {
     file: 'components/sales/shared/SectionUtils.jsx',
-    snippets: ['localStorage.removeItem(PENDING_KEY'],
+    snippets: ['localStorage.removeItem(brandScopedKey(PENDING_KEY)'],
     reason: 'pending section marker cleanup is optional browser storage',
   },
   {
@@ -148,12 +148,12 @@ const ALLOWED_SILENT_CATCHES = [
   },
   {
     file: 'lib/cost/margin/platforms.js',
-    snippets: ['localStorage.getItem(KEYS.COST_PLATFORMS)'],
+    snippets: ['localStorage.getItem(platformsKey())'],
     reason: 'platform setting read falls back to defaults',
   },
   {
     file: 'lib/cost/margin/platforms.js',
-    snippets: ['localStorage.setItem(KEYS.COST_PLATFORMS'],
+    snippets: ['localStorage.setItem(platformsKey()'],
     reason: 'platform setting mirror is best-effort browser storage',
   },
   {

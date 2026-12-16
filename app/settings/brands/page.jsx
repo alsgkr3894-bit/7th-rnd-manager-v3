@@ -67,6 +67,7 @@ export default function BrandMasterPage() {
   } = useBrandActions({
     isAdmin,
     form,
+    editingId,
     activeId,
     busyBrandId,
     setBusyBrandId,

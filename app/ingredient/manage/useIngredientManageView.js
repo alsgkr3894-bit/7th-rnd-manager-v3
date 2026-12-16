@@ -21,6 +21,7 @@ export function useIngredientManageView({
   priceDate,
 }) {
   const activeRows = useMemo(() => rows.filter(row => !row.discontinued), [rows]);
+  const listedRows = useMemo(() => activeRows.filter(row => !row.excluded), [activeRows]);
   const managedCount = useMemo(() => rows.filter(row => row.hasRecord).length, [rows]);
   const discontinuedCount = rows.length - activeRows.length;
   // 단종되지 않았지만 숨김(excluded) 처리된 항목 — 지금까지 어느 필터에서도 보이지 않던 항목.
@@ -31,25 +32,25 @@ export function useIngredientManageView({
 
   const categoryCounts = useMemo(() => {
     const counts = new Map();
-    for (const row of activeRows) {
+    for (const row of listedRows) {
       if (!row.category) continue;
       counts.set(row.category, (counts.get(row.category) || 0) + 1);
     }
     return counts;
-  }, [activeRows]);
+  }, [listedRows]);
 
   const mainCats = useMemo(() => sortMainCategories([...categoryCounts.keys()]), [categoryCounts]);
 
   const tagCounts = useMemo(() => {
     const counts = new Map();
-    for (const row of activeRows) {
+    for (const row of listedRows) {
       for (const tag of row.tags || []) {
         if (!tag) continue;
         counts.set(tag, (counts.get(tag) || 0) + 1);
       }
     }
     return counts;
-  }, [activeRows]);
+  }, [listedRows]);
 
   const hashTags = useMemo(() => sortHashTags([...tagCounts.keys()]), [tagCounts]);
 
@@ -145,7 +146,7 @@ export function useIngredientManageView({
         : '제때 가격 파일이 없습니다 — 식자재 추가 또는 가격파일 업로드 필요';
 
   return {
-    activeCount: activeRows.length,
+    activeCount: listedRows.length,
     managedCount,
     discontinuedCount,
     excludedCount,

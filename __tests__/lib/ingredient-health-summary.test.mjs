@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 const hasStore = jest.fn();
 const getAll = jest.fn();
 const getPriceFiles = jest.fn();
-const getPriceRowsByFileId = jest.fn();
+const getCurrentPriceRows = jest.fn();
 
 jest.unstable_mockModule('@/lib/db', () => ({
   hasStore: (...args) => hasStore(...args),
@@ -13,7 +13,7 @@ jest.unstable_mockModule('@/lib/db', () => ({
 
 jest.unstable_mockModule('@/lib/price', () => ({
   getPriceFiles: (...args) => getPriceFiles(...args),
-  getPriceRowsByFileId: (...args) => getPriceRowsByFileId(...args),
+  getCurrentPriceRows: (...args) => getCurrentPriceRows(...args),
 }));
 
 const { getIngredientHealthSummary } = await import('../../lib/ingredient/dedupe-repair.js');
@@ -23,7 +23,7 @@ beforeEach(() => {
   hasStore.mockReturnValue(true);
   getAll.mockResolvedValue([]);
   getPriceFiles.mockResolvedValue([]);
-  getPriceRowsByFileId.mockResolvedValue([]);
+  getCurrentPriceRows.mockResolvedValue([]);
 });
 
 describe('getIngredientHealthSummary', () => {
@@ -57,7 +57,7 @@ describe('getIngredientHealthSummary', () => {
       },
     ]);
     getPriceFiles.mockResolvedValue([{ id: 7 }]);
-    getPriceRowsByFileId.mockResolvedValue([{ productCode: 'A-001', priceWithTax: 12000 }]);
+    getCurrentPriceRows.mockResolvedValue([{ productCode: 'A-001', priceWithTax: 12000 }]);
 
     await expect(getIngredientHealthSummary()).resolves.toEqual({
       noPriceCount: 1,
@@ -75,6 +75,24 @@ describe('getIngredientHealthSummary', () => {
     await expect(getIngredientHealthSummary()).resolves.toEqual({
       noPriceCount: 1,
       total: 2,
+    });
+  });
+});
+
+describe('getIngredientHealthSummary — 식자재 목록과 같은 기준', () => {
+  test('최신 파일에서 빠진 코드는 마지막 단가를 쓰고, 코드·이름 없는 빈 행은 세지 않는다', async () => {
+    getAll.mockResolvedValue([
+      { productCode: 'OLD-1', ingredientName: '빠진 코드', priceOverride: null },
+      { productCode: '', ingredientName: '', priceOverride: null },
+    ]);
+    getPriceFiles.mockResolvedValue([{ id: 9 }]);
+    getCurrentPriceRows.mockResolvedValue([
+      { productCode: 'OLD-1', priceWithTax: 12000, carriedOver: true },
+    ]);
+
+    await expect(getIngredientHealthSummary()).resolves.toEqual({
+      noPriceCount: 0,
+      total: 1,
     });
   });
 });

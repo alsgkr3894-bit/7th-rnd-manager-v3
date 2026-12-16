@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSampleBatchMode } from '@/hooks/useSampleBatchMode';
 import { useConfirmDialog } from '@/hooks/useConfirmDialog';
@@ -24,6 +25,12 @@ export function useSamplePageController() {
     reload,
     canEdit
   );
+
+  const { setSelected } = batch;
+  const { catFilter, ratingMin, search } = pageState;
+  useEffect(() => {
+    setSelected(new Set());
+  }, [setSelected, catFilter, ratingMin, search]);
 
   const { showConfirm, confirmElement } = useConfirmDialog();
 

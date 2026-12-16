@@ -61,12 +61,13 @@ describe('RND 업무 페이지 구조', () => {
     expect(corporateStoreSource).toContain("'A1:C2'");
     expect(corporateStoreSource).toContain("'합   계'");
     expect(corporateStoreSource).toContain('XLSX.utils.aoa_to_sheet(rows)');
-    expect(corporateStoreSource).toContain("makeFileName('법인체크카드_지출경비내역서', 'xlsx')");
+    expect(corporateStoreSource).toContain("'법인체크카드_지출경비내역서'");
+    expect(corporateStoreSource).toContain('options.fileMonth');
     expect(corporatePageSource).toContain('<UploadDropzone');
     expect(corporatePageSource).toContain('await readSpreadsheetFile(file)');
     expect(corporatePageSource).toContain('parseCorporateCardRows(parsed)');
     expect(corporatePageSource).toContain('importCorporateCardEntries(result.entries)');
-    expect(corporatePageSource).toContain('downloadCorporateCardStatement(visibleRows)');
+    expect(corporatePageSource).toContain('downloadCorporateCardStatement(visibleRows, {');
     expect(corporatePageSource).toContain('월별 총금액');
     expect(corporatePageSource).toContain('selectedMonth');
     expect(corporatePageSource).toContain('buildCorporateCardMonthlySummary(rows)');

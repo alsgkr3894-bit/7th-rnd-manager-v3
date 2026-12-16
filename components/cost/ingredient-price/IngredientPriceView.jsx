@@ -220,9 +220,18 @@ export function IngredientPriceView({ embedded = false }) {
           search={search}
           priceTable={priceTable}
           readOnly={isViewer}
-          onTaxFilter={setTaxFilter}
-          onSearch={setSearch}
-          onDeltaFilter={setDeltaFilter}
+          onTaxFilter={value => {
+            setTaxFilter(value);
+            priceTable.clearSelection();
+          }}
+          onSearch={value => {
+            setSearch(value);
+            priceTable.clearSelection();
+          }}
+          onDeltaFilter={value => {
+            setDeltaFilter(value);
+            priceTable.clearSelection();
+          }}
           onSelectedDelete={handleSelectedDelete}
           onRegClick={setRegTarget}
           onInlineSave={handleInlineSave}

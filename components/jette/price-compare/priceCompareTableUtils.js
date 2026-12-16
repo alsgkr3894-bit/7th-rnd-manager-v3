@@ -1,6 +1,6 @@
 import { CHANGE_STATUS } from '../managed-products-constants';
 import { formatNumber } from '@/lib/format';
-import { normalizeProductType } from '@/lib/jette/product-types';
+import { getProductTypeLabel } from '@/lib/jette/product-types';
 import { asDisplayText } from '@/lib/ui/prop-guards';
 
 export const PRICE_COMPARE_PAGE_SIZE = 80;
@@ -58,7 +58,7 @@ export function buildPriceCompareCsvData(rows = [], productTypeLookup = new Map(
       productCode,
       asDisplayText(row.productName),
       productTypeLookup.get(productCode)
-        ? normalizeProductType(productTypeLookup.get(productCode)?.productType)
+        ? getProductTypeLabel(productTypeLookup.get(productCode)?.productType, true)
         : '',
       row.basePrice ?? '',
       row.latestPrice ?? '',

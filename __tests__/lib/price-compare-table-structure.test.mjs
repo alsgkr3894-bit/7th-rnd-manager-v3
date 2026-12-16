@@ -105,7 +105,7 @@ describe('price compare table structure', () => {
     });
     expect(buildPriceCompareCsvData(rows.slice(0, 1), lookup)).toEqual([
       ['제품코드', '제품명', '분류', '이전 단가', '현재 단가', '변동액', '변동률', '상태'],
-      ['A', '치즈', 'exclusive', 1000, 1200, 200, '20.0', '인상'],
+      ['A', '치즈', '전용', 1000, 1200, 200, '20.0', '인상'],
     ]);
     expect(getPriceCompareRowValues(rows[0])).toMatchObject({
       productCode: 'A',

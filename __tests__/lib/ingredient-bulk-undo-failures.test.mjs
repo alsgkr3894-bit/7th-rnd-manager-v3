@@ -53,6 +53,6 @@ describe('restoreDeletedIngredientBackups', () => {
 
   test('모두 성공하면 조용히 끝난다', async () => {
     await restoreDeletedIngredientBackups([backup(1), backup(2)]);
-    expect(restored).toEqual([1, 2]);
+    expect(restored).toEqual([2, 1]);
   });
 });

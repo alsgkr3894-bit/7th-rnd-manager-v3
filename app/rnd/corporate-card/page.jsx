@@ -127,7 +127,9 @@ export default function CorporateCardPage() {
       showToast('출력할 법인카드 내역이 없습니다', 'warn');
       return;
     }
-    await downloadCorporateCardStatement(visibleRows);
+    await downloadCorporateCardStatement(visibleRows, {
+      fileMonth: selectedMonth === 'all' || selectedMonth === '날짜 없음' ? '' : selectedMonth,
+    });
   }
 
   const monthlySummary = useMemo(() => buildCorporateCardMonthlySummary(rows), [rows]);

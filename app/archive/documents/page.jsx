@@ -47,7 +47,11 @@ export default function ArchiveDocumentsPage() {
           (kindFilter === '전체' || (row.kind || '기타') === kindFilter) &&
           (!from || date >= from) &&
           (!to || date <= to) &&
-          (!query.trim() || row.title.toLowerCase().includes(query.trim().toLowerCase()))
+          (!query.trim() ||
+            row.title
+              .normalize('NFC')
+              .toLowerCase()
+              .includes(query.trim().normalize('NFC').toLowerCase()))
         );
       }),
     [rows, kindFilter, from, to, query]
@@ -215,7 +219,9 @@ export default function ArchiveDocumentsPage() {
                       <button
                         type="button"
                         className="pt-mini"
-                        onClick={() => downloadBlob(dataUrlToBlob(row.dataUrl), row.fileName)}
+                        onClick={() =>
+                          downloadBlob(dataUrlToBlob(row.dataUrl), row.fileName, { keepName: true })
+                        }
                       >
                         내려받기
                       </button>

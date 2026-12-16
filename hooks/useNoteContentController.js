@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useNotePins } from '@/hooks/useNotePins';
 import { useNoteBatchActions } from '@/hooks/useNoteBatchActions';
@@ -27,6 +27,11 @@ export function useNoteContentController() {
   const handleReportPdf = useNoteReportPdf(listState.filtered);
 
   const batchActions = useNoteBatchActions({ notes, setNotes, load, canEdit });
+  const { setSelected } = batchActions;
+  const { search, statusFilter, typeFilter, brandFilter } = listState;
+  useEffect(() => {
+    setSelected(new Set());
+  }, [setSelected, search, statusFilter, typeFilter, brandFilter]);
 
   const itemActions = useNoteItemActions({
     router,

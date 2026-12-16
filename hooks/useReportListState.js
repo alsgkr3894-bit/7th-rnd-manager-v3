@@ -28,6 +28,8 @@ export function useReportListState(reports) {
   const [sortDir, setSortDir] = useState('desc');
   const [newIds, setNewIds] = useState(new Set());
   const newIdsTimerRef = useRef(null);
+  const filterSigRef = useRef(null);
+  const resetMountedRef = useRef(false);
 
   // URL 상태 복원 (page, sort, dir) + 새 보고서 하이라이트
   useEffect(() => {
@@ -38,8 +40,11 @@ export function useReportListState(reports) {
     const newIdParam = url.searchParams.get('new');
     const newId = newIdParam ? clampInteger(newIdParam, { min: 1, fallback: null }) : null;
     if (initialPage > 1) setPage(initialPage);
-    if (REPORT_SORT_KEYS.has(sortParam)) setSortKey(sortParam);
-    if (dirParam === 'asc' || dirParam === 'desc') setSortDir(dirParam);
+    const restoredSort = REPORT_SORT_KEYS.has(sortParam) ? sortParam : 'createdAt';
+    const restoredDir = dirParam === 'asc' || dirParam === 'desc' ? dirParam : 'desc';
+    setSortKey(restoredSort);
+    setSortDir(restoredDir);
+    filterSigRef.current = `all||false|${restoredSort}|${restoredDir}`;
     if (newId && !Number.isNaN(newId)) {
       setNewIds(new Set([newId]));
       if (newIdsTimerRef.current) clearTimeout(newIdsTimerRef.current);
@@ -69,6 +74,13 @@ export function useReportListState(reports) {
 
   // 필터 변경 시 페이지 초기화
   useEffect(() => {
+    const sig = `${kindFilter}|${search}|${favOnly}|${sortKey}|${sortDir}`;
+    if (!resetMountedRef.current) {
+      resetMountedRef.current = true;
+      return;
+    }
+    if (filterSigRef.current === sig) return;
+    filterSigRef.current = sig;
     setPage(1);
   }, [kindFilter, search, favOnly, sortKey, sortDir]);
 

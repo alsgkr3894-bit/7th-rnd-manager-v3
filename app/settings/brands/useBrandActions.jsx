@@ -32,6 +32,7 @@ const SHARED_SKIP_STORE = '__shared_skipped__';
 export function useBrandActions({
   isAdmin,
   form,
+  editingId,
   activeId,
   busyBrandId,
   setBusyBrandId,
@@ -75,6 +76,10 @@ export function useBrandActions({
       };
       if (!next.id || !next.name) {
         showToast('브랜드 ID와 브랜드명을 입력하세요.', 'warn');
+        return;
+      }
+      if (!editingId && getBrands().some(brand => brand.id === next.id)) {
+        showToast(`이미 있는 브랜드 ID입니다: ${next.id}`, 'warn');
         return;
       }
       upsertBrand(next);
@@ -297,6 +302,11 @@ export function useBrandActions({
         // 이번 복원이 덮어쓰는 민감 store가 있으면 되돌릴 수 있게 함께 담는다
         { includeLocalStorage: false, includeSensitive: hasSensitiveStores(backup.stores) }
       );
+      if (before.failedStores?.length) {
+        throw new Error(
+          `복원 전 백업에서 읽지 못한 저장소: ${before.failedStores.map(f => f.store).join(', ')}`
+        );
+      }
       const beforeFileName = makeFileName(`${target.name}_복원전자동백업`, 'gz');
       await downloadBackup(before, beforeFileName);
 

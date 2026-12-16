@@ -36,14 +36,17 @@ export function SavedViewSelector({ screen, currentFilters, onApply, onLoad }) {
     return { list, def };
   }, [screen]);
 
+  const onLoadRef = useRef(onLoad);
+  onLoadRef.current = onLoad;
+
   useEffect(() => {
     const { list, def } = refresh();
     // 기본 뷰가 있고 onLoad가 있을 때 자동 적용
-    if (def && onLoad) {
+    if (def && onLoadRef.current) {
       const found = list.find(v => v.name === def);
-      if (found) onLoad(found.filters);
+      if (found) onLoadRef.current(found.filters);
     }
-  }, [onLoad, refresh]);
+  }, [refresh]);
 
   useEffect(() => {
     if (!open) return;

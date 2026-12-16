@@ -211,3 +211,15 @@ describe('브랜드별 업무 CSV 파일명 회귀', () => {
     }
   });
 });
+
+describe('withDownloadDateSuffix — 이름 안의 날짜 보존', () => {
+  const fixed = new Date(2026, 11, 15);
+  test('공백 뒤 날짜(기간·조사일)는 지우지 않는다', () => {
+    expect(withDownloadDateSuffix('시장조사 보고서 2026-11-20', fixed)).toBe(
+      '시장조사 보고서 2026-11-20_20261215'
+    );
+    expect(withDownloadDateSuffix('R&D 연구일지 주간 2026-12-07 ~ 2026-12-13', fixed)).toBe(
+      'R&D 연구일지 주간 2026-12-07 ~ 2026-12-13_20261215'
+    );
+  });
+});
