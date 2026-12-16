@@ -6,7 +6,13 @@ import {
 import { getPrismaClient } from '@/lib/server/prisma';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
 import { readLimitedJson, RequestBodyTooLargeError } from '@/lib/server/request-body-limit';
-import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import {
+  assertAdminRequest,
+  assertAuthenticatedRequest,
+  SessionAuthenticationError,
+  SessionForbiddenError,
+  VIEWER_FORBIDDEN_MESSAGE,
+} from '@/lib/server/session-auth';
 import { measureApi } from '@/lib/server/ops/metrics';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +25,7 @@ const fail = (error, status) => Response.json({ ok: false, error }, { status });
 function failureOf(error, action) {
   if (error instanceof RequestNotLocalError) return fail('허용되지 않은 요청입니다.', 403);
   if (error instanceof SessionAuthenticationError) return fail('로그인이 필요합니다.', 401);
+  if (error instanceof SessionForbiddenError) return fail(VIEWER_FORBIDDEN_MESSAGE, 403);
   if (error instanceof RequestBodyTooLargeError) return fail('설정 데이터가 너무 큽니다.', 413);
   if (error instanceof SettingsValidationError || error?.name === 'SyntaxError') {
     return fail('설정 요청이 올바르지 않습니다.', 400);
@@ -40,7 +47,7 @@ async function handleGET(request) {
 async function handlePOST(request) {
   try {
     assertLocalRequest(request);
-    assertAuthenticatedRequest(request);
+    assertAdminRequest(request);
     // 검증용 샌드박스 서버는 쓰기를 받지 않는다 (store-rows와 같은 안전장치)
     if (process.env.RND_SANDBOX_REJECT_WRITES === '1') {
       return fail('샌드박스 서버는 쓰기를 받지 않습니다.', 403);

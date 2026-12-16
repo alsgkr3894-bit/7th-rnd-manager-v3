@@ -3,7 +3,13 @@ import { listStoreRowConflicts, resolveStoreRowConflict } from '@/lib/server/sto
 import { getPrismaClient } from '@/lib/server/prisma';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
 import { readLimitedJson, RequestBodyTooLargeError } from '@/lib/server/request-body-limit';
-import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import {
+  assertAdminRequest,
+  assertAuthenticatedRequest,
+  SessionAuthenticationError,
+  SessionForbiddenError,
+  VIEWER_FORBIDDEN_MESSAGE,
+} from '@/lib/server/session-auth';
 import { measureApi } from '@/lib/server/ops/metrics';
 import { appendAuditLog } from '@/lib/server/audit-log';
 
@@ -46,7 +52,7 @@ async function handleGET(request) {
 async function handlePOST(request) {
   try {
     assertLocalRequest(request);
-    assertAuthenticatedRequest(request);
+    assertAdminRequest(request);
     // 샌드박스 서버는 실서버 DB를 공유하므로 쓰기를 받지 않는다(store-rows와 같은 이중 안전장치)
     if (process.env.RND_SANDBOX_REJECT_WRITES === '1') {
       return Response.json(
@@ -66,6 +72,9 @@ async function handlePOST(request) {
   } catch (error) {
     if (error instanceof RequestNotLocalError) return forbidden();
     if (error instanceof SessionAuthenticationError) return unauthorized();
+    if (error instanceof SessionForbiddenError) {
+      return Response.json({ ok: false, error: VIEWER_FORBIDDEN_MESSAGE }, { status: 403 });
+    }
     if (error instanceof RequestBodyTooLargeError || error?.name === 'RequestBodyTooLargeError') {
       return Response.json({ ok: false, error: '요청 데이터가 너무 큽니다.' }, { status: 413 });
     }

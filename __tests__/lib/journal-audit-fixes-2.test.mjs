@@ -86,7 +86,7 @@ describe('작성·저장', () => {
 
   test('되돌리기는 바뀐 게 있을 때만, 확인을 받고 한다', () => {
     expect(form).toContain('if (!journalDirty) return;');
-    expect(form).toContain("window.confirm('작성 중인 내용을 저장된 상태로 되돌릴까요?')");
+    expect(form).toContain("message: '작성 중인 내용을 저장된 상태로 되돌릴까요?'");
   });
 
   test('사진 칸은 뷰어·저장 중엔 보기만(문서 붙여넣기도 받지 않음)', () => {

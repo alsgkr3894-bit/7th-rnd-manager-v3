@@ -128,7 +128,7 @@ proxy.ts          로그인 세션(서명·만료) 검사 및 API 요청 크기 
 
 - **로그인**: `proxy.ts`가 서명 쿠키 `v3:session`의 서명·만료·세션 버전을 확인하고, 아니면 `/login`으로 보낸다. API도 같은 검증을 한다. 실패 제한(5회·15분), 최초 설정 토큰, 상태 파일 복구는 `docs/SECURITY_POLICY.md` §1. 검증 서버는 `RND_AUTH_STATE_PATH`로 별도 상태 파일을 쓴다(`scripts/qa-browser-utils.mjs`의 `loginQaContext`).
 - **역할**: `admin`(관리자) / `viewer`(조회자). 계정은 store `ref_accounts`, 현재 계정은 브랜드별 localStorage. `hooks/useCurrentRole.js` → 화면은 `canEdit = ready && isAdmin`으로 쓰기 버튼을 막는다.
-  - 계정이 0개면 admin, 판정 실패면 viewer, readonly 동기화 모드면 항상 viewer.
+  - 서버 로그인 역할이 최종 기준: 관리자 비밀번호로 로그인했고 고른 계정이 관리자일 때만 admin. 조회자 비밀번호 로그인·계정 미선택·판정 실패·readonly 동기화 모드는 viewer. 서버 API도 조회자 세션의 쓰기를 403으로 거부한다.
   - 쓰기 함수 대부분은 저장 직전 `assertActiveAdmin(label)`(`lib/auth/guard.js`)로 한 번 더 막는다.
   - 뷰어에게 숨기는 경로: `/note/write`, `/note/sample/write`, `/menu-sales/upload`, `/settings/restore`, `/rnd/*` (`lib/navigation/role-visibility.js`).
 - **설정 PIN**: `/settings/*` 전체가 `PinGate`(localStorage `v3:settings-pin`) 뒤에 있다.

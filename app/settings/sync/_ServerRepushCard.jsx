@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { showToast } from '@/components/Toast';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { planServerRepush, runServerRepush } from '@/lib/db/server-repush';
 import { pushSettingsToServer } from '@/lib/settings-sync/client';
 import { formatNumber } from '@/lib/format';
@@ -34,6 +35,7 @@ function describePlan(plan) {
 
 export function ServerRepushCard({ disabled, onDone }) {
   const [running, setRunning] = useState(false);
+  const { showConfirm, confirmElement } = useConfirmDialog();
   const [progress, setProgress] = useState(null);
   const [result, setResult] = useState(null);
 
@@ -44,7 +46,14 @@ export function ServerRepushCard({ disabled, onDone }) {
     setResult(null);
     try {
       const plan = await planServerRepush();
-      if (!window.confirm(describePlan(plan))) return;
+      if (
+        !(await showConfirm({
+          title: '서버로 전체 재전송',
+          message: describePlan(plan),
+          confirmLabel: '재전송',
+        }))
+      )
+        return;
       const done = await runServerRepush(plan, { onProgress: setProgress });
       // 화면 설정도 이 PC의 값으로 맞춘다
       await pushSettingsToServer({ all: true }).catch(error => {
@@ -75,70 +84,79 @@ export function ServerRepushCard({ disabled, onDone }) {
   const pct = planned > 0 ? Math.min(100, Math.round((done / planned) * 100)) : 0;
 
   return (
-    <section className="card" style={{ marginTop: 16 }} data-testid="server-repush-card">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          flexWrap: 'wrap',
-          marginBottom: 8,
-        }}
-      >
-        <div>
-          <div className="card-title" style={{ margin: 0 }}>
-            이 PC의 데이터를 서버로 전체 재전송
+    <>
+      <section className="card" style={{ marginTop: 16 }} data-testid="server-repush-card">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            flexWrap: 'wrap',
+            marginBottom: 8,
+          }}
+        >
+          <div>
+            <div className="card-title" style={{ margin: 0 }}>
+              이 PC의 데이터를 서버로 전체 재전송
+            </div>
+            <div className="card-sub">
+              서버 사본이 이 PC보다 뒤처졌을 때 서버를 이 PC와 같게 맞춥니다
+            </div>
           </div>
-          <div className="card-sub">
-            서버 사본이 이 PC보다 뒤처졌을 때 서버를 이 PC와 같게 맞춥니다
-          </div>
-        </div>
-        <button className="btn" type="button" onClick={handleRepush} disabled={disabled || running}>
-          {running
-            ? progress?.phase === 'plan'
-              ? '비교하는 중…'
-              : '보내는 중…'
-            : '서버로 전체 재전송'}
-        </button>
-      </div>
-      <div style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6 }}>
-        평소에는 저장한 행만 서버로 갑니다. 복구·거절 등으로 서버에 옛 값이 남았을 때 이 버튼으로
-        로컬의 모든 행을 다시 보내고, 서버에만 남은 행은 지웁니다. 이 PC의 데이터는 바뀌지 않습니다.
-      </div>
-
-      {running && progress?.phase === 'store' && (
-        <div style={{ marginTop: 12 }}>
-          <div
-            style={{
-              height: 8,
-              borderRadius: 999,
-              background: 'var(--surface-2)',
-              overflow: 'hidden',
-            }}
+          <button
+            className="btn"
+            type="button"
+            onClick={handleRepush}
+            disabled={disabled || running}
           >
+            {running
+              ? progress?.phase === 'plan'
+                ? '비교하는 중…'
+                : '보내는 중…'
+              : '서버로 전체 재전송'}
+          </button>
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6 }}>
+          평소에는 저장한 행만 서버로 갑니다. 복구·거절 등으로 서버에 옛 값이 남았을 때 이 버튼으로
+          로컬의 모든 행을 다시 보내고, 서버에만 남은 행은 지웁니다. 이 PC의 데이터는 바뀌지
+          않습니다.
+        </div>
+
+        {running && progress?.phase === 'store' && (
+          <div style={{ marginTop: 12 }}>
             <div
               style={{
-                width: `${pct}%`,
-                height: '100%',
-                background: 'var(--accent)',
-                transition: 'width .2s',
+                height: 8,
+                borderRadius: 999,
+                background: 'var(--surface-2)',
+                overflow: 'hidden',
               }}
-            />
+            >
+              <div
+                style={{
+                  width: `${pct}%`,
+                  height: '100%',
+                  background: 'var(--accent)',
+                  transition: 'width .2s',
+                }}
+              />
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 6 }}>
+              {progress.storeName} · {formatNumber(done)} / {formatNumber(planned)}건
+            </div>
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 6 }}>
-            {progress.storeName} · {formatNumber(done)} / {formatNumber(planned)}건
-          </div>
-        </div>
-      )}
+        )}
 
-      {result && (
-        <div style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 10 }}>
-          마지막 재전송 {result.finishedAt.slice(11, 19)} · 보냄 {formatNumber(result.sentRows)}건 ·
-          서버에서 삭제 {formatNumber(result.deletedRows)}건
-          {result.rejectedRows > 0 ? ` · 거절 ${formatNumber(result.rejectedRows)}건` : ''}
-        </div>
-      )}
-    </section>
+        {result && (
+          <div style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 10 }}>
+            마지막 재전송 {result.finishedAt.slice(11, 19)} · 보냄 {formatNumber(result.sentRows)}건
+            · 서버에서 삭제 {formatNumber(result.deletedRows)}건
+            {result.rejectedRows > 0 ? ` · 거절 ${formatNumber(result.rejectedRows)}건` : ''}
+          </div>
+        )}
+      </section>
+      {confirmElement}
+    </>
   );
 }

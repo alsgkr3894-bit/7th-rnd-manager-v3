@@ -4,6 +4,7 @@ import { showToast } from '@/components/Toast';
 import { logWork } from '@/lib/work-log';
 import { logMenuMasterSave, logMenuMasterDelete } from '@/lib/change-log';
 import { summarizeMenuMasterChange } from '@/lib/menu-master/change-summary';
+import { findSetCodesUsingMenu } from '@/lib/menu-master/set-slot-usage';
 import {
   deleteMenuMaster,
   getAllMenuMaster,
@@ -49,9 +50,16 @@ export function useMenuMasterActions({
   async function handleDeleteRow(row) {
     if (!requireEdit()) return;
     try {
+      const usedBySets = await findSetCodesUsingMenu(row.menuCode);
       const result = await deleteMenuMaster(row.id);
       logWork('DELETE', `메뉴 삭제: ${row.menuName || row.menuCode || '메뉴'}`, { ref: row.id });
-      if (result?.cascadeErrors?.length) {
+      if (usedBySets.length) {
+        showToast(
+          `"${row.menuName}" 삭제됨 · 세트 구성(${usedBySets.join(', ')})에 들어 있던 메뉴라 세트 영양성분이 비게 됩니다. 세트 구성을 고쳐 주세요`,
+          'warn',
+          8000
+        );
+      } else if (result?.cascadeErrors?.length) {
         showToast(
           `"${row.menuName}" 삭제됨 · 연관 영양 데이터 정리 ${result.cascadeErrors.length}건 확인 필요`,
           'warn'
@@ -174,6 +182,9 @@ export function useMenuMasterActions({
     const { closeModal = true, reloadAfter = true, toast = true, throwOnError = false } = options;
     try {
       const result = await upsertMenuMaster(data);
+      const newlyDiscontinued =
+        data.status === 'discontinued' && result.previous?.status !== 'discontinued';
+      const usedBySets = newlyDiscontinued ? await findSetCodesUsingMenu(data.menuCode) : [];
       await syncMirror();
       if (reloadAfter) reload();
       if (closeModal) {
@@ -187,7 +198,13 @@ export function useMenuMasterActions({
       );
       logWork('MENU_MASTER', summary, { ref: result.id });
       if (!toast) return result;
-      if (result.mode === 'update' && !data.id) {
+      if (usedBySets.length) {
+        showToast(
+          `저장 완료 — 단종한 메뉴가 세트 구성(${usedBySets.join(', ')})에 들어 있어 세트 영양성분이 비게 됩니다. 세트 구성을 고쳐 주세요`,
+          'warn',
+          8000
+        );
+      } else if (result.mode === 'update' && !data.id) {
         showToast(`기존 항목(${data.menuCode}) 갱신됨 — 새 항목으로 추가되지 않았습니다`, 'warn');
       } else {
         showToast('저장 완료', 'ok');

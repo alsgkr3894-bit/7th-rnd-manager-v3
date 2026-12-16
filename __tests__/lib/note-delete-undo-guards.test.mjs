@@ -25,15 +25,16 @@ describe('note delete undo guards', () => {
 
   test('연구일지 하루 삭제는 확인을 받고, 같은 복구 함수로 실행취소한다', () => {
     const formSource = readFileSync(resolve('app/note/journal/useJournalForm.js'), 'utf8');
+    const deleteSource = readFileSync(resolve('app/note/journal/journalDelete.js'), 'utf8');
     const barSource = readFileSync(resolve('app/note/journal/_JournalSaveBar.jsx'), 'utf8');
-    expect(formSource).toContain(
+    expect(deleteSource).toContain(
       "import { restoreDeletedNotes } from '@/hooks/useNoteItemActions'"
     );
-    expect(formSource).toContain('window.confirm(lines.join');
-    expect(formSource).toContain('await deleteNote(journal.id)');
+    expect(deleteSource).toContain('message: lines.join');
+    expect(deleteSource).toContain('await deleteNote(journal.id)');
     expect(formSource).toContain('return deleteJournals([journalEntry])');
-    expect(formSource).toContain('await restoreDeletedNotes(removed)');
-    expect(formSource).toContain('createdRef.current = { date: null, id: null }');
+    expect(deleteSource).toContain('await restoreDeletedNotes(removed)');
+    expect(deleteSource).toContain('createdRef.current = { date: null, id: null }');
     expect(barSource).toContain('canEdit && journalEntry &&');
     expect(barSource).toContain('onClick={form.deleteJournalEntry}');
   });

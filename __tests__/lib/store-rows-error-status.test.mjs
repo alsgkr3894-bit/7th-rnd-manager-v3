@@ -16,7 +16,10 @@ jest.unstable_mockModule('@/lib/server/prisma', () => ({
 
 jest.unstable_mockModule('@/lib/server/session-auth', () => ({
   assertAuthenticatedRequest: () => {},
+  assertAdminRequest: () => {},
   SessionAuthenticationError: class SessionAuthenticationError extends Error {},
+  SessionForbiddenError: class SessionForbiddenError extends Error {},
+  VIEWER_FORBIDDEN_MESSAGE: '조회자',
 }));
 
 const request = body =>

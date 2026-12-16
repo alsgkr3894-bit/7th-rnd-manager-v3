@@ -3,6 +3,7 @@ import { downloadRecoveryPoint, recoveryNote } from '@/lib/backup/recovery-point
 import { useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { showToast } from '@/components/Toast';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { SHORTCUTS, shortcutMacKey, shortcutWindowsKey } from '@/components/ShortcutsHelp';
 import {
   clearStore,
@@ -63,18 +64,21 @@ function describeLargestStores(stats) {
 }
 
 // 내려받기는 요청만 확인할 수 있다 — 파일이 저장된 것을 사람이 본 뒤에 지운다
-function confirmRecoverySaved(recovery) {
+function confirmRecoverySaved(recovery, showConfirm) {
   if (!recovery) return true;
-  return window.confirm(
-    `복구 파일을 내려받았습니다.
-${recovery.fileName} (${recovery.rows.toLocaleString('ko-KR')}건)
-
-` + '파일이 저장된 것을 확인한 뒤 [확인]을 누르면 삭제합니다.'
-  );
+  return showConfirm({
+    title: '복구 파일 저장 확인',
+    message:
+      `복구 파일을 내려받았습니다.\n${recovery.fileName} (${recovery.rows.toLocaleString('ko-KR')}건)\n\n` +
+      '파일이 저장된 것을 확인한 뒤 [삭제]를 누르면 삭제합니다.',
+    confirmLabel: '삭제',
+    danger: true,
+  });
 }
 
 export default function Page() {
   const { isAdmin, ready: roleReady } = useCurrentRole();
+  const { showConfirm, confirmElement } = useConfirmDialog();
   const [busy, setBusy] = useState(false);
   const reloadTimerRef = useRef(null);
   const [settings, setSettings] = useState(() =>
@@ -149,10 +153,14 @@ export default function Page() {
       const unsent = await getPendingServerStoreSyncCount();
       if (
         unsent > 0 &&
-        !window.confirm(
-          `서버에 아직 보내지 못한 변경이 ${unsent.toLocaleString('ko-KR')}건 있습니다.\n` +
-            'DB를 재생성하면 이 변경은 복구 파일에만 남고 서버에는 저장되지 않습니다.\n\n계속할까요?'
-        )
+        !(await showConfirm({
+          title: '서버에 못 보낸 변경이 있습니다',
+          message:
+            `서버에 아직 보내지 못한 변경이 ${unsent.toLocaleString('ko-KR')}건 있습니다.\n` +
+            'DB를 재생성하면 이 변경은 복구 파일에만 남고 서버에는 저장되지 않습니다.\n\n계속할까요?',
+          confirmLabel: '계속',
+          danger: true,
+        }))
       ) {
         setBusy(false);
         return;
@@ -160,7 +168,7 @@ export default function Page() {
       // 지워질 DB에 담긴 저장소를 먼저 내려받는다(공용 데이터는 7번가 DB에만 있다)
       const { stores: owned } = planBrandReset(ALL_STORES, getActiveBrandId());
       const recovery = await downloadRecoveryPoint(owned, 'DB재생성');
-      if (!confirmRecoverySaved(recovery)) {
+      if (!(await confirmRecoverySaved(recovery, showConfirm))) {
         setBusy(false);
         return;
       }
@@ -191,7 +199,7 @@ export default function Page() {
       // 서버의 7번가 공유 데이터가 삭제된다(lib/db/reset-plan.js).
       const { stores, skippedShared } = planBrandReset(ALL_STORES, getActiveBrandId());
       const recovery = await downloadRecoveryPoint(stores, '전체초기화');
-      if (!confirmRecoverySaved(recovery)) return;
+      if (!(await confirmRecoverySaved(recovery, showConfirm))) return;
       const failedStores = [];
       for (const name of stores) {
         if (!hasStore(name)) continue;
@@ -229,6 +237,7 @@ export default function Page() {
 
   return (
     <main className="main page-enter">
+      {confirmElement}
       <PageHeader
         breadcrumb={['설정 / 백업', '시스템 설정']}
         title="시스템 설정"

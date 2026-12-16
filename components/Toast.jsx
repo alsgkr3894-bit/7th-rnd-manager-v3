@@ -5,6 +5,7 @@ let _setToasts = null;
 let _toastSeq = 0;
 const EXIT_MS = 220;
 const DEFAULT_DURATION_MS = 2800;
+const ERROR_DURATION_MS = 15000;
 
 function updateToasts(updater) {
   if (!_setToasts) return false;
@@ -121,9 +122,20 @@ export function ToastContainer() {
   );
 }
 
+export function errorToastText(msg) {
+  const text = msg instanceof Error ? msg.message : String(msg ?? '');
+  if (!text.trim()) return '알 수 없는 오류가 발생했어요. 잠시 후 다시 시도해 주세요.';
+  if (/[가-힣]/.test(text)) return text;
+  return `오류가 발생했어요 (원인: ${text})`;
+}
+
 export function showToast(msg, type = 'ok', duration = DEFAULT_DURATION_MS, action = null) {
   const id = ++_toastSeq;
   const resolvedType = type === 'err' ? 'error' : type;
+  if (resolvedType === 'error') {
+    msg = errorToastText(msg);
+    duration = ERROR_DURATION_MS;
+  }
   // 최대 3개까지만 쌓임 — 초과 시 가장 오래된 것부터 제거
   if (
     !updateToasts(t => {

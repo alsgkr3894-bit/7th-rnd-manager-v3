@@ -72,7 +72,9 @@ describe('파괴적 액션 권한 가드', () => {
   test('백업 export 함수는 실제 구현체(exportSelectedForBrand)에서 assertActiveAdmin을 호출한다', () => {
     const s = src('lib/db/backup.js');
     expect(s).toContain("from '@/lib/auth/guard'");
-    expect(functionBody(s, 'exportSelectedForBrand')).toContain('assertActiveAdmin');
+    expect(functionBody(s, 'prepareExport')).toContain('assertActiveAdmin');
+    expect(functionBody(s, 'exportSelectedForBrand')).toContain('prepareExport');
+    expect(functionBody(s, 'exportBackupBlobForBrand')).toContain('prepareExport');
     // 얇은 래퍼들은 위임만 하므로 자체 본문에는 가드 호출이 없다(중복 방지)
     expect(functionBody(s, 'exportAllForBrand')).not.toContain('assertActiveAdmin');
     expect(functionBody(s, 'exportSelected')).not.toContain('assertActiveAdmin');

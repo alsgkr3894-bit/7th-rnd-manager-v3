@@ -91,13 +91,16 @@ describe('고정 단가 — 과거 단가 파일 값으로 고정', () => {
   });
 
   test('파일끼리 비교하는 계산은 고정 단가를 무시한다', () => {
-    for (const file of [
-      'lib/cost/price-rise-service.js',
-      'lib/report/price-cost-impact.js',
-      'lib/cost/history/price-file-cost.js',
-    ]) {
+    for (const file of ['lib/cost/price-rise-service.js', 'lib/report/price-cost-impact.js']) {
       expect(readFileSync(resolve(file), 'utf8')).toContain('ignorePinned: true');
     }
+  });
+
+  test('홈 원가 변동 위젯은 고정 단가를 반영해 현재 원가와 맞춘다', () => {
+    const history = readFileSync(resolve('lib/cost/history/price-file-cost.js'), 'utf8');
+    const stats = readFileSync(resolve('lib/stats/menu-cost-change-stats.js'), 'utf8');
+    expect(history).toContain('ignorePinned = false');
+    expect(stats).not.toContain('ignorePinned');
   });
 
   test('고정·해제 저장은 관리자 확인을 거치고, 0 이하 단가는 막는다', () => {

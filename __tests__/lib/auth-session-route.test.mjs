@@ -24,10 +24,10 @@ afterEach(() => {
 
 const sha = text => createHash('sha256').update(text).digest('hex');
 const URL_ = 'http://localhost:3000/api/auth/session';
-function request(method, body, { host = 'localhost:3000', cookie, url = URL_ } = {}) {
+function request(method, body, { host = 'localhost:3000', cookie, url = URL_, headers = {} } = {}) {
   return new Request(url, {
     method,
-    headers: { host, ...(cookie ? { cookie } : {}) },
+    headers: { host, ...(cookie ? { cookie } : {}), ...headers },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
 }
@@ -87,13 +87,21 @@ describe('/api/auth/session', () => {
     );
     expect(lan.status).toBe(403);
 
-    const wrong = await PUT(
-      request('PUT', { ...(await proof('bad')), password: '5678' }, { cookie })
+    const spoofed = await PUT(
+      request(
+        'PUT',
+        { ...(await proof('1234')), password: '5678' },
+        { cookie, headers: { 'x-forwarded-for': '192.168.0.10' } }
+      )
     );
+    expect(spoofed.status).toBe(403);
+
+    const local = { cookie, headers: { 'x-forwarded-for': '127.0.0.1' } };
+    const wrong = await PUT(request('PUT', { ...(await proof('bad')), password: '5678' }, local));
     expect(wrong.status).toBe(403);
 
     const changed = await PUT(
-      request('PUT', { ...(await proof('1234')), password: '5678' }, { cookie })
+      request('PUT', { ...(await proof('1234')), password: '5678' }, local)
     );
     expect(changed.status).toBe(200);
     expect(cookieOf(changed)).not.toBe(cookie);
@@ -116,5 +124,46 @@ describe('/api/auth/session', () => {
 
     expect(response.status).toBe(500);
     expect((await response.json()).error).toContain('.bak');
+  });
+
+  test('조회자 비밀번호로 로그인하면 조회자 역할을 알려 주고, 관리자 작업은 403이다', async () => {
+    const cookie = cookieOf(await setup());
+    const viewerSet = await PUT(
+      request('PUT', { ...(await proof('1234')), target: 'viewer', password: 'view1' }, { cookie })
+    );
+    expect(viewerSet.status).toBe(200);
+    const adminCookie = cookieOf(viewerSet);
+
+    const login = await POST(request('POST', await proof('view1')));
+    expect(await login.json()).toMatchObject({ ok: true, role: 'viewer' });
+    const viewerCookie = cookieOf(login);
+
+    const me = await GET(request('GET', null, { url: `${URL_}?me=1`, cookie: viewerCookie }));
+    expect(await me.json()).toMatchObject({ role: 'viewer', viewerPasswordConfigured: true });
+    const meAdmin = await GET(request('GET', null, { url: `${URL_}?me=1`, cookie: adminCookie }));
+    expect((await meAdmin.json()).role).toBe('admin');
+    expect((await GET(request('GET', null, { url: `${URL_}?me=1` }))).status).toBe(401);
+
+    const change = await PUT(
+      request('PUT', { ...(await proof('view1')), password: '9999' }, { cookie: viewerCookie })
+    );
+    expect(change.status).toBe(403);
+    const revoke = await DELETE(
+      request('DELETE', null, { url: `${URL_}?all=1`, cookie: viewerCookie })
+    );
+    expect(revoke.status).toBe(403);
+  });
+
+  test('관리자 전환 확인은 조회자 비밀번호를 받지 않는다', async () => {
+    const cookie = cookieOf(await setup());
+    await PUT(
+      request('PUT', { ...(await proof('1234')), target: 'viewer', password: 'view1' }, { cookie })
+    );
+
+    const viewer = await POST(request('POST', { ...(await proof('view1')), requireRole: 'admin' }));
+    expect(viewer.status).toBe(401);
+    expect(viewer.headers.get('set-cookie')).toBeNull();
+    const admin = await POST(request('POST', { ...(await proof('1234')), requireRole: 'admin' }));
+    expect(await admin.json()).toMatchObject({ role: 'admin' });
   });
 });

@@ -8,7 +8,10 @@ import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globa
 
 jest.unstable_mockModule('@/lib/server/session-auth', () => ({
   assertAuthenticatedRequest: () => {},
+  assertAdminRequest: () => {},
   SessionAuthenticationError: class SessionAuthenticationError extends Error {},
+  SessionForbiddenError: class SessionForbiddenError extends Error {},
+  VIEWER_FORBIDDEN_MESSAGE: '조회자',
 }));
 
 const ENV_KEY = 'RND_SANDBOX_REJECT_WRITES';

@@ -15,7 +15,7 @@ describe('설정 > 서버 데이터 페이지 — 서버로 전체 재전송', (
   test('카드는 계획을 먼저 세우고 confirm 뒤에만 실행한다', () => {
     const card = src('app/settings/sync/_ServerRepushCard.jsx');
     expect(card).toContain('const plan = await planServerRepush()');
-    expect(card).toContain('if (!window.confirm(describePlan(plan))) return;');
+    expect(card).toContain('message: describePlan(plan)');
     expect(card).toContain('await runServerRepush(plan');
     expect(card).toContain('서버로 전체 재전송');
   });

@@ -19,6 +19,11 @@ const dbMock = {
 };
 jest.unstable_mockModule('@/lib/db', () => dbMock);
 
+let serverRole = 'admin';
+jest.unstable_mockModule('@/lib/auth/server-role', () => ({
+  getServerSessionRole: async () => serverRole,
+}));
+
 const { addAccount, deleteAccount, updateAccount, activeAccountKeyForBrand } =
   await import('../../lib/auth/accounts.js');
 
@@ -56,6 +61,7 @@ afterEach(() => {
 describe('계정 파괴 함수 권한 가드', () => {
   beforeEach(() => {
     activeBrandId = 'main';
+    serverRole = 'admin';
     jest.clearAllMocks();
     dbMock.hasStore.mockReturnValue(true);
   });
@@ -94,11 +100,20 @@ describe('계정 파괴 함수 권한 가드', () => {
     expect(dbMock.deleteById).toHaveBeenCalledWith('ref_accounts', 2);
   });
 
-  test('계정 0개(신규설치)면 admin 기본값으로 addAccount 통과', async () => {
+  test('계정 0개(신규설치)여도 관리자 기본값을 주지 않는다', async () => {
     dbMock.getAll.mockResolvedValue([]);
     installStorage();
 
-    await addAccount({ name: '관리자', role: 'admin' });
-    expect(dbMock.put).toHaveBeenCalled();
+    await expect(addAccount({ name: '관리자', role: 'admin' })).rejects.toThrow(/관리자만/);
+    expect(dbMock.put).not.toHaveBeenCalled();
+  });
+
+  test('관리자 계정을 골라도 서버 로그인이 조회자면 차단한다', async () => {
+    serverRole = 'viewer';
+    dbMock.getAll.mockResolvedValue([{ id: 1, role: 'admin' }]);
+    installStorage({ [activeAccountKeyForBrand('main')]: '1' });
+
+    await expect(deleteAccount(1)).rejects.toThrow(/관리자만/);
+    expect(dbMock.deleteById).not.toHaveBeenCalled();
   });
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { showToast } from '@/components/Toast';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { deleteMarketResearch, saveMarketResearch } from '@/lib/note/market-research';
 import { hasFormContent, withToday } from './marketUtils';
 import { findRowById } from './marketPageUtils';
@@ -19,6 +20,7 @@ export function useMarketWriteForm({
   closeDetail,
   onFinishDeepLinkEdit,
 }) {
+  const { showConfirm, confirmElement } = useConfirmDialog();
   const appliedEditIdRef = useRef(null);
   const [form, setForm] = useState(() => withToday());
   const [saving, setSaving] = useState(false);
@@ -83,7 +85,13 @@ export function useMarketWriteForm({
 
   async function handleDelete(row) {
     if (!canEdit || row?.id == null) return;
-    if (!window.confirm('이 시장조사 기록을 삭제할까요?')) return;
+    const ok = await showConfirm({
+      title: '시장조사 기록 삭제',
+      message: '이 시장조사 기록을 삭제할까요?',
+      confirmLabel: '삭제',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteMarketResearch(row.id);
       showToast('삭제했습니다', 'ok');
@@ -95,5 +103,16 @@ export function useMarketWriteForm({
     }
   }
 
-  return { form, saving, writing, dirty, update, startWrite, closeWrite, handleSave, handleDelete };
+  return {
+    confirmElement,
+    form,
+    saving,
+    writing,
+    dirty,
+    update,
+    startWrite,
+    closeWrite,
+    handleSave,
+    handleDelete,
+  };
 }

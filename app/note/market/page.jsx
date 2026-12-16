@@ -59,6 +59,7 @@ function MarketResearchContent() {
 
   return (
     <main className="main market-page">
+      {write.confirmElement}
       <PageHeader
         breadcrumb={['RND', '시장조사']}
         title="시장조사"

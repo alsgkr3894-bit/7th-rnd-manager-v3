@@ -2,10 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { initDB } from '@/lib/db';
 import { ACTIVE_ACCOUNT_KEY, getActiveRole, isActiveAccountStorageKey } from '@/lib/auth/accounts';
+import { forgetServerSession } from '@/lib/auth/server-role';
 
 /**
  * 현재 활성 계정의 역할을 반환한다.
- * 계정이 없으면 'admin' 기본값, 권한 확인 실패 시에는 'viewer'로 닫는다.
+ * 서버 로그인이 관리자이고 고른 계정이 관리자일 때만 'admin', 그 밖과 확인 실패는 'viewer'로 닫는다.
  * localStorage ACTIVE_ACCOUNT_KEY 계열 변경 시 자동 갱신.
  * @returns {{ role: 'admin'|'viewer', isAdmin: boolean, isViewer: boolean, ready: boolean }}
  */
@@ -37,15 +38,19 @@ export function useCurrentRole() {
     refresh();
     // storage: 다른 탭에서 전환 시 / rnd:account-changed: 같은 탭에서 전환 시
     function onStorage(e) {
-      if (e.key === ACTIVE_ACCOUNT_KEY || isActiveAccountStorageKey(e.key)) refresh();
+      if (e.key === ACTIVE_ACCOUNT_KEY || isActiveAccountStorageKey(e.key)) onAccountChanged();
+    }
+    function onAccountChanged() {
+      forgetServerSession();
+      refresh();
     }
     window.addEventListener('storage', onStorage);
-    window.addEventListener('rnd:account-changed', refresh);
+    window.addEventListener('rnd:account-changed', onAccountChanged);
     return () => {
       mountedRef.current = false;
       refreshSeqRef.current += 1;
       window.removeEventListener('storage', onStorage);
-      window.removeEventListener('rnd:account-changed', refresh);
+      window.removeEventListener('rnd:account-changed', onAccountChanged);
     };
   }, [refresh]);
 

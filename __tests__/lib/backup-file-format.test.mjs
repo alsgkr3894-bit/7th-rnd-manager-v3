@@ -107,7 +107,7 @@ describe('화면 연결', () => {
     'app/settings/brands/useBrandActions.jsx',
   ])('%s는 압축 형식으로 내려받는다', file => {
     const source = read(file);
-    expect(source).toContain('await downloadBackup(');
+    expect(source).toMatch(/await downloadBackup\(|downloadBackupBlob\(/);
     expect(source).not.toContain('downloadJson(');
   });
 

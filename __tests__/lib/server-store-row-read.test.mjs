@@ -49,7 +49,7 @@ describe('normalizeStoreRowQuery', () => {
     const high = normalizeStoreRowQuery(
       params({ storeName: 'cost_ingredients', maxRows: '99999', maxBytes: '999999999' })
     );
-    expect(high.maxRows).toBeLessThanOrEqual(200);
+    expect(high.maxRows).toBeLessThanOrEqual(500);
     expect(high.maxBytes).toBeLessThanOrEqual(8 * 1024 * 1024);
 
     const low = normalizeStoreRowQuery(

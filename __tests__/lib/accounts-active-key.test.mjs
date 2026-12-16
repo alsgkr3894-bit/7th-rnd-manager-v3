@@ -15,6 +15,14 @@ const dbMock = {
 
 jest.unstable_mockModule('@/lib/db', () => dbMock);
 
+let serverRole = 'admin';
+jest.unstable_mockModule('@/lib/auth/server-role', () => ({
+  getServerSessionRole: async () => {
+    if (serverRole instanceof Error) throw serverRole;
+    return serverRole;
+  },
+}));
+
 const {
   ACTIVE_ACCOUNT_KEY,
   activeAccountKeyForBrand,
@@ -147,13 +155,30 @@ describe('active account brand-scoped storage', () => {
     expect(setActiveAccountId(9)).toBe(false);
   });
 
-  test('active role keeps first-use admin but fails closed to viewer on DB errors', async () => {
+  test('active role has no admin default and fails closed to viewer', async () => {
     installStorage();
+    serverRole = 'admin';
 
     dbMock.getAll.mockResolvedValueOnce([]);
-    await expect(getActiveRole()).resolves.toBe('admin');
+    await expect(getActiveRole()).resolves.toBe('viewer');
+
+    dbMock.getAll.mockResolvedValueOnce([{ id: 1, role: 'admin' }]);
+    await expect(getActiveRole()).resolves.toBe('viewer');
 
     dbMock.getAll.mockRejectedValueOnce(new Error('db down'));
     await expect(getActiveRole()).resolves.toBe('viewer');
+  });
+
+  test('active role is admin only when the server session and the chosen account are admin', async () => {
+    installStorage({ [activeAccountKeyForBrand('brand-b')]: '1' });
+    dbMock.getAll.mockResolvedValue([{ id: 1, role: 'admin' }]);
+
+    serverRole = 'admin';
+    await expect(getActiveRole()).resolves.toBe('admin');
+    serverRole = 'viewer';
+    await expect(getActiveRole()).resolves.toBe('viewer');
+    serverRole = new Error('HTTP 401');
+    await expect(getActiveRole()).resolves.toBe('viewer');
+    serverRole = 'admin';
   });
 });

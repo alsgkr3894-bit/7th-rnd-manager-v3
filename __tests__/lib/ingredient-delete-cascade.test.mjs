@@ -101,6 +101,10 @@ jest.unstable_mockModule('@/lib/active-brand', () => ({
 
 // ── 모듈 ─────────────────────────────────────────────────
 
+jest.unstable_mockModule('@/lib/auth/guard', () => ({
+  assertActiveAdmin: async () => {},
+}));
+
 const { deleteMenuRefsByMenuCode } = await import('../../lib/nutrition/values/store.js');
 const dbModule = await import('@/lib/db');
 

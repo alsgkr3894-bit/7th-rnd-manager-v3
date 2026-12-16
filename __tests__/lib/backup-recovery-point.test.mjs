@@ -85,7 +85,9 @@ describe('대량 삭제 경로는 지우기 전에 복구 파일을 만든다', 
       ),
       'utf8'
     );
-    expect(page.match(/if \(!confirmRecoverySaved\(recovery\)\)/g)).toHaveLength(2);
+    expect(
+      page.match(/if \(!\(await confirmRecoverySaved\(recovery, showConfirm\)\)\)/g)
+    ).toHaveLength(2);
     expect(card.match(/requireText="삭제"/g)).toHaveLength(2);
   });
 });

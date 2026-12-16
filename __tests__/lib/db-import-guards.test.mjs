@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, jest, test } from '@jest/globals';
-import { importAll } from '../../lib/db/operations.js';
-import {
-  WRITE_CHUNK_SIZE,
-  replaceStoresInDbTransaction,
-  writeStoresInDbTransaction,
-} from '../../lib/db/backup.js';
+
+jest.unstable_mockModule('@/lib/auth/server-role', () => ({
+  getServerSessionRole: async () => 'admin',
+}));
+jest.unstable_mockModule('@/lib/auth/guard', () => ({
+  assertActiveAdmin: async () => {},
+}));
+
+const { importAll } = await import('../../lib/db/operations.js');
+const { WRITE_CHUNK_SIZE, replaceStoresInDbTransaction, writeStoresInDbTransaction } =
+  await import('../../lib/db/backup.js');
 
 const originalLocalStorage = globalThis.localStorage;
 

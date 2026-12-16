@@ -77,6 +77,7 @@ export default function Page() {
 
   return (
     <main className="main">
+      {form.confirmElement}
       <PageHeader
         breadcrumb={['RND', '연구일지']}
         title="연구일지"

@@ -2,10 +2,9 @@
 import { useEffect } from 'react';
 import { showToast } from '@/components/Toast';
 import { logBackupCreate } from '@/lib/change-log';
-import { exportSelected } from '@/lib/db';
-import { downloadBackup, makeFileName } from '@/lib/download';
+import { exportSelectedBackupBlob } from '@/lib/db';
+import { downloadBackupBlob, makeFileName } from '@/lib/download';
 import { addEntry } from '@/lib/backup-history';
-import { backupFileStamp } from '@/lib/backup/file-check';
 
 /**
  * 백업 실행 훅.
@@ -37,7 +36,7 @@ export function useBackupActions({
       total: Math.max(selectedStores.length, 1),
     });
     try {
-      const data = await exportSelected(
+      const backup = await exportSelectedBackupBlob(
         selectedStores,
         { scopes: selectedKeys },
         {
@@ -54,12 +53,13 @@ export function useBackupActions({
         current: Math.max(selectedStores.length, 1),
         total: Math.max(selectedStores.length, 1),
       });
-      await downloadBackup(data, fileName);
+      downloadBackupBlob(backup.blob, fileName);
       const recorded = addEntry({
         scopes: selectedKeys,
         totalRows: selectedRows,
         fileName,
-        ...backupFileStamp(data),
+        exportedAt: backup.exportedAt,
+        fileRows: backup.fileRows,
       });
       onRecorded?.();
       logBackupCreate(fileName);
@@ -74,9 +74,9 @@ export function useBackupActions({
           'warn'
         );
       }
-      if (Array.isArray(data.failedStores) && data.failedStores.length > 0) {
+      if (backup.failedStores.length > 0) {
         showToast(
-          `일부 저장소를 읽지 못해 백업 파일에서 빠졌어요(${data.failedStores.length}개): ${data.failedStores
+          `일부 저장소를 읽지 못해 백업 파일에서 빠졌어요(${backup.failedStores.length}개): ${backup.failedStores
             .map(item => item.store)
             .join(', ')} — 다시 백업해 주세요.`,
           'warn',

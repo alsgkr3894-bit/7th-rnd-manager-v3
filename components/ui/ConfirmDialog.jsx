@@ -51,7 +51,15 @@ function ConfirmDialogBody({
           {title}
         </div>
         {message && (
-          <div style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.65, marginBottom: 24 }}>
+          <div
+            style={{
+              fontSize: 14,
+              color: 'var(--text-2)',
+              lineHeight: 1.65,
+              marginBottom: 24,
+              whiteSpace: 'pre-line',
+            }}
+          >
             {message}
           </div>
         )}

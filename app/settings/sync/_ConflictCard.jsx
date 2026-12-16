@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { showToast } from '@/components/Toast';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { formatNumber } from '@/lib/format';
 import { fetchAppJson } from '@/lib/session';
 
@@ -102,6 +103,7 @@ export function ConflictCard({ brandId, forkedTotal, disabled, onResolved }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { showConfirm, confirmElement } = useConfirmDialog();
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
 
@@ -127,7 +129,7 @@ export function ConflictCard({ brandId, forkedTotal, disabled, onResolved }) {
       resolution === 'adopt-fork'
         ? `"${item.storeName} / ${item.baseKey}"의 서버 값을 분기 값으로 바꿉니다.\n이 PC의 데이터는 바뀌지 않습니다. 진행할까요?`
         : `"${item.storeName} / ${item.baseKey}"의 분기 행을 지웁니다.\n지금 쓰는 값은 그대로입니다. 진행할까요?`;
-    if (!window.confirm(message)) return;
+    if (!(await showConfirm({ title: '충돌 정리', message, confirmLabel: '진행' }))) return;
     setBusy(true);
     try {
       await fetchAppJson('/api/db/conflicts', {
@@ -151,63 +153,66 @@ export function ConflictCard({ brandId, forkedTotal, disabled, onResolved }) {
   }
 
   return (
-    <section className="card" style={{ marginTop: 16 }} data-testid="conflict-card">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          flexWrap: 'wrap',
-        }}
-      >
-        <div>
-          <div className="card-title" style={{ margin: 0 }}>
-            충돌로 숨겨진 데이터 {formatNumber(forkedTotal)}건
-          </div>
-          <div className="card-sub">
-            다른 브라우저가 같은 항목을 다르게 저장해 서버가 따로 보관한 값입니다. 비교한 뒤
-            고르세요.
-          </div>
-        </div>
-        <button
-          type="button"
-          className="btn"
-          disabled={disabled}
-          onClick={() => setOpen(value => !value)}
+    <>
+      <section className="card" style={{ marginTop: 16 }} data-testid="conflict-card">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            flexWrap: 'wrap',
+          }}
         >
-          {open ? '닫기' : '비교하기'}
-        </button>
-      </div>
-
-      {open && (
-        <div style={{ marginTop: 10 }}>
-          {loading && !data ? (
-            <div style={{ fontSize: 13, color: 'var(--text-3)' }}>불러오는 중…</div>
-          ) : error ? (
-            <div style={{ fontSize: 13, color: 'var(--negative)' }}>{error}</div>
-          ) : !data || data.conflicts.length === 0 ? (
-            <div style={{ fontSize: 13, color: 'var(--text-3)' }}>해결할 충돌이 없습니다.</div>
-          ) : (
-            <>
-              {data.total > data.conflicts.length && (
-                <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 6 }}>
-                  {formatNumber(data.total)}건 중 {formatNumber(data.conflicts.length)}건을
-                  보여줍니다. 해결하면 다음 건이 나타납니다.
-                </div>
-              )}
-              {data.conflicts.map(item => (
-                <ConflictItem
-                  key={`${item.brandId}|${item.storeName}|${item.forkedKey}`}
-                  item={item}
-                  busy={busy}
-                  onResolve={handleResolve}
-                />
-              ))}
-            </>
-          )}
+          <div>
+            <div className="card-title" style={{ margin: 0 }}>
+              충돌로 숨겨진 데이터 {formatNumber(forkedTotal)}건
+            </div>
+            <div className="card-sub">
+              다른 브라우저가 같은 항목을 다르게 저장해 서버가 따로 보관한 값입니다. 비교한 뒤
+              고르세요.
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn"
+            disabled={disabled}
+            onClick={() => setOpen(value => !value)}
+          >
+            {open ? '닫기' : '비교하기'}
+          </button>
         </div>
-      )}
-    </section>
+
+        {open && (
+          <div style={{ marginTop: 10 }}>
+            {loading && !data ? (
+              <div style={{ fontSize: 13, color: 'var(--text-3)' }}>불러오는 중…</div>
+            ) : error ? (
+              <div style={{ fontSize: 13, color: 'var(--negative)' }}>{error}</div>
+            ) : !data || data.conflicts.length === 0 ? (
+              <div style={{ fontSize: 13, color: 'var(--text-3)' }}>해결할 충돌이 없습니다.</div>
+            ) : (
+              <>
+                {data.total > data.conflicts.length && (
+                  <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 6 }}>
+                    {formatNumber(data.total)}건 중 {formatNumber(data.conflicts.length)}건을
+                    보여줍니다. 해결하면 다음 건이 나타납니다.
+                  </div>
+                )}
+                {data.conflicts.map(item => (
+                  <ConflictItem
+                    key={`${item.brandId}|${item.storeName}|${item.forkedKey}`}
+                    item={item}
+                    busy={busy}
+                    onResolve={handleResolve}
+                  />
+                ))}
+              </>
+            )}
+          </div>
+        )}
+      </section>
+      {confirmElement}
+    </>
   );
 }

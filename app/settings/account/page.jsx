@@ -6,6 +6,8 @@ import { getProfile, setProfile } from '@/lib/profile';
 import { isValidDateKey } from '@/lib/note/annual-leave';
 import { PinSection } from '@/components/settings/PinSection';
 import { PasswordChangeCard } from '@/components/settings/PasswordChangeCard';
+import { ViewerPasswordCard } from '@/components/settings/ViewerPasswordCard';
+import { verifyAdminPassword } from '@/lib/auth';
 import { getLastLogin, getCachedIP, fetchClientIP } from '@/lib/session';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useSettingsAuth } from '@/hooks/useSettingsAuth';
@@ -27,7 +29,7 @@ import {
   AccountMembersCard,
   AccountPermissionsMatrix,
 } from './_AccountSettingsUI';
-import { AdminSwitchPinDialog } from './_AdminSwitchPinDialog';
+import { AdminSwitchPasswordDialog } from './_AdminSwitchPasswordDialog';
 
 const PROFILE_FORM_DEFAULT = {
   name: '',
@@ -77,8 +79,8 @@ export default function Page() {
     }
   }, [accounts, deleteConfirmId]);
 
-  const { hasPin, setPin: savePin, verify: verifyPin } = useSettingsAuth();
-  const [pinSwitchTarget, setPinSwitchTarget] = useState(null);
+  const { hasPin, setPin: savePin } = useSettingsAuth();
+  const [adminSwitchTarget, setAdminSwitchTarget] = useState(null);
   const [pinInput, setPinInput] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [pinError, setPinError] = useState('');
@@ -211,20 +213,19 @@ export default function Page() {
   }
 
   function handleSwitchAccount(acc) {
-    // 조회자가 관리자 계정으로 바꿀 때는 PIN을 다시 묻는다 — 설정을 열어 둔 PC에서 아무나 관리자가 되지 않게
-    if (acc.role === 'admin' && !isAdmin && hasPin) {
-      setPinSwitchTarget(acc);
+    // 관리자 계정으로 바꿀 때는 서버가 관리자 비밀번호를 확인한다 — 설정을 열어 둔 PC에서 아무나 관리자가 되지 않게
+    if (acc.role === 'admin' && !isAdmin) {
+      setAdminSwitchTarget(acc);
       return;
     }
     switchAccount(acc);
   }
 
-  function handleVerifySwitchPin(pin) {
-    if (!verifyPin(pin)) return false;
-    const target = pinSwitchTarget;
-    setPinSwitchTarget(null);
+  async function handleVerifyAdminSwitch(password) {
+    await verifyAdminPassword(password);
+    const target = adminSwitchTarget;
+    setAdminSwitchTarget(null);
     switchAccount(target);
-    return true;
   }
 
   function switchAccount(acc) {
@@ -281,7 +282,9 @@ export default function Page() {
         sub="내 프로필 정보와 역할별 권한 기준을 확인하세요"
       />
 
-      <PasswordChangeCard />
+      {isAdmin && <PasswordChangeCard />}
+
+      {isAdmin && <ViewerPasswordCard />}
 
       <AccountProfileCard
         profile={profile}
@@ -369,11 +372,11 @@ export default function Page() {
           />
         );
       })()}
-      {pinSwitchTarget && (
-        <AdminSwitchPinDialog
-          account={pinSwitchTarget}
-          onVerify={handleVerifySwitchPin}
-          onCancel={() => setPinSwitchTarget(null)}
+      {adminSwitchTarget && (
+        <AdminSwitchPasswordDialog
+          account={adminSwitchTarget}
+          onVerify={handleVerifyAdminSwitch}
+          onCancel={() => setAdminSwitchTarget(null)}
         />
       )}
       {confirmClearPin && (

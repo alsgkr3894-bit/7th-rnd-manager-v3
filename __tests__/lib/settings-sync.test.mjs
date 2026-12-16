@@ -226,7 +226,8 @@ describe('서버 저장', () => {
   test('API는 로컬·로그인 검사를 하고 샌드박스 쓰기를 거부한다', () => {
     const route = read('app/api/db/settings/route.js');
     expect(route.match(/assertLocalRequest\(request\)/g)).toHaveLength(2);
-    expect(route.match(/assertAuthenticatedRequest\(request\)/g)).toHaveLength(2);
+    expect(route.match(/assertAuthenticatedRequest\(request\)/g)).toHaveLength(1);
+    expect(route.match(/assertAdminRequest\(request\)/g)).toHaveLength(1);
     expect(route).toContain('RND_SANDBOX_REJECT_WRITES');
   });
 });

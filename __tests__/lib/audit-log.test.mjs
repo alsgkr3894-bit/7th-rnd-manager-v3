@@ -23,8 +23,10 @@ function fakePrisma({ deleteCount = 0 } = {}) {
     serverSetting: {
       createManyAndReturn: async ({ data }) => data.map(row => ({ key: row.key })),
       deleteMany: async () => ({ count: 0 }),
+      findMany: async () => [],
     },
     $executeRaw: async () => 1,
+    $queryRaw: async sql => sql.values.filter((_, i) => i % 3 === 0).map(key => ({ key })),
   };
   return { $transaction: async work => work(tx) };
 }

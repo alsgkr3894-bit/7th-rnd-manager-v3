@@ -6,6 +6,7 @@ import { showToast } from '@/components/Toast';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { NotePhotoLightbox } from '@/app/note/_NotePhotoLightbox';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { todayLocalDate } from '@/lib/date/local-date';
 import {
@@ -52,6 +53,7 @@ function matchesQuery(row, query) {
 export default function PromoRecordsPage() {
   const { isAdmin, ready: roleReady } = useCurrentRole();
   const canEdit = roleReady && isAdmin;
+  const { showConfirm, confirmElement } = useConfirmDialog();
   const {
     data: rows,
     loading,
@@ -122,7 +124,13 @@ export default function PromoRecordsPage() {
 
   async function handleDelete(row) {
     if (!canEdit) return;
-    if (!window.confirm('이 프로모션·행사 기록을 삭제할까요?')) return;
+    const ok = await showConfirm({
+      title: '프로모션·행사 기록 삭제',
+      message: '이 프로모션·행사 기록을 삭제할까요?',
+      confirmLabel: '삭제',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deletePromoRecord(row.id);
       showToast('삭제했습니다', 'ok');
@@ -136,6 +144,7 @@ export default function PromoRecordsPage() {
 
   return (
     <main className="main market-page">
+      {confirmElement}
       <PageHeader
         breadcrumb={['RND', '프로모션·행사']}
         title="프로모션·행사"

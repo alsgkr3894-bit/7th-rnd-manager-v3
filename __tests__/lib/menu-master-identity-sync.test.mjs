@@ -86,6 +86,10 @@ jest.unstable_mockModule('@/lib/active-brand', () => ({
   getActiveBrandId: () => 'main',
 }));
 
+jest.unstable_mockModule('@/lib/auth/guard', () => ({
+  assertActiveAdmin: async () => {},
+}));
+
 const { upsertMenuMaster } = await import('../../lib/menu-master/store.js');
 
 // 코드 접두사 'X-'는 parseCategoryFromCode가 인식하지 못해 category가 buildRecord에서

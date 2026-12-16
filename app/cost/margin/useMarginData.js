@@ -82,7 +82,7 @@ export function useMarginData({ asOfFileId = null } = {}) {
       // 하프앤하프는 레시피 대신 오리지널 피자 (최대 + 최소) ÷ 2 — 단종 메뉴는 후보에서 뺀다.
       const discontinuedCodes = new Set(
         [...masterByCode.values()]
-          .filter(m => m?.status === 'discontinued' && m?.menuCode)
+          .filter(m => (m?.status === 'discontinued' || m?.hidden === true) && m?.menuCode)
           .map(m => m.menuCode)
       );
       applyHalfHalfCosts(detailRows, { discontinuedCodes });

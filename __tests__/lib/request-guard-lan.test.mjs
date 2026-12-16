@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import {
   RequestNotLocalError,
   assertLocalRequest,
+  isLoopbackRequest,
   isPrivateLanHostname,
+  loginClientKey,
 } from '../../lib/server/request-guard.js';
 
 function req(headers) {
@@ -146,6 +148,61 @@ describe('assertLocalRequest — 같은 PC 다른 포트', () => {
     ).toThrow(RequestNotLocalError);
     expect(() =>
       assertLocalRequest(req({ origin: 'http://localhost:3000', host: 'localhost:3000' }))
+    ).not.toThrow();
+  });
+});
+
+describe('isLoopbackRequest — Host 헤더만 믿지 않는다', () => {
+  test('LAN을 켜지 않으면 지금처럼 Host로 판정한다(서버가 127.0.0.1에만 열린다)', () => {
+    expect(isLoopbackRequest(req({ host: 'localhost:3000' }))).toBe(true);
+    expect(isLoopbackRequest(req({ host: '192.168.0.10:3000' }))).toBe(false);
+  });
+
+  test('LAN을 켜면 실제 접속 주소(x-forwarded-for)도 루프백이어야 한다', () => {
+    process.env.RND_ALLOW_LAN = '1';
+    expect(isLoopbackRequest(req({ host: 'localhost:3000' }))).toBe(false);
+    expect(
+      isLoopbackRequest(req({ host: 'localhost:3000', 'x-forwarded-for': '192.168.0.20' }))
+    ).toBe(false);
+    expect(
+      isLoopbackRequest(
+        req({ host: 'localhost:3000', 'x-forwarded-for': '127.0.0.1, 192.168.0.20' })
+      )
+    ).toBe(false);
+    expect(
+      isLoopbackRequest(
+        req({
+          host: 'localhost:3000',
+          origin: 'http://192.168.0.20:3000',
+          'x-forwarded-for': '::1',
+        })
+      )
+    ).toBe(false);
+    for (const address of ['127.0.0.1', '::1', '::ffff:127.0.0.1']) {
+      expect(isLoopbackRequest(req({ host: 'localhost:3000', 'x-forwarded-for': address }))).toBe(
+        true
+      );
+    }
+  });
+
+  test('로그인 실패는 LAN을 켰을 때만 접속 주소별로 나눈다', () => {
+    const lanReq = req({ host: '192.168.0.10:3000', 'x-forwarded-for': '192.168.0.20' });
+    expect(loginClientKey(lanReq)).toBe('local');
+    process.env.RND_ALLOW_LAN = '1';
+    expect(loginClientKey(lanReq)).toBe('lan:192.168.0.20');
+    expect(loginClientKey(req({ host: 'localhost:3000', 'x-forwarded-for': '127.0.0.1' }))).toBe(
+      'local'
+    );
+  });
+});
+
+describe('assertLocalRequest — 다른 사이트에서 보낸 요청', () => {
+  test('브라우저가 cross-site로 표시한 요청은 막는다', () => {
+    expect(() =>
+      assertLocalRequest(req({ host: 'localhost:3000', 'sec-fetch-site': 'cross-site' }))
+    ).toThrow(RequestNotLocalError);
+    expect(() =>
+      assertLocalRequest(req({ host: 'localhost:3000', 'sec-fetch-site': 'same-origin' }))
     ).not.toThrow();
   });
 });

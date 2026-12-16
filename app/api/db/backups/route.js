@@ -4,7 +4,13 @@ import {
   listLocalDbBackups,
 } from '@/lib/server/local-db-backups';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
-import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import {
+  assertAdminRequest,
+  assertAuthenticatedRequest,
+  SessionAuthenticationError,
+  SessionForbiddenError,
+  VIEWER_FORBIDDEN_MESSAGE,
+} from '@/lib/server/session-auth';
 import { measureApi } from '@/lib/server/ops/metrics';
 import { nudgeOpsTick } from '@/lib/server/ops/runtime';
 
@@ -42,7 +48,7 @@ async function handleGET(request) {
 async function handlePOST(request) {
   try {
     assertLocalRequest(request);
-    assertAuthenticatedRequest(request);
+    assertAdminRequest(request);
     const result = await createLocalDbBackup();
     // 새 백업은 곧바로 복원 검증한다(운영 작업이 켜진 서버에서만)
     nudgeOpsTick();
@@ -50,6 +56,9 @@ async function handlePOST(request) {
   } catch (error) {
     if (error instanceof RequestNotLocalError) return forbidden();
     if (error instanceof SessionAuthenticationError) return unauthorized();
+    if (error instanceof SessionForbiddenError) {
+      return Response.json({ ok: false, error: VIEWER_FORBIDDEN_MESSAGE }, { status: 403 });
+    }
     if (error instanceof BackupBusyError) {
       return Response.json(
         { ok: false, error: '다른 백업이 진행 중입니다. 잠시 뒤 다시 시도해 주세요.' },

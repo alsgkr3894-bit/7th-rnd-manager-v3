@@ -129,7 +129,7 @@ describe('읽기 전용 모드 해제', () => {
   test('운영 PC 지정은 관리자만, 확인 뒤에만', () => {
     const src = read('app/settings/sync/page.jsx');
     expect(src).toContain('관리자만 운영 PC로 지정할 수 있습니다');
-    expect(src).toContain('window.confirm(');
+    expect(src).toContain('showConfirm(');
     expect(src).toContain('useCurrentRole()');
   });
 });

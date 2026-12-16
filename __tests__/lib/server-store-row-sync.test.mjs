@@ -19,6 +19,10 @@ const insertedRows = sql => {
   return rows;
 };
 
+// 저장 순번 비교(server_settings) — 기록이 없으면 모든 작업이 이긴다
+const winsAll = async sql => sql.values.filter((_, i) => i % 3 === 0).map(key => ({ key }));
+const noVersions = { findMany: async () => [] };
+
 describe('server store row sync', () => {
   test('normalizes shared stores into the main brand', () => {
     const [operation] = normalizeStoreRowOperations({
@@ -54,6 +58,8 @@ describe('server store row sync', () => {
         },
         deleteMany: async args => calls.push(['storeRow.deleteMany', args]),
       },
+      serverSetting: noVersions,
+      $queryRaw: winsAll,
       $executeRaw: async sql => calls.push(['insert', sql]),
     };
     const prisma = {
@@ -128,6 +134,8 @@ describe('server store row sync', () => {
         },
         deleteMany: async () => {},
       },
+      serverSetting: noVersions,
+      $queryRaw: winsAll,
       $executeRaw: async sql => {
         for (const row of insertedRows(sql)) state.set(keyOf(row), row);
       },
@@ -218,14 +226,16 @@ describe('같은 작업을 다시 받아도 한 번만 적용한다', () => {
       $executeRaw: async sql => {
         for (const row of insertedRows(sql)) applied.push(['upsert', row.recordKey]);
       },
+      $queryRaw: winsAll,
       serverSetting: {
+        ...noVersions,
         createManyAndReturn: async ({ data, skipDuplicates }) => {
           expect(skipDuplicates).toBe(true);
           return data.filter(row => !ledger.has(row.key) && ledger.add(row.key));
         },
         deleteMany: async ({ where }) => {
-          expect(where.category).toBe('sync-op');
-          prunes += 1;
+          expect(['sync-op', 'sync-ver']).toContain(where.category);
+          if (where.category === 'sync-op') prunes += 1;
         },
       },
     };
@@ -292,6 +302,8 @@ describe('묶어서 적용 — 순서와 결과는 하나씩 적용할 때와 �
         deleteMany: async ({ where }) =>
           log.push(['delete', where.storeName, where.recordKey?.in ?? '*']),
       },
+      serverSetting: noVersions,
+      $queryRaw: winsAll,
       $executeRaw: async sql => log.push(['insert', insertedRows(sql)]),
     };
     const prisma = {
@@ -376,5 +388,158 @@ describe('묶어서 적용 — 순서와 결과는 하나씩 적용할 때와 �
     });
 
     expect(server.log.map(entry => entry[1].length)).toEqual([2, 2, 1]);
+  });
+});
+
+describe('저장 순번 — 늦게 도착한 오래된 저장은 최신 값을 덮지 않는다', () => {
+  function versionedServer() {
+    const rows = new Map();
+    const versions = new Map();
+    const tx = {
+      brand: { upsert: async () => {} },
+      storeRow: {
+        findUnique: async () => null,
+        deleteMany: async ({ where }) => {
+          let count = 0;
+          for (const [key, row] of rows) {
+            if (row.storeName !== where.storeName) continue;
+            if (where.recordKey?.in && !where.recordKey.in.includes(row.recordKey)) continue;
+            if (where.recordKey?.notIn?.includes(row.recordKey)) continue;
+            rows.delete(key);
+            count += 1;
+          }
+          return { count };
+        },
+      },
+      serverSetting: {
+        findMany: async ({ where }) =>
+          [...versions]
+            .filter(([key]) =>
+              where.key.in ? where.key.in.includes(key) : key.startsWith(where.key.startsWith)
+            )
+            .map(([key, value]) => ({ key, value })),
+      },
+      $queryRaw: async sql => {
+        const won = [];
+        for (let i = 0; i < sql.values.length; i += 3) {
+          const key = sql.values[i];
+          const next = JSON.parse(sql.values[i + 1]);
+          if ((versions.get(key)?.v ?? 0) <= next.v) {
+            versions.set(key, next);
+            won.push({ key });
+          }
+        }
+        return won;
+      },
+      $executeRaw: async sql => {
+        for (const row of insertedRows(sql)) rows.set(row.recordKey, row);
+      },
+    };
+    return {
+      prisma: { $transaction: async work => work(tx) },
+      rows,
+      versions,
+      send: operations =>
+        applyStoreRowOperations(
+          { $transaction: async work => work(tx) },
+          {
+            operations,
+          }
+        ),
+    };
+  }
+  const put = (recordKey, name, version) => ({
+    type: 'upsert',
+    storeName: 'cost_ingredients',
+    recordKey,
+    data: { id: Number(recordKey), name },
+    ...(version === undefined ? {} : { version }),
+  });
+  const T = 1_700_000_000_000;
+
+  test('같은 행에 더 오래된 저장이 나중에 오면 충돌 목록으로 보내고 최신 값을 지킨다', async () => {
+    const server = versionedServer();
+    await server.send([put('1', '새 값', T + 2)]);
+    const result = await server.send([put('1', '옛 값', T + 1)]);
+
+    expect(result).toMatchObject({ stale: 1, upserted: 0 });
+    expect(server.rows.get('1').data.name).toBe('새 값');
+    const fork = [...server.rows.values()].find(row => row.recordKey.includes('__client:'));
+    expect(fork.data.name).toBe('옛 값');
+    expect(fork.recordKey.startsWith('1__client:')).toBe(true);
+  });
+
+  test('더 새로운 저장은 그대로 덮어쓴다', async () => {
+    const server = versionedServer();
+    await server.send([put('1', '처음', T + 1)]);
+    const result = await server.send([put('1', '나중', T + 2)]);
+
+    expect(result).toMatchObject({ stale: 0, upserted: 1 });
+    expect(server.rows.get('1').data.name).toBe('나중');
+    expect(server.rows.size).toBe(1);
+  });
+
+  test('순번이 없는 예전 작업은 기록이 없을 때만 적용하고, 순번이 있는 저장 뒤에 오면 막는다', async () => {
+    const server = versionedServer();
+    expect(await server.send([put('1', '예전 브라우저')])).toMatchObject({ stale: 0 });
+    expect(server.rows.get('1').data.name).toBe('예전 브라우저');
+
+    await server.send([put('1', '새 값', T + 1)]);
+    expect(await server.send([put('1', '밀린 예전 작업')])).toMatchObject({ stale: 1 });
+    expect(server.rows.get('1').data.name).toBe('새 값');
+  });
+
+  test('오래된 삭제는 새 저장을 지우지 않는다', async () => {
+    const server = versionedServer();
+    await server.send([put('1', '새 값', T + 5)]);
+    const result = await server.send([
+      { type: 'delete', storeName: 'cost_ingredients', recordKey: '1', version: T + 3 },
+    ]);
+
+    expect(result).toMatchObject({ stale: 1, deleted: 0 });
+    expect(server.rows.get('1').data.name).toBe('새 값');
+  });
+
+  test('삭제보다 오래된 저장은 지운 행을 되살리지 않는다', async () => {
+    const server = versionedServer();
+    await server.send([put('1', '처음', T + 1)]);
+    await server.send([
+      { type: 'delete', storeName: 'cost_ingredients', recordKey: '1', version: T + 5 },
+    ]);
+    const result = await server.send([put('1', '밀린 저장', T + 3)]);
+
+    expect(result).toMatchObject({ stale: 1 });
+    expect(server.rows.has('1')).toBe(false);
+  });
+
+  test('비우기는 그보다 나중에 저장된 행을 남기고, 비우기보다 오래된 저장은 막는다', async () => {
+    const server = versionedServer();
+    await server.send([put('1', '옛', T + 1), put('2', '새', T + 9)]);
+    await server.send([{ type: 'clear', storeName: 'cost_ingredients', version: T + 5 }]);
+
+    expect([...server.rows.keys()]).toEqual(['2']);
+    expect(await server.send([put('3', '밀린 저장', T + 4)])).toMatchObject({ stale: 1 });
+    expect(server.rows.has('3')).toBe(false);
+    expect(
+      await server.send([{ type: 'clear', storeName: 'cost_ingredients', version: T + 2 }])
+    ).toMatchObject({ stale: 1, cleared: 0 });
+    expect(server.rows.has('2')).toBe(true);
+  });
+
+  test('한 요청 안의 같은 행은 마지막 작업이 결과가 된다', async () => {
+    const server = versionedServer();
+    const result = await server.send([put('1', '처음', T + 1), put('1', '마지막', T + 2)]);
+
+    expect(result).toMatchObject({ stale: 0 });
+    expect(server.rows.get('1').data.name).toBe('마지막');
+  });
+
+  test('순번은 양의 정수여야 하고 하루 넘게 앞선 값은 거절한다', () => {
+    for (const version of [-1, 1.5, '10', Date.now() + 2 * 24 * 60 * 60 * 1000]) {
+      expect(() => normalizeStoreRowOperations({ operations: [put('1', 'x', version)] })).toThrow(
+        'invalid version'
+      );
+    }
+    expect(normalizeStoreRowOperations({ operations: [put('1', 'x', T)] })[0].version).toBe(T);
   });
 });

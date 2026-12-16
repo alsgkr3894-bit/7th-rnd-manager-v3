@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { showToast } from '@/components/Toast';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { getActiveBrandId } from '@/lib/active-brand';
 import { collectStoreStats } from '@/lib/db';
 import {
@@ -36,6 +37,7 @@ import { LastHydrateCard, SyncNotesCard } from './_SyncInfoCards';
 
 export default function ServerSyncPage() {
   const { isAdmin, ready: roleReady } = useCurrentRole();
+  const { showConfirm, confirmElement } = useConfirmDialog();
   const [mode, setMode] = useState(SYNC_MODE.AUTHORITATIVE);
   const [overridden, setOverridden] = useState(false);
   const [brandId, setBrandId] = useState('main');
@@ -103,7 +105,7 @@ export default function ServerSyncPage() {
     }));
   }, [manifest, localStats]);
 
-  function toggleOverride() {
+  async function toggleOverride() {
     const next = isReadonly ? SYNC_MODE.AUTHORITATIVE : SYNC_MODE.READONLY;
     // 읽기 전용을 운영 PC로 바꾸면 이 브라우저의 쓰기가 서버를 덮어쓴다 — 관리자만, 확인 후에만
     if (next === SYNC_MODE.AUTHORITATIVE) {
@@ -111,9 +113,13 @@ export default function ServerSyncPage() {
         showToast('관리자만 운영 PC로 지정할 수 있습니다', 'error');
         return;
       }
-      const ok = window.confirm(
-        '이 PC를 운영 PC(쓰기 가능)로 지정합니다.\n이 브라우저에서 저장한 내용이 서버 데이터를 덮어씁니다.\n\n운영 PC가 아닌 곳에서는 지정하지 마세요. 진행할까요?'
-      );
+      const ok = await showConfirm({
+        title: '동기화',
+        confirmLabel: '진행',
+        danger: true,
+        message:
+          '이 PC를 운영 PC(쓰기 가능)로 지정합니다.\n이 브라우저에서 저장한 내용이 서버 데이터를 덮어씁니다.\n\n운영 PC가 아닌 곳에서는 지정하지 마세요. 진행할까요?',
+      });
       if (!ok) return;
     }
     if (!setSyncModeOverride(next)) {
@@ -157,20 +163,28 @@ export default function ServerSyncPage() {
     // 운영 PC에서 실행하면 서버의 낡은 상태로 로컬 원본을 덮어쓸 수 있다.
     if (!isReadonly) {
       const unsent = await sendPendingChanges();
-      const ok = window.confirm(
-        '이 PC는 운영 PC(쓰기 동기화 켜짐)로 판정됐습니다.\n' +
+      const ok = await showConfirm({
+        title: '동기화',
+        confirmLabel: '진행',
+        danger: true,
+        message:
+          '이 PC는 운영 PC(쓰기 동기화 켜짐)로 판정됐습니다.\n' +
           '서버에서 불러오면 이 PC의 로컬 데이터가 서버 내용으로 덮어써집니다.\n\n' +
           (unsent > 0
             ? `서버에 아직 보내지 못한 변경이 ${formatNumber(unsent)}건 있습니다. 불러오면 이 변경은 사라집니다.\n\n`
             : '') +
-          '정말 진행할까요?'
-      );
+          '정말 진행할까요?',
+      });
       if (!ok) return;
       if (unsent > 0) await discardPendingServerStoreSync(brandId);
     } else {
-      const ok = window.confirm(
-        '서버 데이터로 이 PC의 로컬 데이터를 덮어씁니다.\n이 PC에서 따로 입력한 내용은 사라집니다.\n\n진행할까요?'
-      );
+      const ok = await showConfirm({
+        title: '동기화',
+        confirmLabel: '진행',
+        danger: true,
+        message:
+          '서버 데이터로 이 PC의 로컬 데이터를 덮어씁니다.\n이 PC에서 따로 입력한 내용은 사라집니다.\n\n진행할까요?',
+      });
       if (!ok) return;
     }
 
@@ -275,6 +289,7 @@ export default function ServerSyncPage() {
       <LastHydrateCard journal={journal} />
 
       <SyncNotesCard />
+      {confirmElement}
     </main>
   );
 }

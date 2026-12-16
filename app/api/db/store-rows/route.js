@@ -7,7 +7,13 @@ import {
 import { getPrismaClient } from '@/lib/server/prisma';
 import { assertLocalRequest, RequestNotLocalError } from '@/lib/server/request-guard';
 import { readLimitedJson, RequestBodyTooLargeError } from '@/lib/server/request-body-limit';
-import { assertAuthenticatedRequest, SessionAuthenticationError } from '@/lib/server/session-auth';
+import {
+  assertAdminRequest,
+  assertAuthenticatedRequest,
+  SessionAuthenticationError,
+  SessionForbiddenError,
+  VIEWER_FORBIDDEN_MESSAGE,
+} from '@/lib/server/session-auth';
 import { measureApi } from '@/lib/server/ops/metrics';
 import { appendAuditLog } from '@/lib/server/audit-log';
 
@@ -65,7 +71,7 @@ function isSandboxWriteRejected() {
 async function handlePOST(request) {
   try {
     assertLocalRequest(request);
-    assertAuthenticatedRequest(request);
+    assertAdminRequest(request);
     if (isSandboxWriteRejected()) {
       return Response.json(
         { ok: false, error: '샌드박스 서버는 쓰기를 받지 않습니다.' },
@@ -88,6 +94,9 @@ async function handlePOST(request) {
     }
     if (error instanceof SessionAuthenticationError) {
       return Response.json({ ok: false, error: '로그인이 필요합니다.' }, { status: 401 });
+    }
+    if (error instanceof SessionForbiddenError) {
+      return Response.json({ ok: false, error: VIEWER_FORBIDDEN_MESSAGE }, { status: 403 });
     }
     if (error instanceof RequestBodyTooLargeError || error?.name === 'RequestBodyTooLargeError') {
       return Response.json(
