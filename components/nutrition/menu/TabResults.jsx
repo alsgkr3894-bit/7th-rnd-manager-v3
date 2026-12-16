@@ -7,6 +7,7 @@ import { NutritionResultRow } from './NutritionResultRow';
 import { ResultsToolbar } from './ResultsToolbar';
 import { NUTRITION_FIELDS, calcAllResults } from '@/lib/nutrition/values/store';
 import { buildSetPreviewRows } from '@/lib/nutrition/values/set-calc';
+import { isMissingNutritionResult as isMissingResult } from '@/lib/nutrition/values/calc';
 import { downloadCsv } from '@/lib/download';
 import { isPersonalPizzaMenu, resolveNutritionGroup } from '@/lib/nutrition/menu-group';
 import { asDisplayText, asObjectArray, asRecord } from '@/lib/ui/prop-guards';
@@ -253,8 +254,4 @@ export function TabResults({ menus, rawMap, edgeMap, menuMasters, setComps, menu
       </div>
     </div>
   );
-}
-
-function isMissingResult(row) {
-  return !row.kcal && !row.protein;
 }

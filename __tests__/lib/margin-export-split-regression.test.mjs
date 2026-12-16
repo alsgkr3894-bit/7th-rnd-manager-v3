@@ -12,7 +12,9 @@ import XLSX from 'xlsx';
 
 // 2026-10-19: 인쇄 CSS에 공통 '항목 안 자르기' 규칙(lib/print/no-split-css.js)이 추가돼 해시를 새로 고정했다.
 // 이 변경 외에 엑셀 행·워크북·파일명 값은 그대로다.
-const EXPECTED_HASH = 'd6a66e1588ca8fb01853fa5d4290537cb925ffcdac640a38b6449eba022006d3';
+// 2026-12-16: 엑셀 워크북의 원가율·마진율 칸을 글자("25.6%")가 아닌 숫자(0.256)+백분율 서식으로 저장해 해시를
+// 새로 고정했다. 미리보기·PDF·행 빌더 출력은 그대로다(옛 해시 d6a66e15…는 이 변환만 끄면 그대로 나온다).
+const EXPECTED_HASH = '511630b9d3d8084e8fc794d12cf320bc4f21cd66246aac032bdb9e914e17f54b';
 
 const writes = [];
 const xlsxMock = {

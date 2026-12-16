@@ -351,8 +351,10 @@ export default function Page() {
       catShares: safeCatShares,
       groupRanking: safeGroupRanking,
       opts: safeOpts,
+      viewMode: safeViewMode,
       compareData: safeViewMode === 'compare' ? safeCompareData : null,
       cmpPeriodLabel,
+      warningNote: missingMonthsNote,
       brandName: getActiveBrand()?.name,
     });
   };
@@ -444,6 +446,7 @@ export default function Page() {
           totalShare={totalShare}
           compareData={safeCompareData}
           excludedList={safeExcludedList}
+          warningNote={missingMonthsNote}
           canEdit={canEdit}
           onMarkIrregular={handleMarkIrregular}
           onUnmarkIrregular={handleUnmarkIrregular}

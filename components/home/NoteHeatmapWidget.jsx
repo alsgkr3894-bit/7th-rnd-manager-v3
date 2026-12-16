@@ -3,8 +3,11 @@ import { useCallback, useMemo } from 'react';
 import { asObjectArray } from '@/lib/ui/prop-guards';
 
 const WEEKS = 16;
-const DAYS = WEEKS * 7; // 112
 const DOW_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
+
+export function heatmapVisibleDays(todayDow) {
+  return (WEEKS - 1) * 7 + todayDow + 1;
+}
 
 /**
  * NoteHeatmapWidget — 최근 16주간 노트 작성 현황을 GitHub식 히트맵으로 표시.
@@ -16,6 +19,7 @@ export function NoteHeatmapWidget({ notes }) {
   today.setHours(0, 0, 0, 0);
   const todayTs = today.getTime();
   const todayDow = today.getDay(); // 0=일 ~ 6=토
+  const DAYS = heatmapVisibleDays(todayDow);
 
   const { countMap, total, topDow, streak, weekAvg } = useMemo(() => {
     const map = {};
@@ -48,7 +52,7 @@ export function NoteHeatmapWidget({ notes }) {
       streak: st,
       weekAvg: tot > 0 ? (tot / WEEKS).toFixed(1) : '0',
     };
-  }, [notes, todayTs, todayDow]);
+  }, [notes, todayTs, todayDow, DAYS]);
 
   function lvClass(count) {
     if (count <= 0) return 'lv0';
@@ -65,7 +69,7 @@ export function NoteHeatmapWidget({ notes }) {
       if (daysAgo < 0 || daysAgo >= DAYS) return -1; // 미래 (범위 밖)
       return countMap[daysAgo] || 0;
     },
-    [countMap, todayDow]
+    [countMap, todayDow, DAYS]
   );
 
   const cells = useMemo(

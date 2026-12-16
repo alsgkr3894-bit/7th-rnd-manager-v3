@@ -50,8 +50,8 @@ export function useShipmentReportData(shipYear, shipMonth, setShipYear, setShipM
           setAvailPeriods(monthList.map(m => ({ year: m.year, month: m.month })));
 
           // 선택 월이 없으면 최신 월로 자동 맞춤 (early return 없이 그대로 로드)
-          const selectedYear = safeYear(shipYear);
-          const selectedMonth = safeMonth(shipMonth);
+          const selectedYear = safeYear(shipYear, 0);
+          const selectedMonth = safeMonth(shipMonth, 0);
           const targetMonth =
             monthList.find(m => m.year === selectedYear && m.month === selectedMonth) ||
             monthList[0];

@@ -22,7 +22,11 @@ export default function Page() {
   const kpi = data?.kpi;
   const cards = data
     ? [
-        { label: '이번 달 판매량', value: kpi ? formatNumber(kpi.current) : 0, unit: '개' },
+        {
+          label: kpi?.year && kpi?.month ? `${kpi.year}년 ${kpi.month}월 판매량` : '최근 월 판매량',
+          value: kpi ? formatNumber(kpi.current) : 0,
+          unit: '개',
+        },
         {
           label: '전월 대비',
           value:

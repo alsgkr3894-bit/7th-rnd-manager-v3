@@ -44,6 +44,7 @@ export default function Page() {
     aggRows,
     handleFile,
     handleDelete,
+    confirmElement,
   } = useJetteShipment();
 
   const [period, setPeriod] = useState({ year: CURRENT_YEAR, month: CURRENT_MONTH });
@@ -160,6 +161,7 @@ export default function Page() {
           />
         </>
       )}
+      {confirmElement}
     </main>
   );
 }

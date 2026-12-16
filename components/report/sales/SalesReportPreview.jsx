@@ -31,6 +31,7 @@ export default function SalesReportPreview({
   totalShare,
   compareData,
   excludedList,
+  warningNote,
   canEdit = false,
   onMarkIrregular,
   onUnmarkIrregular,
@@ -48,6 +49,7 @@ export default function SalesReportPreview({
     item => item.discontinued && !item.irregular
   ).length;
   const safeExcludedList = Array.isArray(excludedList) ? excludedList : [];
+  const safeWarningNote = asDisplayText(warningNote);
   const compareLabel = periodCompareLabel(periodMode);
   const unitLabel = periodMode === 'quarter' ? '분기' : periodMode === 'year' ? '년도' : '월';
 
@@ -69,6 +71,7 @@ export default function SalesReportPreview({
             생성일 {todayLabel} · {asDisplayText(profileName, '')}
           </span>
         </div>
+        {safeWarningNote && <div className="paper-meta">주의: {safeWarningNote}</div>}
       </div>
 
       {safeOpts.summary && (

@@ -13,6 +13,7 @@ import {
   PROMO_KINDS,
   deletePromoRecord,
   getAllPromoRecords,
+  promoPeriodError,
   promoPeriodLabel,
   promoStatus,
   savePromoRecord,
@@ -104,8 +105,9 @@ export default function PromoRecordsPage() {
       showToast('제목을 입력해주세요', 'warn');
       return;
     }
-    if (form.startDate && form.endDate && form.endDate < form.startDate) {
-      showToast('종료일이 시작일보다 빠릅니다', 'warn');
+    const periodError = promoPeriodError(form);
+    if (periodError) {
+      showToast(periodError, 'warn');
       return;
     }
     setSaving(true);

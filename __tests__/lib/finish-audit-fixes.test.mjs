@@ -100,6 +100,8 @@ describe('보고서·원가표 숫자', () => {
         totalB: 8,
         totalPct: 25,
       },
+      viewMode: 'compare',
+      opts: { rankTable: true },
     });
     const sheet = sheets.find(s => s.name === '기간 비교');
     expect(sheet.rows[0]).toEqual([
@@ -110,7 +112,7 @@ describe('보고서·원가표 숫자', () => {
       '증감',
       '증감(%)',
     ]);
-    expect(sheet.rows[1]).toEqual(['A', '피자', 10, 8, 2, '+25.0%']);
+    expect(sheet.rows[1]).toEqual(['A', '피자', 10, 8, 2, 25]);
   });
 
   test('단가 보고서 기간 지정: 기준 파일은 최신 파일보다 앞선 파일에서만 고른다', async () => {

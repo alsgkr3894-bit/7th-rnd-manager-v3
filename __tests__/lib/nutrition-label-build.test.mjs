@@ -377,7 +377,8 @@ describe('buildPizzaSheet', () => {
       kcal: 278,
       sugar: 13,
       protein: 27,
-      fat: 6,
+      // 포화지방 (4×6 + 2) × 150 / 600 = 6.5 → 7 (전엔 100g 값을 4.3으로 먼저 반올림해 6이었다)
+      fat: 7,
       sodium: 383,
     });
     expect(sheetRows.find(row => row.crustLabel === '씬바샤삭' && row.side === 'L')).toMatchObject({

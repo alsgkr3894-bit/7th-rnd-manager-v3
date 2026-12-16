@@ -2,6 +2,7 @@
 import { Icon } from '@/components/icons';
 import { formatNumber } from '@/lib/format';
 import { safeRevenue } from '@/lib/sales/revenue';
+import { countSourceRows, isComboVirtualRow } from '@/lib/sales/classify';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 
 /**
@@ -42,8 +43,10 @@ export function UploadPreview({
     revenueSummary && typeof revenueSummary === 'object' && !Array.isArray(revenueSummary)
       ? revenueSummary
       : {};
-  const total = safeRows.length;
-  const classified = safeRows.filter(r => r.status === 'classified').length;
+  const total = countSourceRows(safeRows);
+  const classified = safeRows.filter(
+    r => r.status === 'classified' && !isComboVirtualRow(r)
+  ).length;
   const excluded = safeRows.filter(r => r.status === 'excluded').length;
   const unclassified = safeRows.filter(r => r.status === 'unclassified').length;
   const unmatchedGroups = safeIssues.length;

@@ -1060,13 +1060,13 @@ describe('출력 artifact builder 실제 workbook 검증', () => {
           deltaPct: 25,
         },
       ],
-      opts: { prevComp: true },
+      opts: { summary: true, catShare: true, rankTable: true, prevComp: true },
     });
 
     const { workbook, fileName } = lastWrite();
     expect(fileName).toMatch(/^테스트브랜드_2026년06월 판매량 보고서_\d{8}\.xlsx$/);
     expect(workbook.SheetNames).toEqual(['요약', '카테고리별 비중', '전체 메뉴 순위', '=피자']);
-    expect(rowsOf(workbook, '카테고리별 비중')[1]).toEqual(['=피자', 10, '100.0']);
+    expect(rowsOf(workbook, '카테고리별 비중')[1]).toEqual(['=피자', 10, 100]);
     expect(workbook.Sheets['전체 메뉴 순위'].B2).toMatchObject({ t: 's', v: '=슈퍼콤비' });
     expect(workbook.Sheets['전체 메뉴 순위'].B2.f).toBeUndefined();
 

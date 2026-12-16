@@ -27,8 +27,8 @@ function readShipmentReportQuery() {
 
 export default function Page() {
   const periodMode = 'month';
-  const [shipYear, setShipYear] = useState(2026);
-  const [shipMonth, setShipMonth] = useState(1);
+  const [shipYear, setShipYear] = useState(0);
+  const [shipMonth, setShipMonth] = useState(0);
   const queryAppliedRef = useRef(false);
   const {
     opts,

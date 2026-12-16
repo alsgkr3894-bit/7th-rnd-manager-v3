@@ -138,10 +138,10 @@ describe('출력 artifact 실행 검증', () => {
       '페퍼로니',
       10000,
       2500,
-      '25.0%',
+      0.25,
       9000,
       1800,
-      '20.0%',
+      0.2,
     ]);
     const pizzaRows = rowsOf(workbook, '피자');
     const pizzaHeaderIndex = headerIndex(pizzaRows);
@@ -161,17 +161,17 @@ describe('출력 artifact 실행 검증', () => {
       '페퍼로니',
       10000,
       2500,
-      '25.0%',
+      0.25,
       9000,
       1800,
-      '20.0%',
+      0.2,
     ]);
     const summaryRows = rowsOf(workbook, '피자 원가율 요약');
     expect(summaryRows[0]).toEqual(['다운로드일', '2026-06-11']);
     expect(summaryRows).toContainEqual(['피자 원가율 요약']);
-    expect(summaryRows).toContainEqual(['전체 피자 평균원가율', '22.5%', '2개 가격 기준']);
-    expect(summaryRows).toContainEqual(['L 사이즈 평균원가율', '25.0%', '1개 가격 기준']);
-    expect(summaryRows).toContainEqual(['R 사이즈 평균원가율', '20.0%', '1개 가격 기준']);
+    expect(summaryRows).toContainEqual(['전체 피자 평균원가율', 0.225, '2개 가격 기준']);
+    expect(summaryRows).toContainEqual(['L 사이즈 평균원가율', 0.25, '1개 가격 기준']);
+    expect(summaryRows).toContainEqual(['R 사이즈 평균원가율', 0.2, '1개 가격 기준']);
     expect(summaryRows).toContainEqual([
       '피자 카테고리',
       '전체 평균원가율',
@@ -179,7 +179,7 @@ describe('출력 artifact 실행 검증', () => {
       'R 사이즈 평균원가율',
       '기준 가격 수',
     ]);
-    expect(summaryRows).toContainEqual(['피자', '22.5%', '25.0%', '20.0%', 2]);
+    expect(summaryRows).toContainEqual(['피자', 0.225, 0.25, 0.2, 2]);
     const sideRows = rowsOf(workbook, '사이드');
     const sideHeaderIndex = headerIndex(sideRows);
     expect(sideRows[0]).toEqual(['다운로드일', '2026-06-11']);
@@ -190,13 +190,7 @@ describe('출력 artifact 실행 검증', () => {
       '단일 원가',
       '단일 원가율',
     ]);
-    expect(sideRows[sideHeaderIndex + 1]).toEqual([
-      '사이드',
-      '치즈오븐스파게티',
-      6000,
-      1200,
-      '20.0%',
-    ]);
+    expect(sideRows[sideHeaderIndex + 1]).toEqual(['사이드', '치즈오븐스파게티', 6000, 1200, 0.2]);
   });
 
   test('원가마진표 PDF HTML은 현재 행을 카테고리별로 출력하고 값을 escape한다', () => {

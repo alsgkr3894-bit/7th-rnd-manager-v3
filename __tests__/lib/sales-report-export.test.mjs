@@ -39,7 +39,7 @@ describe('sales report export helpers', () => {
           ],
         },
       ],
-      opts: { prevComp: true, variant: true },
+      opts: { summary: true, catShare: true, rankTable: true, prevComp: true, variant: true },
     });
 
     expect(sheets.map(sheet => sheet.name)).toEqual([
@@ -49,7 +49,7 @@ describe('sales report export helpers', () => {
       '피자',
     ]);
     expect(sheets[0].rows).toContainEqual(['대상', '피자']);
-    expect(sheets[1].rows[1]).toEqual(['피자', 20, '66.7']);
+    expect(sheets[1].rows[1]).toEqual(['피자', 20, 66.7]);
     expect(sheets[2].rows[0]).toEqual([
       '순위',
       '메뉴명',
@@ -66,19 +66,7 @@ describe('sales report export helpers', () => {
     // 카테고리 시트는 카테고리 안 순위(1위) 기준: 지난달 2위 → ▲1
     expect(sheets[3].rows[0]).toEqual(['순위', '메뉴명', '판매량', '전월', '증감', '순위 변동']);
     expect(sheets[3].rows[1]).toEqual([1, '슈퍼콤비네이션', 12, 10, 2, '▲1']);
-    expect(sheets[2].rows[1]).toEqual([
-      1,
-      '슈퍼콤비네이션',
-      '피자',
-      12,
-      10,
-      2,
-      '+20.0%',
-      '▲2',
-      7,
-      3,
-      2,
-    ]);
+    expect(sheets[2].rows[1]).toEqual([1, '슈퍼콤비네이션', '피자', 12, 10, 2, 20, '▲2', 7, 3, 2]);
   });
 
   test('매출액 옵션이 켜지면 요약과 순위 시트에 금액 컬럼을 포함한다', () => {
@@ -107,12 +95,12 @@ describe('sales report export helpers', () => {
           ],
         },
       ],
-      opts: { revenue: true, variant: true },
+      opts: { summary: true, catShare: true, rankTable: true, revenue: true, variant: true },
     });
 
     expect(sheets[0].rows).toContainEqual(['총 매출액', 450000]);
     expect(sheets[1].rows[0]).toEqual(['카테고리', '판매량', '매출액', '비중(%)']);
-    expect(sheets[1].rows[1]).toEqual(['피자', 30, 450000, '100.0']);
+    expect(sheets[1].rows[1]).toEqual(['피자', 30, 450000, 100]);
     expect(sheets[2].rows[0]).toEqual([
       '순위',
       '메뉴명',
@@ -149,10 +137,10 @@ describe('sales report export helpers', () => {
       kpi: { current: 30, previous: 20, deltaPct: 50 },
       catShares: [],
       groupRanking: [{ rank: 1, name: 'A', category: '피자', quantity: 5, prevQty: 3, delta: 2 }],
-      opts: { prevComp: true },
+      opts: { summary: true, catShare: true, rankTable: true, prevComp: true },
     });
     expect(quarterSheets[0].rows).toContainEqual(['전분기 판매량', 20]);
-    expect(quarterSheets[0].rows).toContainEqual(['전분기 대비(%)', '+50.0%']);
+    expect(quarterSheets[0].rows).toContainEqual(['전분기 대비(%)', 50]);
     expect(quarterSheets[2].rows[0]).toContain('전분기');
 
     const yearSheets = buildSalesReportWorkbookSheets({
@@ -162,7 +150,7 @@ describe('sales report export helpers', () => {
       kpi: { current: 100, previous: 80, deltaPct: 25 },
       catShares: [],
       groupRanking: [],
-      opts: { prevComp: true },
+      opts: { summary: true, prevComp: true },
     });
     expect(yearSheets[0].rows).toContainEqual(['전년 판매량', 80]);
   });
@@ -180,7 +168,7 @@ describe('sales report export helpers', () => {
         { rank: 'bad', name: {}, category: longA, quantity: '5' },
         { rank: 2, name: '정상', category: longB, quantity: 3 },
       ],
-      opts: { prevComp: true },
+      opts: { summary: true, catShare: true, rankTable: true, prevComp: true },
     });
 
     expect(sheets[0].rows).toContainEqual(['대상', '전체']);
