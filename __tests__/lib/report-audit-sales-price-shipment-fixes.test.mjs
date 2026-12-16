@@ -172,10 +172,13 @@ describe('출고 파일 숫자·코드 파싱', () => {
       row('a3', '1,200', '-3,000원'),
       row('a4', '', ''),
     ]);
-    expect(res.failed.map(r => r.productCode)).toEqual(['A1', 'A2']);
+    expect(res.failed.map(r => [r.productCode, r.reason])).toEqual([
+      ['A1', '배송수량 인식 실패'],
+      ['A2', '배송수량 인식 실패'],
+      ['A4', '배송수량 빈칸'],
+    ]);
     expect(res.success.map(r => [r.productCode, r.quantity, r.amount])).toEqual([
       ['A3', 1200, -3000],
-      ['A4', 0, 0],
     ]);
   });
 

@@ -11,6 +11,7 @@ import { useReportGeneratedMeta } from '@/hooks/useReportGeneratedMeta';
 import {
   formatPeriodLabel,
   missingMonthsInPeriod,
+  monthsInPeriod,
   monthsOfQuarter,
   normalizePeriodMode,
   normalizeScope,
@@ -37,7 +38,10 @@ import {
   deleteRefRegisteredOverrideByName,
 } from '@/lib/sales';
 import { getAllMenuMaster, reactivateMenus } from '@/lib/menu-master';
-import { findDiscontinuedMenuMasterIds } from '@/lib/menu-master/discontinued-lookup';
+import {
+  findDiscontinuedMenuMasterIds,
+  findSalesAfterDiscontinued,
+} from '@/lib/menu-master/discontinued-lookup';
 import { normalizeViewMode } from './salesReportPageUtils';
 
 const DRAFT_KEY = 'report_draft_sales';
@@ -97,6 +101,7 @@ export default function Page() {
     excludedList,
     availYears,
     availMonthsByYear,
+    noRevenueMonthKeys,
     defaultPeriod,
     dataError,
     isLoading,
@@ -200,16 +205,26 @@ export default function Page() {
   );
 
   const {
+    menuMasterRows,
     discontinuedNameSet,
     menuMasterNameSet,
     reload: reloadMenuMasterSets,
   } = useMenuMasterNameSets();
+  const soldAfterDiscontinued = useMemo(
+    () =>
+      findSalesAfterDiscontinued(
+        menuMasterRows,
+        normRows,
+        monthsInPeriod(safePeriodMode, safeYearValue, monthOrQuarter)
+      ),
+    [menuMasterRows, normRows, safePeriodMode, safeYearValue, monthOrQuarter]
+  );
   const { irregularNameSet, reload: reloadIrregular } = useIrregularMenuNames();
   const { registeredOverrideNameSet, reload: reloadOverrides } = useRegisteredOverrideNames();
   const { isAdmin, ready: roleReady } = useCurrentRole();
   const canEdit = roleReady && isAdmin;
 
-  const { catShares, groupRanking, kpi, compareData } = useSalesReportComputed({
+  const { catShares, groupRanking, kpi, componentUsage, compareData } = useSalesReportComputed({
     normRows,
     safeViewMode,
     safePeriodMode,
@@ -222,6 +237,7 @@ export default function Page() {
     menuMasterNameSet,
     irregularNameSet,
     registeredOverrideNameSet,
+    noRevenueMonthKeys,
   });
 
   // 순위표에서 menu_master에 없는 판매명을 골라 단종(비정규메뉴) 처리한다.
@@ -350,6 +366,7 @@ export default function Page() {
       kpi,
       catShares: safeCatShares,
       groupRanking: safeGroupRanking,
+      componentUsage,
       opts: safeOpts,
       viewMode: safeViewMode,
       compareData: safeViewMode === 'compare' ? safeCompareData : null,
@@ -443,9 +460,11 @@ export default function Page() {
           kpi={kpi}
           catShares={safeCatShares}
           groupRanking={safeGroupRanking}
+          componentUsage={componentUsage}
           totalShare={totalShare}
           compareData={safeCompareData}
           excludedList={safeExcludedList}
+          soldAfterDiscontinued={soldAfterDiscontinued}
           warningNote={missingMonthsNote}
           canEdit={canEdit}
           onMarkIrregular={handleMarkIrregular}

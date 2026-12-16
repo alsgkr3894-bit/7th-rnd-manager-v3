@@ -6,6 +6,7 @@ import { UploadDropzone } from '@/components/ui/UploadDropzone';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { showToast } from '@/components/Toast';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { readSpreadsheetFile } from '@/lib/excel';
 import { UPLOAD_EXT, UPLOAD_MAX_MB } from '@/lib/upload-policy';
 import {
@@ -14,6 +15,7 @@ import {
   downloadCorporateCardStatement,
   getCorporateCardEntries,
   importCorporateCardEntries,
+  isCorporateCardAmountUnverified,
   parseCorporateCardRows,
   removeCorporateCardEntry,
 } from '@/lib/rnd/corporate-card';
@@ -32,6 +34,17 @@ function detectedColumnText(columns = {}) {
     .join(' · ');
 }
 
+function uploadErrorMessage(errors) {
+  const lines = errors
+    .slice(0, 15)
+    .map(
+      error =>
+        `${error.rowNumber}행 ${error.field}: ${error.reason}${error.raw ? ` ("${error.raw}")` : ''}`
+    );
+  if (errors.length > 15) lines.push(`외 ${errors.length - 15}건`);
+  return `잘못된 행이 ${errors.length}건 있어 아무것도 저장하지 않았습니다. 엑셀을 고친 뒤 다시 올려주세요.\n\n${lines.join('\n')}`;
+}
+
 function monthLabel(value) {
   const match = String(value || '').match(/^(\d{4})-(\d{2})$/);
   if (!match) return value || '날짜 없음';
@@ -47,6 +60,7 @@ export default function CorporateCardPage() {
   const [lastImport, setLastImport] = useState(null);
   const [selectedMonth, setSelectedMonth] = useState('all');
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const { showConfirm, confirmElement } = useConfirmDialog();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -89,6 +103,24 @@ export default function CorporateCardPage() {
         });
         return;
       }
+      if (result.errors.length > 0) {
+        setLastImport({
+          fileName: file.name,
+          inserted: 0,
+          warnings: result.errors.map(
+            error =>
+              `${error.rowNumber}행 ${error.field}: ${error.reason}${error.raw ? ` ("${error.raw}")` : ''}`
+          ),
+          columns: result.columns,
+        });
+        await showConfirm({
+          title: '법인카드 업로드 중단',
+          message: uploadErrorMessage(result.errors),
+          confirmLabel: '확인',
+          cancelLabel: '닫기',
+        });
+        return;
+      }
       const saved = await importCorporateCardEntries(result.entries);
       const importedMonths = [...new Set(result.entries.map(row => row.yearMonth).filter(Boolean))];
       if (importedMonths.length === 1) setSelectedMonth(importedMonths[0]);
@@ -127,9 +159,21 @@ export default function CorporateCardPage() {
       showToast('출력할 법인카드 내역이 없습니다', 'warn');
       return;
     }
-    await downloadCorporateCardStatement(visibleRows, {
-      fileMonth: selectedMonth === 'all' || selectedMonth === '날짜 없음' ? '' : selectedMonth,
-    });
+    if (visibleUnverifiedCount > 0) {
+      showToast(
+        `금액 미확인 ${visibleUnverifiedCount}건이 있어 내역서를 출력하지 않았습니다`,
+        'warn'
+      );
+      return;
+    }
+    try {
+      await downloadCorporateCardStatement(visibleRows, {
+        fileMonth: selectedMonth === 'all' || selectedMonth === '날짜 없음' ? '' : selectedMonth,
+      });
+    } catch (err) {
+      console.error('[corporate-card] export failed');
+      showToast('엑셀 출력 실패: ' + (err?.message || '알 수 없는 오류'), 'error');
+    }
   }
 
   const monthlySummary = useMemo(() => buildCorporateCardMonthlySummary(rows), [rows]);
@@ -142,6 +186,8 @@ export default function CorporateCardPage() {
   );
   const total = rows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
   const visibleTotal = visibleRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+  const unverifiedCount = rows.filter(isCorporateCardAmountUnverified).length;
+  const visibleUnverifiedCount = visibleRows.filter(isCorporateCardAmountUnverified).length;
   const selectedMonthLabel = selectedMonth === 'all' ? '전체 기간' : monthLabel(selectedMonth);
 
   return (
@@ -226,6 +272,11 @@ export default function CorporateCardPage() {
                 <div className="card-sub">
                   {selectedMonthLabel} · {visibleRows.length}건 · {formatAmount(visibleTotal)}원
                 </div>
+                {unverifiedCount > 0 && (
+                  <div style={{ color: 'var(--warn)', fontSize: 12, marginTop: 4 }}>
+                    금액 미확인 {unverifiedCount}건은 합계에 들어가지 않아 합계가 완전하지 않습니다.
+                  </div>
+                )}
               </div>
               <button
                 className={'btn sm' + (selectedMonth === 'all' ? ' primary' : '')}
@@ -250,7 +301,10 @@ export default function CorporateCardPage() {
                     style={{ justifyContent: 'space-between', gap: 12 }}
                   >
                     <span>{monthLabel(item.yearMonth)}</span>
-                    <span className="mono">{formatAmount(item.total)}원</span>
+                    <span className="mono">
+                      {formatAmount(item.total)}원
+                      {item.unverifiedCount ? ` (미확인 ${item.unverifiedCount}건 제외)` : ''}
+                    </span>
                   </button>
                 ))
               )}
@@ -285,8 +339,14 @@ export default function CorporateCardPage() {
                       <tr key={row.id}>
                         <td>{row.usedAt || '-'}</td>
                         <td>{row.vendor || '-'}</td>
-                        <td style={{ textAlign: 'right' }}>{formatAmount(row.amount)}원</td>
-                        <td style={{ textAlign: 'right' }}>{formatAmount(row.vat)}원</td>
+                        <td style={{ textAlign: 'right' }}>
+                          {isCorporateCardAmountUnverified(row)
+                            ? '금액 미확인'
+                            : `${formatAmount(row.amount)}원`}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          {row.vat === null ? '미확인' : `${formatAmount(row.vat)}원`}
+                        </td>
                         <td>{row.category || '-'}</td>
                         <td>{row.memo || '-'}</td>
                         <td>
@@ -325,6 +385,7 @@ export default function CorporateCardPage() {
         }}
         onCancel={() => setConfirmDelete(null)}
       />
+      {confirmElement}
     </main>
   );
 }

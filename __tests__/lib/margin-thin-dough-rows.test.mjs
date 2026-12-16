@@ -65,7 +65,8 @@ describe('margin thin dough rows', () => {
           components: [{ quantity: -20, unitPrice: 10 }],
         },
       ],
-      []
+      // 씬바사삭은 추가 요금 0원이 등록된 판매가다(판매가 미설정과 다르다)
+      [{ category: '엣지', menuName: '씬바사삭', price: 0 }]
     );
 
     const rows = buildDerivedRows(

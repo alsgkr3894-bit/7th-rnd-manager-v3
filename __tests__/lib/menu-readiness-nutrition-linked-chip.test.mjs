@@ -212,7 +212,13 @@ describe('buildNutritionLinkedMenuCodeSet / isMenuNutritionLinked', () => {
     getAll.mockImplementation(async name => (name === 'menu_master' ? [...menus] : []));
     state.rawValues = [
       { menuCode: 'P-OR-001', crustType: '석쇠L', weight: 500, kcal: 250 },
+      { menuCode: 'P-OR-001', crustType: '씬바사삭L', weight: 500, kcal: 250 },
       { menuCode: 'S-001', crustType: '단품', weight: 100, kcal: 300 },
+    ];
+    // 피자 후보(석쇠·씬·엣지) 중 하나라도 값이 없으면 세트 열량은 계산 불가라 L 피자 후보를 모두 채운다
+    state.nutritionEdges = [
+      { edgeCode: '치즈크러스트L', weight: 100, kcal: 300 },
+      { edgeCode: '골드스윗L', weight: 100, kcal: 300 },
     ];
     state.setComps = ['L', 'R'].map(setSide => ({
       kind: 'set',
@@ -231,6 +237,7 @@ describe('buildNutritionLinkedMenuCodeSet / isMenuNutritionLinked', () => {
     ]);
     getAll.mockImplementation(async () => []);
     state.setComps = [];
+    state.nutritionEdges = [];
   });
 
   test('메뉴마스터 엣지 행(석쇠·씬바사삭)은 nutrition_raw_values에 해당 베이스 crustType이 하나라도 있으면 연동된다', async () => {

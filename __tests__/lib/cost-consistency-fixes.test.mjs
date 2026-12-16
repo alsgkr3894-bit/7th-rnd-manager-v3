@@ -154,8 +154,11 @@ describe('레시피 출력 합계 = 원가 보고서 원가 (한 번만 반올�
       },
     });
     expect(rows[0].totalCost).toBe(420);
-    // 줄 소계는 그대로 반올림해 보여 준다
-    expect(rows[0].components.map(c => c.subtotal)).toEqual([185, 111, 50, 62, 14]);
+    // 줄 소계(표시값)는 합이 합계(420)와 같도록 반올림 차이를 나눠 보여 준다.
+    // 전엔 줄마다 반올림해 [185,111,50,62,14] = 422로 합계와 2원 어긋났다.
+    const subtotals = rows[0].components.map(c => c.subtotal);
+    expect(subtotals).toEqual([184, 110, 50, 62, 14]);
+    expect(subtotals.reduce((a, b) => a + b, 0)).toBe(420);
   });
 });
 

@@ -1,5 +1,5 @@
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
-import { displayNutritionMenuName } from '@/lib/nutrition/label/poster';
+import { displayNutritionMenuName, pizzaEdgeMissingNotes } from '@/lib/nutrition/label/poster';
 import {
   COL_STYLE,
   FIXED_TABLE_STYLE,
@@ -69,6 +69,11 @@ export function PizzaSliceNutritionTable({ rows }) {
           ))}
         </tbody>
       </table>
+      {pizzaEdgeMissingNotes(safeRows).map(note => (
+        <div key={note} style={{ marginTop: 6, fontSize: 12, color: 'var(--negative)' }}>
+          {note}
+        </div>
+      ))}
     </NutritionLabelScrollArea>
   );
 }

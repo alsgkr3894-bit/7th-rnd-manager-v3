@@ -144,33 +144,75 @@ export function platformSettingsReducer(state, action) {
   }
 }
 
+const isBlankInput = value => value == null || String(value).trim() === '';
+
+function feeNumber(value) {
+  if (typeof value === 'number') return value;
+  const text = String(value).trim();
+  return /^-?(?:\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
+}
+
+const isBlankOrZero = value => isBlankInput(value) || feeNumber(value) === 0;
+
+function isBlankFee(fee) {
+  return (
+    !(fee.label ?? '').trim() &&
+    isBlankOrZero(fee.value) &&
+    isBlankOrZero(fee.sizeOverrides?.L) &&
+    isBlankOrZero(fee.sizeOverrides?.R)
+  );
+}
+
+function amountError(raw, where, { allowBlank = false, max = null } = {}) {
+  if (isBlankInput(raw)) return allowBlank ? null : `${where}: 값을 입력해주세요`;
+  const n = feeNumber(raw);
+  if (!Number.isFinite(n)) return `${where}: 숫자가 아닙니다`;
+  if (n < 0) return `${where}: 음수는 입력할 수 없습니다`;
+  if (max != null && n > max) return `${where}: ${max}%를 넘을 수 없습니다`;
+  return null;
+}
+
+/** 저장 전 입력 검사 — 빈 행(이름·값 모두 비움)만 건너뛰고, 값 누락·숫자 아님·음수·100% 초과를 막는다 */
+export function platformSettingsErrors(platforms) {
+  const errors = [];
+  for (const platform of Array.isArray(platforms) ? platforms : []) {
+    const platformName = (platform.name || '').trim() || '플랫폼';
+    for (const fee of Array.isArray(platform.fees) ? platform.fees : []) {
+      if (isBlankFee(fee)) continue;
+      const where = `${platformName} · ${(fee.label ?? '').trim() || '이름 없는 항목'}`;
+      const isPct = fee.type === 'pct';
+      const error =
+        amountError(fee.value, where, { max: isPct ? 100 : null }) ||
+        (isPct
+          ? null
+          : amountError(fee.sizeOverrides?.L, `${where} L`, { allowBlank: true }) ||
+            amountError(fee.sizeOverrides?.R, `${where} R`, { allowBlank: true }));
+      if (error) errors.push(error);
+    }
+  }
+  return errors;
+}
+
 export function cleanPlatformsForSave(platforms) {
   return (Array.isArray(platforms) ? platforms : []).map(platform => ({
     ...platform,
     name: (platform.name || '').trim() || '플랫폼',
     fees: (Array.isArray(platform.fees) ? platform.fees : [])
-      .filter(fee => {
-        const hasLabel = (fee.label ?? '').trim().length > 0;
-        const hasValue =
-          parseFloat(fee.value) > 0 ||
-          parseFloat(fee.sizeOverrides?.L) > 0 ||
-          parseFloat(fee.sizeOverrides?.R) > 0;
-        return hasLabel || hasValue;
-      })
+      .filter(fee => !isBlankFee(fee))
       .map(fee => {
         const out = {
           id: fee.id,
           label: (fee.label ?? '').trim() || '항목',
           type: fee.type,
-          value: parseFloat(fee.value) || 0,
+          value: feeNumber(fee.value),
         };
 
         if (fee.type === 'fixed') {
           const sizeOverrides = {};
-          const lValue = parseFloat(fee.sizeOverrides?.L);
-          const rValue = parseFloat(fee.sizeOverrides?.R);
-          if (!isNaN(lValue) && lValue > 0) sizeOverrides.L = lValue;
-          if (!isNaN(rValue) && rValue > 0) sizeOverrides.R = rValue;
+          for (const size of ['L', 'R']) {
+            const raw = fee.sizeOverrides?.[size];
+            if (!isBlankInput(raw)) sizeOverrides[size] = feeNumber(raw);
+          }
           if (Object.keys(sizeOverrides).length) out.sizeOverrides = sizeOverrides;
         }
 

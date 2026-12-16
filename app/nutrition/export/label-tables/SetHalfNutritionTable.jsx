@@ -1,5 +1,5 @@
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
-import { displayNutritionMenuName } from '@/lib/nutrition/label/poster';
+import { displayNutritionMenuName, setHalfMissingNotes } from '@/lib/nutrition/label/poster';
 import {
   COL_STYLE,
   HEADER_STYLE,
@@ -52,6 +52,11 @@ export function SetHalfNutritionTable({ rows }) {
           ))}
         </tbody>
       </table>
+      {setHalfMissingNotes(safeRows).map(note => (
+        <div key={note} style={{ marginTop: 6, fontSize: 12, color: 'var(--negative)' }}>
+          {note}
+        </div>
+      ))}
     </NutritionLabelScrollArea>
   );
 }

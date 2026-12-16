@@ -136,7 +136,7 @@ function GroupIngredientsFooter({ sizeLabels, costBySizes }) {
         <td style={{ padding: '6px 8px', fontWeight: 700, fontSize: 12 }}>합계</td>
         <td />
         {sizeLabels.map(sizeLabel => {
-          const total = costBySizes[sizeLabel] || 0;
+          const total = costBySizes[sizeLabel] === null ? null : costBySizes[sizeLabel] || 0;
           return [
             <td key={sizeLabel + '_qt'} />,
             <td
@@ -146,10 +146,11 @@ function GroupIngredientsFooter({ sizeLabels, costBySizes }) {
                 textAlign: 'right',
                 fontWeight: 700,
                 fontSize: 13,
-                color: total < 0 ? 'var(--negative)' : 'var(--accent)',
+                color:
+                  total == null ? 'var(--warn)' : total < 0 ? 'var(--negative)' : 'var(--accent)',
               }}
             >
-              {formatGroupTotal(total)}
+              {total == null ? '계산 불가' : formatGroupTotal(total)}
             </td>,
           ];
         })}

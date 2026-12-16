@@ -1,10 +1,11 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { ModalFrame } from '@/components/ui/ModalFrame';
-import { getPriceFiles, getPriceRowsByFileId } from '@/lib/price';
+import { getPriceFiles, getRawPriceRowsByFileId } from '@/lib/price';
 import { getAllIngredients } from '@/lib/ingredient';
 import { buildSyncPlan, applySyncPlan } from '@/lib/cost/sync-base-quantity';
 import { loadUnitChangeImpacts } from '@/lib/cost/load-unit-change-impacts';
+import { loadBaseQuantityMenuImpacts } from '@/lib/cost/load-unit-change-impacts';
 import { useMounted } from '@/hooks/useMounted';
 import { SyncBaseQtyDone } from './sync-base-qty/SyncBaseQtyDone';
 import { SyncBaseQtyError } from './sync-base-qty/SyncBaseQtyError';
@@ -27,6 +28,7 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
   const [phase, setPhase] = useState('loading'); // loading | pick | computing | preview | applying | done
   const [plan, setPlan] = useState(null); // buildSyncPlan 결과
   const [unitImpacts, setUnitImpacts] = useState(null); // 단위(g↔개)가 바뀌는 식자재의 사용처
+  const [menuImpacts, setMenuImpacts] = useState([]); // 원가가 바뀌는 메뉴(변경 전후)
   const [unitConfirmed, setUnitConfirmed] = useState(false);
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState(null);
@@ -59,15 +61,17 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
     setPhase('computing');
     try {
       const [priceRows, allIngredients] = await Promise.all([
-        getPriceRowsByFileId(fileId),
+        getRawPriceRowsByFileId(fileId),
         getAllIngredients(),
       ]);
       const result = buildSyncPlan(priceRows, allIngredients);
       // 단위(g↔개)가 바뀌는 식자재가 있으면 어디서 쓰이는지 같이 불러온다(정책 D10)
       const impacts = await loadUnitChangeImpacts(result.changes);
+      const menus = await loadBaseQuantityMenuImpacts(result.changes);
       if (!mountedRef.current) return;
       setPlan(result);
       setUnitImpacts(impacts);
+      setMenuImpacts(menus);
       setUnitConfirmed(false);
       setPhase('preview');
     } catch (err) {
@@ -136,6 +140,7 @@ export function SyncBaseQtyModal({ onDone, onClose }) {
           selectedFile={selectedFile}
           applying={applying}
           unitImpacts={unitImpacts}
+          menuImpacts={menuImpacts}
           unitConfirmed={unitConfirmed}
           onUnitConfirm={setUnitConfirmed}
           onReset={handleReset}

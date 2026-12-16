@@ -172,7 +172,8 @@ describe('menu master recipe summary', () => {
     });
   });
 
-  test('직접 레시피가 완성되어도 공통묶음 해당 사이즈 수량이 없으면 공통 수량 누락으로 분리한다', () => {
+  // 2026-12-16 결정: 빈 칸은 "그 사이즈에 쓰지 않음"이라 누락이 아니다 — 명시적 0이 공통 수량 누락이다
+  test('직접 레시피가 완성되어도 공통묶음 해당 사이즈 수량이 0이면 공통 수량 누락으로 분리한다', () => {
     const summary = summarizeMenuRecipe(
       { menuCode: 'P-OR-001-L', category: '피자/오리지널', size: 'L', price: 10000 },
       {
@@ -194,7 +195,7 @@ describe('menu master recipe summary', () => {
               {
                 productCode: 'SAUCE',
                 ingredientName: '공통소스',
-                quantities: {},
+                quantities: { L: 0 },
               },
             ],
           },

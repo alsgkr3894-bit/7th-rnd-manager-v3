@@ -37,11 +37,12 @@ describe('nutrition set calc structure', () => {
   });
 
   test('하프앤하프·세트박스 모두 1인용 피자를 자동 피자 후보에서 제외한다', () => {
-    expect(tabSource).toContain('isPersonalPizzaMenu');
-    expect(tabSource.replace(/\s+/g, ' ')).toContain(
-      "resolveNutritionGroup(m, masterByCode) === '피자' && !isPersonalPizzaMenu(m, masterByCode)"
+    // 1인용 제외·단종·출력 대표 연결은 라벨과 공용인 set-half-candidates가 맡는다
+    expect(tabSource).toContain('setHalfPizzaMenus(safeMenus, masterByCode)');
+    expect(tabSource).toContain('resolveSetHalfInputs');
+    expect(tabSource).toContain(
+      'calcHalfMinMax(pizzaMenus, safeRawMap, safeEdgeMap, masterByCode)'
     );
-    expect(tabSource).toContain('calcHalfMinMax(pizzaMenus, safeRawMap, safeEdgeMap)');
     expect(tabSource).toContain('<HalfAndHalfCard pizzaMenus={pizzaMenus}');
     // 세트박스(calcSetMinMax)도 1인용이 제외된 pizzaMenus를 그대로 쓴다.
     expect(tabSource.replace(/\s+/g, ' ')).toContain('masterByCode, pizzaMenus, safeEdgeMap');

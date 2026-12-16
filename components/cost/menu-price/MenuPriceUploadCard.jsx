@@ -19,6 +19,43 @@ import {
   replaceAllMenuPrices,
 } from '@/lib/cost/menu-price';
 
+const CHANGE_GROUPS = [
+  ['createdItems', '신규'],
+  ['updatedItems', '수정'],
+  ['removedItems', '삭제 예정'],
+];
+
+function ReplacementChangeList({ impact }) {
+  return CHANGE_GROUPS.filter(([key]) => impact[key]?.length > 0).map(([key, label]) => (
+    <div key={key} style={{ marginBottom: 8 }}>
+      <div style={{ fontWeight: 700, marginBottom: 2 }}>
+        {label} {formatNumber(impact[key].length)}건
+      </div>
+      {impact[key].map(item => (
+        <div key={`${key}-${item.menuCode}`} style={{ display: 'flex', gap: 8, padding: '1px 0' }}>
+          <span
+            style={{
+              color: 'var(--text-3)',
+              minWidth: 88,
+              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontSize: 11,
+            }}
+          >
+            {item.menuCode || '(자동)'}
+          </span>
+          <span style={{ flex: 1 }}>
+            {item.menuName} {item.size}
+          </span>
+          <span style={{ minWidth: 140, textAlign: 'right' }}>
+            {item.previousPrice != null ? `${formatNumber(item.previousPrice)}원 → ` : ''}
+            {item.price != null ? `${formatNumber(item.price)}원` : '삭제'}
+          </span>
+        </div>
+      ))}
+    </div>
+  ));
+}
+
 /**
  * MenuPriceUploadCard
  * - 양식 다운로드 (CSV, BOM 포함)
@@ -76,14 +113,14 @@ export function MenuPriceUploadCard({ onReplaced, isViewer = false }) {
         return;
       }
       let replacementImpact = null;
+      let failed = result.failed;
       if (result.success.length > 0) {
-        try {
-          replacementImpact = await previewMenuPriceReplacement(result.success);
-        } catch (previewErr) {
-          console.warn('[MenuPriceUpload] replacement preview failed:', previewErr);
-        }
+        replacementImpact = await previewMenuPriceReplacement(result.success);
+        failed = [...failed, ...replacementImpact.conflicts].sort(
+          (a, b) => a.rowIndex - b.rowIndex
+        );
       }
-      setPreview({ ...result, fileName: file.name, replacementImpact });
+      setPreview({ ...result, failed, fileName: file.name, replacementImpact });
     } catch (err) {
       showToast(parseErrorMsg(err), 'error');
     }
@@ -234,11 +271,15 @@ export function MenuPriceUploadCard({ onReplaced, isViewer = false }) {
                   }}
                 >
                   기존 {formatNumber(preview.replacementImpact.existing)}건 → 반영{' '}
-                  {formatNumber(preview.replacementImpact.replacement)}건 · 유지/갱신{' '}
-                  {formatNumber(preview.replacementImpact.retained)}건 · 신규{' '}
+                  {formatNumber(preview.replacementImpact.replacement)}건 · 변경 없음{' '}
+                  {formatNumber(preview.replacementImpact.unchanged)}건 · 수정{' '}
+                  {formatNumber(preview.replacementImpact.updatedItems.length)}건 · 신규{' '}
                   {formatNumber(preview.replacementImpact.created)}건 · 삭제 예정{' '}
                   {formatNumber(preview.replacementImpact.removed)}건
                 </div>
+              )}
+              {preview.replacementImpact && (
+                <ReplacementChangeList impact={preview.replacementImpact} />
               )}
               {preview.success.slice(0, 8).map((r, i) => (
                 <div
@@ -290,7 +331,7 @@ export function MenuPriceUploadCard({ onReplaced, isViewer = false }) {
                   marginBottom: 4,
                 }}
               >
-                <span>오류 행 (반영 제외):</span>
+                <span>오류 행:</span>
                 <button
                   className="btn xs"
                   style={{ fontWeight: 400 }}
@@ -300,6 +341,7 @@ export function MenuPriceUploadCard({ onReplaced, isViewer = false }) {
                         행번호: f.rowIndex,
                         사유: f.reason,
                         메뉴명: f.menuName || '',
+                        원본값: f.raw || '',
                       })),
                       '메뉴판매가_오류행.csv'
                     )
@@ -312,6 +354,7 @@ export function MenuPriceUploadCard({ onReplaced, isViewer = false }) {
                 <div key={i}>
                   · {f.rowIndex}행 — {f.reason}
                   {f.menuName ? ` (${f.menuName})` : ''}
+                  {f.raw ? ` · 원본값: ${f.raw}` : ''}
                 </div>
               ))}
               {preview.failed.length > 5 && (

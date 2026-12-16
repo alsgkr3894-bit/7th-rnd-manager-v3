@@ -57,7 +57,15 @@ function CostCells({ menu, riskThreshold }) {
   return (
     <>
       <td className="num right muted">{menu?.sale > 0 ? `${formatNumber(menu.sale)}원` : '—'}</td>
-      <td className="num right muted">{menu?.cost > 0 ? `${formatNumber(menu.cost)}원` : '—'}</td>
+      <td className="num right muted" title={menu?.costIssue || undefined}>
+        {menu?.cost > 0 ? (
+          `${formatNumber(menu.cost)}원`
+        ) : menu?.costIssue ? (
+          <span style={{ color: 'var(--warn)', fontWeight: 700 }}>계산 불가</span>
+        ) : (
+          '—'
+        )}
+      </td>
       <td
         className="num right"
         style={{

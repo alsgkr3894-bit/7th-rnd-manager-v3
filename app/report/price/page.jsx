@@ -15,7 +15,10 @@ import { loadMenuRecipeMaps } from '@/lib/menu-recipes';
 import { getAllEdges } from '@/lib/cost/edge-dough';
 import { getAllRecipeGroups } from '@/lib/cost/recipe-groups/store';
 import { getAllMenuMaster } from '@/lib/menu-master';
-import { buildDiscontinuedMenuCodeSet } from '@/lib/report/recipe-print-rows';
+import {
+  buildDiscontinuedMenuCodeSet,
+  buildHiddenMenuCodeSet,
+} from '@/lib/report/recipe-print-rows';
 import { exportPriceReportXlsx } from '@/lib/report/price-export';
 import { useDBLoad } from '@/hooks/useDBLoad';
 import { useDraftRestore } from '@/hooks/useDraftRestore';
@@ -81,7 +84,7 @@ export default function Page() {
   } = useDBLoad(
     async () => {
       const files = asObjectArray(await getPriceFiles());
-      const { latest, base } = pickPriceReportFiles(files, {
+      const { latest, base, latestIsCurrent } = pickPriceReportFiles(files, {
         mode: periodMode,
         from: safeDateInput(customFrom, weekAgoStr),
         to: safeDateInput(customTo, todayStr),
@@ -111,7 +114,12 @@ export default function Page() {
         detailMaps,
         recipeGroups,
         edges,
-        excludeMenuCodes: buildDiscontinuedMenuCodeSet(masters),
+        excludeMenuCodes: new Set([
+          ...buildDiscontinuedMenuCodeSet(masters),
+          ...buildHiddenMenuCodeSet(masters),
+        ]),
+        latestIsCurrent,
+        dates: { base: asDisplayText(base.updateDate), latest: asDisplayText(latest.updateDate) },
       });
       return { changes, catSummary, dateRange, costImpact };
     },
@@ -128,7 +136,16 @@ export default function Page() {
   const changes = data?.changes ?? [];
   const catSummary = data?.catSummary ?? [];
   const dateRange = data?.dateRange ?? '—';
-  const costImpact = data?.costImpact ?? { menus: [], up: 0, down: 0 };
+  const costImpact = data?.costImpact ?? {
+    menus: [],
+    up: 0,
+    down: 0,
+    notComparable: [],
+    uncomputable: 0,
+    missingIngredients: [],
+    manualAssumedIngredients: [],
+    latestIsCurrent: true,
+  };
 
   const reportMeta = {
     kind: 'price',

@@ -87,14 +87,14 @@ export function useIngredientManageData() {
       }
 
       const priceRows = await getPriceRowsByFileId(latest.id);
-      const allMerged = mergeIngredientRows(priceRows, metaMap, typeMap);
+      const currentRows = await getCurrentPriceRows(latest.id);
+      const allMerged = mergeIngredientRows(priceRows, metaMap, typeMap, currentRows);
       const merged = allMerged.filter(row => row.hasRecord);
       const priceCodeSet = new Set(priceRows.map(row => row.productCode).filter(Boolean));
       // isManual/isSeeded 게이트를 걸면 "제때 연동으로 만들어졌지만(upsertIngredientMeta) 최신
       // 가격파일에서 코드가 사라진" 레코드가 어느 목록에도 뜨지 않게 된다 — 단종 처리해도
       // 관리/이슈 탭 어디서도 "대체 연결" 버튼에 닿을 방법이 없어진다. 게이트를 없애고, 코드가
       // 있었는데 최신 파일에 없는 행은 jetteMissing으로 표시해 구분한다.
-      const currentRows = await getCurrentPriceRows(latest.id);
       const lastPrices = lastKnownPriceByCode(currentRows);
       const priceLookup = new Map(currentRows.map(row => [row.productCode, row]));
       const fileDateById = new Map(files.map(file => [file.id, file.updateDate]));

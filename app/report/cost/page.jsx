@@ -162,8 +162,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
         latestPriceRows,
         recipeGroups,
         masters,
-        priceFiles,
-        priceRows,
+        priceLoad,
       ] = await Promise.all([
         getAllMenuPrices(),
         getAllIngredients(),
@@ -172,9 +171,11 @@ function CostReportBuilderContent({ onReportModeChange }) {
         buildCurrentPriceRowMap(),
         getAllRecipeGroups(),
         getAllMenuMaster(),
-        // 원가 변동 비교용 — 못 읽어도 보고서는 그대로 보여 준다
-        getPriceFiles().catch(() => []),
-        hasStore('price_rows') ? getAll('price_rows').catch(() => []) : [],
+        // 원가 변동 비교용 — 못 읽어도 보고서는 그대로 보여 주고, 비교 칸에 읽기 오류를 낸다
+        Promise.all([getPriceFiles(), hasStore('price_rows') ? getAll('price_rows') : []]).then(
+          ([files, rows]) => ({ files, rows, error: null }),
+          err => ({ files: [], rows: [], error: err?.message || String(err) })
+        ),
       ]);
 
       if (prices.length === 0) {
@@ -196,6 +197,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
         recipeGroups: ctx.recipeGroups,
         // 단종 메뉴의 레시피는 남아 있어도 레시피 출력·엑셀에 내지 않는다
         excludeMenuCodes: discontinuedCodes,
+        halfHalfExcludeCodes: new Set([...discontinuedCodes, ...hiddenCodes]),
       });
       return {
         // 숨김 메뉴는 원가마진표와 같이 보고서에서도 뺀다
@@ -203,8 +205,9 @@ function CostReportBuilderContent({ onReportModeChange }) {
         ctx,
         recipeRows,
         ingredients,
-        priceFiles,
-        priceLookups: buildPriceLookupsByFile(priceRows, priceFiles),
+        priceFiles: priceLoad.files,
+        priceLoadError: priceLoad.error,
+        priceLookups: buildPriceLookupsByFile(priceLoad.rows, priceLoad.files),
       };
     },
     {
@@ -240,6 +243,7 @@ function CostReportBuilderContent({ onReportModeChange }) {
 
   const costChange = useMemo(() => {
     if (!data?.ctx) return null;
+    if (data.priceLoadError) return { error: `단가 파일을 읽지 못했어요: ${data.priceLoadError}` };
     try {
       return buildCostChange({
         prices: data.prices,
@@ -248,18 +252,23 @@ function CostReportBuilderContent({ onReportModeChange }) {
         priceFiles: data.priceFiles,
         lookups: data.priceLookups,
         baseFileId: data.priceFiles.find(file => String(file.id) === costChangeBaseId)?.id,
-        current: costByCategory,
         catKeys: CAT_KEYS,
         catMeta: CAT_META,
       });
     } catch (err) {
       console.warn('[cost report] 원가 변동 비교 계산 실패', err);
-      return null;
+      return { error: err?.message || String(err) };
     }
-  }, [data, costByCategory, costChangeBaseId]);
+  }, [data, costChangeBaseId]);
   // 엑셀에는 화면과 같이 선택한 카테고리의 메뉴만 넣는다
   const costChangeForExport = useMemo(
-    () => costChange && { ...costChange, menus: costChange.menus.filter(m => cats[m.catId]) },
+    () =>
+      costChange &&
+      !costChange.error && {
+        ...costChange,
+        menus: costChange.menus.filter(m => cats[m.catId]),
+        notComparable: costChange.notComparable.filter(m => cats[m.catId]),
+      },
     [costChange, cats]
   );
 

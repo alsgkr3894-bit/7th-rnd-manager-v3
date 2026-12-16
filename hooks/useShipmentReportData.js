@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { initDB } from '@/lib/db/init';
 import { getShipmentFiles, getShipmentRowsByFileId } from '@/lib/shipment/store-files';
 import { aggregateShipmentRows } from '@/lib/shipment/aggregate';
+import { filterTargetRows } from '@/lib/shipment/parse';
+import { describeShipmentMonthCoverage } from '@/lib/shipment/target-match';
 import { getManagedProducts, seedManagedProductsIfEmpty } from '@/lib/shipment/store-managed';
 import {
   buildShipmentMonthMap,
@@ -17,6 +19,7 @@ export function useShipmentReportData(shipYear, shipMonth, setShipYear, setShipM
   const [seriesLabels, setSeriesLabels] = useState([]);
   const [fileLabel, setFileLabel] = useState('—');
   const [availPeriods, setAvailPeriods] = useState([]);
+  const [coverage, setCoverage] = useState(null);
   const [dataError, setDataError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [reloadCount, setReloadCount] = useState(0);
@@ -66,10 +69,12 @@ export function useShipmentReportData(shipYear, shipMonth, setShipYear, setShipM
           const managedProducts = asObjectArray(await getManagedProducts());
           if (ignore) return;
           setRegProducts(managedProducts);
+          setCoverage(describeShipmentMonthCoverage(targetMonth.files, managedProducts));
 
-          // 선택 월의 모든 파일 행 합산
-          const targetRows = asObjectArray(
-            (await Promise.all(targetMonth.files.map(f => getShipmentRowsByFileId(f.id)))).flat()
+          // 선택 월의 모든 파일 행 합산 — 원본 전체가 저장돼 있으므로 지금 대상 목록으로 거른다
+          const targetRows = filterTargetRows(
+            (await Promise.all(targetMonth.files.map(f => getShipmentRowsByFileId(f.id)))).flat(),
+            managedProducts
           );
           if (ignore) return;
           setAggRows(aggregateShipmentRows(targetRows, managedProducts));
@@ -86,7 +91,7 @@ export function useShipmentReportData(shipYear, shipMonth, setShipYear, setShipM
           const monthlyRows = await Promise.all(
             recentMonths.map(async m => {
               const chunks = await Promise.all(m.files.map(f => getShipmentRowsByFileId(f.id)));
-              return asObjectArray(chunks.flat());
+              return filterTargetRows(chunks.flat(), managedProducts);
             })
           );
           if (ignore) return;
@@ -130,6 +135,7 @@ export function useShipmentReportData(shipYear, shipMonth, setShipYear, setShipM
     seriesLabels,
     fileLabel,
     availPeriods,
+    coverage,
     dataError,
     isLoading,
     reload: () => setReloadCount(c => c + 1),

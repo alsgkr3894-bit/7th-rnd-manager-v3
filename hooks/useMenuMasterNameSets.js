@@ -7,7 +7,7 @@ import {
   buildMenuMasterNameSet,
 } from '@/lib/menu-master/discontinued-lookup';
 
-const EMPTY = { discontinuedNameSet: new Set(), menuMasterNameSet: new Set() };
+const EMPTY = { menuMasterRows: [], discontinuedNameSet: new Set(), menuMasterNameSet: new Set() };
 
 /**
  * 판매량 보고서 화면에서 menu_master 이름 집합 두 개(단종된 이름 / 전체 이름)를
@@ -21,6 +21,7 @@ export function useMenuMasterNameSets() {
       initDB()
         .then(getAllMenuMaster)
         .then(rows => ({
+          menuMasterRows: rows,
           discontinuedNameSet: buildDiscontinuedMenuNameSet(rows),
           menuMasterNameSet: buildMenuMasterNameSet(rows),
         })),

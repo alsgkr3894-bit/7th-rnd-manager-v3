@@ -1,7 +1,8 @@
 'use client';
 /* eslint-disable react/no-unescaped-entities */
 import { useMemo } from 'react';
-import { isPersonalPizzaMenu, resolveNutritionGroup } from '@/lib/nutrition/menu-group';
+import { buildMasterByCode, resolveNutritionGroup } from '@/lib/nutrition/menu-group';
+import { resolveSetHalfInputs, setHalfPizzaMenus } from '@/lib/nutrition/label/set-half-candidates';
 import { calcSetMinMax, calcHalfMinMax } from '@/lib/nutrition/values/set-calc';
 import { asDisplayText, asObjectArray, asRecord, noop } from '@/lib/ui/prop-guards';
 import { useSetCompositionForm } from '@/hooks/useSetCompositionForm';
@@ -18,10 +19,8 @@ export function TabSetCalc({
   onRefresh,
   canEdit = false,
 }) {
-  const safeMenus = useMemo(() => asObjectArray(menus), [menus]);
   const safeSetComps = useMemo(() => asObjectArray(setComps), [setComps]);
   const safeMenuMasters = useMemo(() => asObjectArray(menuMasters), [menuMasters]);
-  const safeRawMap = asRecord(rawMap);
   const safeEdgeMap = asRecord(edgeMap);
   const refresh = typeof onRefresh === 'function' ? onRefresh : noop;
 
@@ -41,18 +40,20 @@ export function TabSetCalc({
     confirmElement,
   } = useSetCompositionForm({ onRefresh: refresh, canEdit });
 
-  const masterByCode = useMemo(
-    () => Object.fromEntries(safeMenuMasters.map(m => [m.menuCode, m])),
-    [safeMenuMasters]
+  const masterByCode = useMemo(() => buildMasterByCode(safeMenuMasters), [safeMenuMasters]);
+
+  const { menus: safeMenus, rawMap: safeRawMap } = useMemo(
+    () =>
+      resolveSetHalfInputs({
+        menus: asObjectArray(menus),
+        rawMap: asRecord(rawMap),
+        masters: safeMenuMasters,
+      }),
+    [menus, rawMap, safeMenuMasters]
   );
 
-  // 1인용 피자는 한 사람 몫의 완제품이라 하프앤하프(반반)·세트박스(자동 피자 후보) 모두에서 제외한다.
   const pizzaMenus = useMemo(
-    () =>
-      safeMenus.filter(
-        m =>
-          resolveNutritionGroup(m, masterByCode) === '피자' && !isPersonalPizzaMenu(m, masterByCode)
-      ),
+    () => setHalfPizzaMenus(safeMenus, masterByCode),
     [safeMenus, masterByCode]
   );
 
@@ -62,8 +63,8 @@ export function TabSetCalc({
   );
 
   const halfResult = useMemo(
-    () => calcHalfMinMax(pizzaMenus, safeRawMap, safeEdgeMap),
-    [pizzaMenus, safeRawMap, safeEdgeMap]
+    () => calcHalfMinMax(pizzaMenus, safeRawMap, safeEdgeMap, masterByCode),
+    [pizzaMenus, safeRawMap, safeEdgeMap, masterByCode]
   );
 
   const setsWithCalc = useMemo(() => {

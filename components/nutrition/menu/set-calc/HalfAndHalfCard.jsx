@@ -1,5 +1,6 @@
 import { THIN_CRUST_LABEL } from '@/lib/nutrition/crust-config';
-import { formatKcal, formatKcalRange } from './format';
+import { MISSING_NUTRITION_LABEL } from '@/lib/nutrition/values/set-calc';
+import { formatKcal, formatKcalRange, formatMissingNote } from './format';
 
 const CARD_TITLE_STYLE = { fontSize: 14, fontWeight: 700 };
 
@@ -42,21 +43,25 @@ export function HalfAndHalfCard({ pizzaMenus, halfResult }) {
         />
         <KcalCard
           label="L 하프앤하프"
-          value={formatKcalRange(halfResult?.bySide?.L)}
-          sub="L 후보 최저/최고 2종 반반"
+          value={halfSideValue(halfResult?.bySide?.L)}
+          sub={
+            formatMissingNote(halfResult?.bySide?.L) || 'L 같은 크러스트 · 서로 다른 피자 2종 반반'
+          }
           accent
         />
         <KcalCard
           label="R 하프앤하프"
-          value={formatKcalRange(halfResult?.bySide?.R)}
-          sub="R 후보 최저/최고 2종 반반"
+          value={halfSideValue(halfResult?.bySide?.R)}
+          sub={
+            formatMissingNote(halfResult?.bySide?.R) || 'R 같은 크러스트 · 서로 다른 피자 2종 반반'
+          }
           accent
         />
       </div>
       {pizzaMenus.length > 0 && (
         <div style={{ marginTop: 12, borderTop: '1px solid var(--border-1)', paddingTop: 10 }}>
           <div style={{ fontSize: 11, color: 'var(--text-4)', marginBottom: 6 }}>
-            피자 후보 총열량 높은순 — 최고 2개 / 최저 2개 색상 표시
+            피자 후보 총열량 높은순 — L·R 최고/최저 조합 색상 표시
           </div>
           <div
             style={{
@@ -123,6 +128,10 @@ export function HalfAndHalfCard({ pizzaMenus, halfResult }) {
       )}
     </div>
   );
+}
+
+function halfSideValue(result) {
+  return result?.missing?.length ? MISSING_NUTRITION_LABEL : formatKcalRange(result);
 }
 
 function KcalCard({ label, value, sub, accent }) {

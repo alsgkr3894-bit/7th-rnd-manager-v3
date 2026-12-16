@@ -109,8 +109,9 @@ describe('group editor structure', () => {
     expect(
       createGroupIngredientLine({ productCode: 'C', baseUnitType: '개' }, unitPriceMap, ['L'])
     ).toMatchObject({ productCode: 'C', quantities: { L: '' }, unitType: '개' });
+    // L에는 단가 없는 '미등록'(999g)이 있어 합계는 계산 불가(null)다 — 전엔 그 줄을 빼고 23.5로 냈다.
     expect(computeGroupCostBySizes(ingredients, sizeLabels, unitPriceMap)).toEqual({
-      L: 23.5,
+      L: null,
       R: 12.5,
     });
     expect(getLineSubtotal(ingredients[0], 'L', unitPriceMap)).toBe(25);

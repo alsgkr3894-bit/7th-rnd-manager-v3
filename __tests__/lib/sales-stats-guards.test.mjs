@@ -97,8 +97,10 @@ describe('sales stats display guards', () => {
   });
 });
 
-describe('베스트·워스트에서 단종·비정규 메뉴 제외', () => {
-  test('보고서처럼 단종 메뉴와 비정규 단종 판매명은 빼고 센다', async () => {
+// 2026-12-16 사장님 결정: 메뉴마스터 단종 메뉴도 그 달에 실제 판매가 있으면 베스트·워스트에 넣고
+// discontinued로 표시한다(단종일 유무 무관). 비정규메뉴(ref_discontinued)만 뺀다.
+describe('베스트·워스트: 단종 메뉴는 표시와 함께 포함, 비정규 메뉴만 제외', () => {
+  test('단종 메뉴는 판매 실적대로 순위에 들어가고 비정규 단종 판매명은 빠진다', async () => {
     const anchor = { year: 2026, month: 5 };
     const sale = (name, quantity) => ({
       year: 2026,
@@ -117,8 +119,42 @@ describe('베스트·워스트에서 단종·비정규 메뉴 제외', () => {
       return [];
     });
     const worst = await getTopMenus(5, '피자', true, 'asc', anchor);
-    expect(worst.map(m => m.name)).toEqual(['포테이토', '불고기']);
+    expect(worst.map(m => m.name)).toEqual(['옛날피자', '포테이토', '불고기']);
+    expect(worst.map(m => m.discontinued === true)).toEqual([true, false, false]);
     const trend = await getTopMenusWithTrend(5, '피자', true, 'asc', anchor);
-    expect(trend.map(m => m.name)).toEqual(['포테이토', '불고기']);
+    expect(trend.map(m => m.name)).toEqual(['옛날피자', '포테이토', '불고기']);
+    expect(trend[0].discontinued).toBe(true);
+  });
+
+  test('단종일이 다음 달이어도, 없어도 그 달 판매가 있으면 순위에 포함된다', async () => {
+    const sale = (month, quantity) => ({
+      year: 2026,
+      month,
+      status: 'classified',
+      quantity,
+      category: '피자',
+      groupName: '고구마',
+    });
+    const other = month => ({ ...sale(month, 10), groupName: '불고기' });
+    for (const discontinuedAt of ['2026-12-01', undefined]) {
+      getAll.mockImplementation(async store => {
+        if (store === 'sales_rows') return [sale(11, 7114), other(11), sale(12, 3), other(12)];
+        if (store === 'menu_master')
+          return [
+            {
+              menuCode: 'P-PR-001-L',
+              menuName: '고구마 피자',
+              status: 'discontinued',
+              discontinuedAt,
+            },
+            { menuCode: 'P-OR-001-L', menuName: '불고기' },
+          ];
+        return [];
+      });
+      const nov = await getTopMenus(5, '피자', true, 'desc', { year: 2026, month: 11 });
+      expect(nov[0]).toEqual({ rank: 1, name: '고구마', quantity: 7114, discontinued: true });
+      const dec = await getTopMenus(5, '피자', true, 'asc', { year: 2026, month: 12 });
+      expect(dec[0]).toEqual({ rank: 1, name: '고구마', quantity: 3, discontinued: true });
+    }
   });
 });

@@ -40,12 +40,13 @@ export function useLocalStorage(key, initialValue, normalize = identity) {
   // 실행이 복원 전 initialValue를 저장소에 써 버려, 같은 키를 같은 커밋에 마운트한 다른
   // 훅(홈의 경보 위젯·헬스체크·인사말)이 그 낡은 값을 복원하는 문제가 있었다.
   const syncedRef = useRef(initialValue);
+  const restoringRef = useRef(false);
 
   useEffect(() => {
     normalizeRef.current = normalize;
   }, [normalize]);
 
-  // 마운트 후 1회 복원 (클라이언트 전용)
+  // 마운트 후·key 변경 시 복원 (클라이언트 전용)
   useEffect(() => {
     let restored = initialRef.current;
     try {
@@ -63,13 +64,18 @@ export function useLocalStorage(key, initialValue, normalize = identity) {
       }
     } catch {}
     syncedRef.current = restored;
+    restoringRef.current = true;
     setValue(restored);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [key]);
 
   // 복원이 끝난 뒤, 저장소와 다른 값으로 바뀌었을 때만 저장
   useEffect(() => {
+    if (restoringRef.current) {
+      restoringRef.current = false;
+      return;
+    }
     if (!hydrated || Object.is(value, syncedRef.current)) return;
     try {
       localStorage.setItem(

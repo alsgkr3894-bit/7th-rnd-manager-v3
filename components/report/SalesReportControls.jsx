@@ -241,6 +241,8 @@ export default function SalesReportControls({
             { value: '사이드', label: '사이드' },
             { value: '세트박스', label: '세트박스' },
             { value: '음료', label: '음료' },
+            { value: '하프앤하프', label: '하프앤하프' },
+            { value: '추가토핑', label: '추가토핑' },
             { value: '기타', label: '기타' },
           ].map(o => (
             <option key={o.value} value={o.value}>

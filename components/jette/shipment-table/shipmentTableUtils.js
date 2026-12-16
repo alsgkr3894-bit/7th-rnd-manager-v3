@@ -59,6 +59,10 @@ export function getShipmentRowValues(row) {
     safeRow.priceWithTax == null || safeRow.priceWithTax === ''
       ? null
       : Number(safeRow.priceWithTax);
+  const actualUnitPrice =
+    safeRow.actualUnitPrice == null || safeRow.actualUnitPrice === ''
+      ? null
+      : Number(safeRow.actualUnitPrice);
 
   return {
     productCode: asDisplayText(safeRow.productCode, '-'),
@@ -68,6 +72,7 @@ export function getShipmentRowValues(row) {
     taxType: asDisplayText(safeRow.taxType, '-'),
     totalQuantity: asFiniteNumber(safeRow.totalQuantity, 0),
     priceWithTax: Number.isFinite(priceNumber) ? priceNumber : null,
+    actualUnitPrice: Number.isFinite(actualUnitPrice) ? actualUnitPrice : null,
     totalAmount: asFiniteNumber(safeRow.totalAmount, 0),
     productType: safeRow.productType,
     isManaged: Boolean(safeRow.isManaged),

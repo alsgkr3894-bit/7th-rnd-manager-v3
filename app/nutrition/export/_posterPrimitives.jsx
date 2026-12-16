@@ -2,7 +2,7 @@
  * app/nutrition/export/_posterPrimitives.jsx — 포스터 표 공용 셀·제목·빈 행과 열 정의
  */
 import { asDisplayText } from '@/lib/ui/prop-guards';
-import { nutritionValue } from '@/lib/nutrition/label/poster';
+import { posterCellValue } from '@/lib/nutrition/label/poster';
 
 // weight 열은 한판 총중량이 아니라 환산 기준량(150g)이라 "기준중량"으로 표기한다.
 export const PIZZA_150_GROUPS = [
@@ -37,7 +37,7 @@ export const SIMPLE_COLS = [
 export const BEVERAGE_COLS = [{ label: '총량(ml)', key: 'weight' }, ...SIMPLE_COLS.slice(1)];
 
 export function CellText({ children }) {
-  return <>{nutritionValue(children)}</>;
+  return <>{posterCellValue(children)}</>;
 }
 
 export function SectionTitle({ children }) {

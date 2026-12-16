@@ -29,6 +29,17 @@ export function IngredientCostFields({ form, errors, isJetteLinked, onSet }) {
       ) : (
         <IngredientManualCostFields form={form} errors={errors} onSet={onSet} />
       )}
+      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+        <input
+          type="checkbox"
+          checked={form.freeProvided === true}
+          onChange={e => onSet('freeProvided', e.target.checked)}
+        />
+        기본제공(무상)
+        <span style={{ fontSize: 11, color: 'var(--text-3)' }}>
+          — 단가 0원이 정상인 식자재. 체크하면 0원·빈 단가도 계산 불가가 아니라 원가 0원입니다.
+        </span>
+      </label>
       <IngredientScopeNoteFields form={form} isJetteLinked={isJetteLinked} onSet={onSet} />
     </>
   );

@@ -2,6 +2,7 @@
 import { formatNumber, formatRelative } from '@/lib/format';
 import { ConfirmDeleteButton } from './_ConfirmDeleteButton';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
+import { isRawCompleteShipmentFile, shipmentFileRowCounts } from '@/lib/shipment/target-match';
 
 export function ShipmentHistory({ files, selectedYM, canEdit = false, onSelectYM, onDelete }) {
   const safeFiles = asObjectArray(files);
@@ -43,7 +44,7 @@ export function ShipmentHistory({ files, selectedYM, canEdit = false, onSelectYM
             <tr>
               <th style={{ width: 110 }}>적용 년월</th>
               <th>파일명 / 업로드 시각</th>
-              <th style={{ width: 120, textAlign: 'right' }}>대상 행 수</th>
+              <th style={{ width: 120, textAlign: 'right' }}>대상 행 수(업로드 당시)</th>
               <th style={{ width: 130, textAlign: 'right' }}>원본 행 수</th>
               <th style={{ width: 140 }}></th>
             </tr>
@@ -57,10 +58,8 @@ export function ShipmentHistory({ files, selectedYM, canEdit = false, onSelectYM
               const monthLabel = month == null ? '--' : String(month).padStart(2, '0');
               const fileName = asDisplayText(f.fileName, '(이름 없음)');
               const uploadedAt = asDisplayText(f.uploadedAt);
-              const totalRows = Number.isFinite(Number(f.totalRows)) ? Number(f.totalRows) : 0;
-              const sourceTotalRows = Number.isFinite(Number(f.sourceTotalRows))
-                ? Number(f.sourceTotalRows)
-                : null;
+              const rowCounts = shipmentFileRowCounts(f);
+              const rawComplete = isRawCompleteShipmentFile(f);
               const canSelect = handleSelectYM && year != null && month != null;
               const canDelete = canEdit && handleDelete && fileId != null;
               const isSelected =
@@ -99,11 +98,16 @@ export function ShipmentHistory({ files, selectedYM, canEdit = false, onSelectYM
                     </div>
                   </td>
                   <td className="num right" style={{ fontWeight: 700 }}>
-                    {formatNumber(totalRows)}
+                    {rowCounts.targetAtUpload != null
+                      ? formatNumber(rowCounts.targetAtUpload)
+                      : '-'}
                     <span className="unit">건</span>
                   </td>
                   <td className="num right" style={{ color: 'var(--text-3)', fontSize: 12 }}>
-                    {sourceTotalRows != null ? `(${formatNumber(sourceTotalRows)}건)` : '-'}
+                    {rowCounts.source != null ? `(${formatNumber(rowCounts.source)}건)` : '-'}
+                    <div style={{ fontSize: 11, marginTop: 2 }}>
+                      {rawComplete ? '원본 전체 보관' : '대상만 보관'}
+                    </div>
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     {canDelete && <ConfirmDeleteButton onDelete={() => handleDelete(fileId)} />}

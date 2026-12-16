@@ -57,9 +57,12 @@ describe('법인카드 내역서 엑셀 양식', () => {
     expect(parsed.entries[0]).toMatchObject({
       usedAt: '2025-05-03',
       yearMonth: '2025-05',
-      amount: 0,
+      amount: null,
     });
     expect(parsed.warnings).toEqual(['2행: 사용처가 비어 있습니다.', '2행: 금액이 비어 있습니다.']);
+    expect(parsed.errors).toEqual([
+      { rowNumber: 2, field: '금액', raw: '', reason: '금액이 비어 있습니다' },
+    ]);
   });
 
   test('법인체크카드 지출경비내역서 출력 양식을 다시 업로드해도 상세 행만 읽는다', () => {

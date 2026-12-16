@@ -100,7 +100,7 @@ describe('jette dashboard guards', () => {
     expect(result.shipment).toEqual({
       year: 2026,
       month: 5,
-      rowCount: 2,
+      rowCount: 1,
       managedCount: 1,
       totalAmount: 1700,
       typeCounts: { exclusive: 1, generic: 3 },

@@ -4,6 +4,7 @@ import { formatNumber } from '@/lib/format';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Sparkline } from '@/components/charts/Sparkline';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
+import { DiscontinuedBadge } from '@/components/sales/DiscontinuedBadge';
 
 // 정식 위치는 @/components/ui/EmptyState — 기존 import 경로 호환을 위해 재export
 export { EmptyState };
@@ -73,7 +74,10 @@ export function RankCard({ title, sub, items, emptyTitle, accent, router }) {
                 style={rowButtonStyle}
               >
                 <div className={`rank-num num ${accent}`}>{rank}</div>
-                <div className="rank-name">{name}</div>
+                <div className="rank-name">
+                  {name}
+                  {r.discontinued === true && <DiscontinuedBadge />}
+                </div>
                 {spark.some(v => Number(v) > 0) && (
                   <div className="rank-mini">
                     <Sparkline

@@ -10,7 +10,10 @@ export function RecipePrintView({ sections = [], hideOverview = false }) {
   const menus = sections.flatMap(section => section.menus);
   const completed = menus.filter(menu => menu.componentCount > 0);
   const componentCount = menus.reduce((sum, menu) => sum + menu.componentCount, 0);
-  const totalCost = menus.reduce((sum, menu) => sum + (menu.totalCost || 0), 0);
+  const totalCost = menus.reduce(
+    (sum, menu) => (sum == null || menu.totalCost === null ? null : sum + (menu.totalCost || 0)),
+    0
+  );
 
   return (
     <>
@@ -46,7 +49,7 @@ export function RecipePrintView({ sections = [], hideOverview = false }) {
           <div className="paper-stat">
             <div className="paper-stat-label">레시피 원가 합계</div>
             <div className="paper-stat-val num">
-              {totalCost > 0 ? formatNumber(totalCost) : '—'}
+              {totalCost == null ? '계산 불가' : totalCost > 0 ? formatNumber(totalCost) : '—'}
               <span className="unit">{totalCost > 0 ? '원' : ''}</span>
             </div>
             <div className="paper-stat-foot">사이즈 합산</div>

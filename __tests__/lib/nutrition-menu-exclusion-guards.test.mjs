@@ -36,8 +36,10 @@ describe('extractExcludedMenuSets guards', () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
     const page = readFileSync(resolve('lib/nutrition/label/result-data.js'), 'utf8');
-    expect(page).toContain('buildDiscontinuedBaseCodeSet(masters)');
-    expect(page).toContain('m => !isNutritionMenuDiscontinued(m.menuCode, discontinuedBaseCodes)');
+    const shared = readFileSync(resolve('lib/nutrition/label/set-half-candidates.js'), 'utf8');
+    expect(shared).toContain('buildDiscontinuedBaseCodeSet(masters)');
+    expect(shared).toContain('!isNutritionMenuDiscontinued(m.menuCode, discontinuedBaseCodes)');
+    expect(page).toContain('dropDiscontinuedNutritionMenus(menuRefs, masters)');
     expect(page).toContain('sortNutritionLabelMenus(activeMenuRefs, masterByCode, menuOrder)');
   });
 

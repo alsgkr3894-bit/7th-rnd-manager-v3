@@ -200,9 +200,14 @@ describe('2. localStorage 포함 범위 확인', () => {
   });
 
   test('round-trip: 모든 영속 키를 저장한 뒤 collectLocalStorage → restoreLocalStorage하면 동일 값', () => {
+    // 플랫폼 수수료 설정은 복원 때 값 검사를 하므로 올바른 JSON 값을 쓴다
+    const valueOf = key =>
+      key === 'v3:cost-platforms'
+        ? JSON.stringify([{ id: 'default', name: '기본', fees: [] }])
+        : `value:${key}`;
     const original = {};
     for (const key of PERSISTENT_LS_KEYS) {
-      original[key] = `value:${key}`;
+      original[key] = valueOf(key);
     }
     const storeA = installMapStorage(original);
 
@@ -210,7 +215,7 @@ describe('2. localStorage 포함 범위 확인', () => {
     // PERSISTENT_LS_KEYS에서 동적 계정 키(rnd_active_account_id:*)는 제외하고 개수 검증
     const staticKeys = PERSISTENT_LS_KEYS.filter(k => !k.startsWith('rnd_active_account_id:'));
     for (const key of staticKeys) {
-      expect(collected[key]).toBe(`value:${key}`);
+      expect(collected[key]).toBe(valueOf(key));
     }
 
     // 빈 스토리지에 복원
@@ -218,7 +223,7 @@ describe('2. localStorage 포함 범위 확인', () => {
     const restoredCount = restoreLocalStorage(collected, PERSISTENT_LS_KEYS);
     expect(restoredCount).toBeGreaterThan(0);
     for (const key of staticKeys) {
-      expect(storeB[key]).toBe(`value:${key}`);
+      expect(storeB[key]).toBe(valueOf(key));
     }
   });
 

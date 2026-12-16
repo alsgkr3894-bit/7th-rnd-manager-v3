@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   EDGE_TYPES,
-  edgeTotalCost,
+  edgeCostResult,
   edgeCodeOf,
   defaultExpandInMargin,
   defaultMarginSuffix,
@@ -146,7 +146,7 @@ export function EdgeEditModal({ initial, onSave, onClose }) {
     }
   }
 
-  const total = edgeTotalCost({ components: comps });
+  const total = edgeCostResult({ components: comps }).cost;
 
   return (
     <ModalFrame

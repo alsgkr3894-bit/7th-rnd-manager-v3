@@ -6,7 +6,11 @@ import { usePagination } from '@/hooks/usePagination';
 import { NutritionResultRow } from './NutritionResultRow';
 import { ResultsToolbar } from './ResultsToolbar';
 import { NUTRITION_FIELDS, calcAllResults } from '@/lib/nutrition/values/store';
-import { buildSetPreviewRows } from '@/lib/nutrition/values/set-calc';
+import {
+  buildSetPreviewRows,
+  formatMissingNutrition,
+  MISSING_NUTRITION_LABEL,
+} from '@/lib/nutrition/values/set-calc';
 import { isMissingNutritionResult as isMissingResult } from '@/lib/nutrition/values/calc';
 import { downloadCsv } from '@/lib/download';
 import { isPersonalPizzaMenu, resolveNutritionGroup } from '@/lib/nutrition/menu-group';
@@ -92,7 +96,9 @@ export function TabResults({ menus, rawMap, edgeMap, menuMasters, setComps, menu
       ).map((r, index) => ({
         menuCode: `__set__${r.setName}__${r.side}__${index}`,
         menuName: `${r.setName} (${r.side}세트)`,
-        crustType: '세트',
+        crustType: r.missing.length
+          ? `세트 — ${MISSING_NUTRITION_LABEL} (누락: ${formatMissingNutrition(r.missing)})`
+          : '세트',
         groupLabel: SET_GROUP_LABEL,
         isDerived: false,
         weight: formatRangeCell(r.minWeight, r.maxWeight),

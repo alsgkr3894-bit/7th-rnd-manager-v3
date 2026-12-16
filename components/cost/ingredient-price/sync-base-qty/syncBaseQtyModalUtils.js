@@ -6,6 +6,18 @@ export function priceFileLabel(file) {
 }
 
 export function syncSummaryItems(plan) {
+  const extra = [
+    plan?.conflicts?.length > 0 && {
+      key: 'conflicts',
+      label: `${plan.conflicts.length} 값 충돌`,
+      tone: 'warn',
+    },
+    plan?.protectedCount > 0 && {
+      key: 'protected',
+      label: `${plan.protectedCount} 개 단위 보호`,
+      tone: 'muted',
+    },
+  ].filter(Boolean);
   return [
     {
       key: 'changes',
@@ -27,6 +39,7 @@ export function syncSummaryItems(plan) {
       label: `${plan?.unsupported || 0} 단위 미확정`,
       tone: 'warn',
     },
+    ...extra,
   ];
 }
 

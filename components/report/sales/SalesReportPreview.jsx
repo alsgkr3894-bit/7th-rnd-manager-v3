@@ -1,6 +1,6 @@
 'use client';
 import SalesKpiCards from '@/components/report/SalesKpiCards';
-import { periodCompareLabel } from '@/lib/report/period';
+import { periodCompareLabel, safeQuantity } from '@/lib/report/period';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 import { SalesCategoryShareSection } from './SalesCategoryShareSection';
 import { SalesCompareTableSection } from './SalesCompareTableSection';
@@ -8,9 +8,11 @@ import { SalesExcludedListSection } from './SalesExcludedListSection';
 import { SalesPizzaMoverSection } from './SalesPizzaMoverSection';
 import { SalesRankTableSection } from './SalesRankTableSection';
 import { SalesDiscontinuedBulkFix } from './SalesDiscontinuedBulkFix';
+import { SalesSoldAfterDiscontinuedWarning } from './SalesSoldAfterDiscontinuedWarning';
 import { PARENT_COMPANY } from '@/lib/companies';
 import { useActiveBrandName } from '@/hooks/useActiveBrandName';
 import { reportTitleWithBrand } from '@/lib/report/report-title';
+import { revenueMissingNote } from '@/lib/report/sales-export';
 
 function scopeLabel(scope) {
   return scope === 'all' ? '전체 메뉴' : asDisplayText(scope, '전체 메뉴');
@@ -28,10 +30,12 @@ export default function SalesReportPreview({
   kpi,
   catShares,
   groupRanking,
+  componentUsage,
   totalShare,
   compareData,
   excludedList,
   warningNote,
+  soldAfterDiscontinued,
   canEdit = false,
   onMarkIrregular,
   onUnmarkIrregular,
@@ -52,6 +56,9 @@ export default function SalesReportPreview({
   const safeWarningNote = asDisplayText(warningNote);
   const compareLabel = periodCompareLabel(periodMode);
   const unitLabel = periodMode === 'quarter' ? '분기' : periodMode === 'year' ? '년도' : '월';
+  const currentRevenueNote = revenueMissingNote(kpi?.revenueMissingMonths);
+  const prevRevenueNote = revenueMissingNote(kpi?.prevRevenueMissingMonths);
+  const showRevenueColumns = !!safeOpts.revenue && !currentRevenueNote;
 
   return (
     <>
@@ -72,7 +79,18 @@ export default function SalesReportPreview({
           </span>
         </div>
         {safeWarningNote && <div className="paper-meta">주의: {safeWarningNote}</div>}
+        {safeOpts.revenue && (currentRevenueNote || prevRevenueNote) && (
+          <div className="paper-meta">
+            주의:{' '}
+            {currentRevenueNote
+              ? `이 기간 ${currentRevenueNote}`
+              : `${compareLabel} ${prevRevenueNote}`}{' '}
+            — 매출액{currentRevenueNote ? '' : ' 증감'}을 숫자로 표시하지 않습니다.
+          </div>
+        )}
       </div>
+
+      <SalesSoldAfterDiscontinuedWarning items={soldAfterDiscontinued} />
 
       {safeOpts.summary && (
         <SalesKpiCards
@@ -88,7 +106,7 @@ export default function SalesReportPreview({
         <SalesCategoryShareSection
           catShares={safeCatShares}
           totalShare={totalShare}
-          showRevenue={!!safeOpts.revenue}
+          showRevenue={showRevenueColumns}
         />
       )}
 
@@ -110,11 +128,11 @@ export default function SalesReportPreview({
 
       {safeOpts.rankTable && viewMode === 'rank' && (
         <SalesRankTableSection
-          opts={safeOpts}
+          opts={showRevenueColumns ? safeOpts : { ...safeOpts, revenue: false }}
           periodLabel={periodLabel}
           catShares={safeCatShares}
           groupRanking={safeGroupRanking}
-          showRevenue={!!safeOpts.revenue}
+          showRevenue={showRevenueColumns}
           compareLabel={compareLabel}
           canEdit={canEdit}
           onMarkIrregular={onMarkIrregular}
@@ -122,6 +140,19 @@ export default function SalesReportPreview({
           onUndiscontinue={onUndiscontinue}
           onToggleUnregistered={onToggleUnregistered}
         />
+      )}
+
+      {safeOpts.rankTable && viewMode === 'rank' && asObjectArray(componentUsage).length > 0 && (
+        <div className="paper-meta">
+          구성품 사용량(판매량 미포함):{' '}
+          {asObjectArray(componentUsage)
+            .map(
+              item =>
+                `${asDisplayText(item.name)} ${safeQuantity(item.quantity).toLocaleString()}개`
+            )
+            .join(', ')}{' '}
+          — 콤보 메뉴(○○+콘코울슬로)에 들어간 수량
+        </div>
       )}
 
       {safeOpts.rankTable && viewMode === 'compare' && (

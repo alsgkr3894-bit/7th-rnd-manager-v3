@@ -6,7 +6,7 @@ export function exportAllSummaryCsv(rows) {
   const body = rows.map(row => [
     row.menuName,
     row.rawCategory || row.category,
-    row.cost != null ? row.cost : '',
+    row.cost != null ? row.cost : row.costIssue ? '계산 불가' : '',
     row.sellingPrice != null ? row.sellingPrice : '',
     row.costRate != null ? row.costRate.toFixed(1) + '%' : '',
   ]);

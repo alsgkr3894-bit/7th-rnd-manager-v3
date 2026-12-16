@@ -43,6 +43,7 @@ export const ManageRow = memo(function ManageRow({
     photo,
     photoCount,
     priceWithTax,
+    freeProvided,
     isPieceUnit,
     unitPrice,
     pieceWeightGrams,
@@ -129,6 +130,7 @@ export const ManageRow = memo(function ManageRow({
         perGramPrice={perGramPrice}
         pinnedPrice={pinnedPrice}
         pinnedPriceDate={pinnedPriceDate}
+        freeProvided={freeProvided}
       />
       <ManageRowCategoryCell category={category} />
       <ManageRowTagsCell tags={tags} />

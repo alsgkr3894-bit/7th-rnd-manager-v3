@@ -75,7 +75,7 @@ export function SetCompositionModal({
                   style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                 >
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{side}세트</div>
-                  {preview?.minKcal != null && (
+                  {(preview?.minKcal != null || preview?.missing?.length > 0) && (
                     <span style={{ fontSize: 11, color: 'var(--text-3)' }}>
                       {formatKcalRange(preview)}
                     </span>

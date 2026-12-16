@@ -18,6 +18,7 @@ const { buildCostReportData } = await import('@/lib/report/build-cost-report');
 const { buildCostChange, buildPriceLookupsByFile, listCostChangeBaselines } =
   await import('@/lib/report/cost-change');
 const { exportCostXlsx } = await import('@/lib/report/export-cost-xlsx');
+const { PAST_COST_SIMULATION_LABEL } = await import('@/lib/report/cost-comparison');
 
 const CAT_KEYS = ['피자', '사이드'];
 const CAT_META = {
@@ -65,6 +66,8 @@ const detailMaps = {
   ]),
 };
 // 최신순. 11/30은 최신과 단가가 같고, 11/20에 치즈가 달랐다. '새 재료'는 12/01에 처음 들어왔다.
+// 상자는 세 파일 모두 12,000원(수동 단가와 같은 값) — 과거 원가에는 그날 제때 단가만 쓰므로
+// 수동 단가만 있는 경우는 아래 따로 확인한다.
 const priceFiles = [
   { id: 3, updateDate: '2026-12-01' },
   { id: 2, updateDate: '2026-11-30' },
@@ -75,7 +78,18 @@ const priceRows = [
   { fileId: 3, productCode: 'NEW', priceWithTax: 1000 },
   { fileId: 2, productCode: 'CHZ', priceWithTax: 20000 },
   { fileId: 1, productCode: 'CHZ', priceWithTax: 12345 },
+  { fileId: 3, productCode: 'BOX', priceWithTax: 12000 },
+  { fileId: 2, productCode: 'BOX', priceWithTax: 12000 },
+  { fileId: 1, productCode: 'BOX', priceWithTax: 12000 },
 ];
+const NEW_BASE = {
+  key: 'NEW',
+  productCode: 'NEW',
+  name: '새 재료',
+  side: 'base',
+  date: '2026-11-20',
+  reason: 'file',
+};
 
 function setup(baseFileId) {
   const lookups = buildPriceLookupsByFile(priceRows);
@@ -112,7 +126,7 @@ describe('원가 변동 비교', () => {
   test('기준일 원가와 현재 원가의 차이를 낸다', () => {
     const { change, current } = setup();
     expect(change).toMatchObject({ baseDate: '2026-11-20', latestDate: '2026-12-01' });
-    // 치즈 100g: 12.345원 → 20원(단가는 반올림하지 않는다), 상자 1개 120원(수동 단가는 양쪽 같음)
+    // 치즈 100g: 12.345원 → 20원(단가는 반올림하지 않는다), 상자 1개 120원(제때 단가 양쪽 같음)
     expect(change.menus).toHaveLength(1);
     expect(change.menus[0]).toMatchObject({
       catId: 'pizza',
@@ -127,24 +141,31 @@ describe('원가 변동 비교', () => {
     expect(change.menus[0].afterRate).toBeCloseTo(10.6, 5);
   });
 
-  test('기준일에 단가가 없던 식자재는 변동이 없는 것으로 맞춘다', () => {
+  test('기준일에 단가가 없던 식자재를 쓰는 메뉴는 다른 단가로 대신하지 않고 비교 불가로 낸다', () => {
     const { change } = setup();
-    expect(change.alignedIngredients).toEqual(['새 재료']);
-    // 새 재료만 쓰는 사이드는 오르지도 내리지도 않은 것으로 본다
+    expect(change.missingIngredients).toEqual([NEW_BASE]);
     expect(change.menus.some(menu => menu.catId === 'side')).toBe(false);
+    expect(change.notComparable).toEqual([
+      expect.objectContaining({
+        catId: 'side',
+        code: 'S-001',
+        afterCost: 100,
+        missing: [NEW_BASE],
+      }),
+    ]);
     expect(change.unpriced).toBe(0);
   });
 
-  test('단가가 새로 생긴 재료가 섞인 메뉴는 나머지 재료의 변동만 센다', () => {
+  test('단가가 새로 생긴 재료가 섞인 메뉴도 비교 불가다 — 나머지 재료 변동만 세지 않는다', () => {
     const components = detailMaps.pizza.get(PIZZA.menuCode).components;
     components.push({ productCode: 'NEW', ingredientName: '새 재료', quantity: 10 });
     try {
-      // 새 재료 10g×10원 = 100원이 양쪽에 똑같이 들어간다
-      expect(setup().change.menus[0]).toMatchObject({
-        beforeCost: 1455,
-        afterCost: 2220,
-        delta: 765,
-      });
+      const { change } = setup();
+      expect(change.menus).toEqual([]);
+      expect(change.notComparable.map(menu => [menu.code, menu.afterCost])).toEqual([
+        ['P-OR-001-L', 2220],
+        ['S-001', 100],
+      ]);
     } finally {
       components.pop();
     }
@@ -156,7 +177,7 @@ describe('원가 변동 비교', () => {
     ]);
   });
 
-  test('그날 단가 파일에 없어 수동 단가를 쓴 쪽을 표시한다', () => {
+  test('그날 단가 파일에 없어 지금의 수동 단가만 있는 쪽은 단가 변동이 아니라 비교 불가다', () => {
     const items = [{ ...ingredients[0], priceOverride: 15000 }, ...ingredients.slice(1)];
     const lookups = buildPriceLookupsByFile(
       priceRows.filter(row => !(row.fileId === 1 && row.productCode === 'CHZ'))
@@ -173,16 +194,41 @@ describe('원가 변동 비교', () => {
       priceFiles: [priceFiles[0], priceFiles[1], priceFiles[2]],
       lookups: new Map([...lookups, [1, new Map()]]),
       baseFileId: 1,
-      current: {},
       catKeys: CAT_KEYS,
       catMeta: CAT_META,
     });
-    expect(change.ingredients[0]).toMatchObject({
-      beforePrice: 15000,
-      afterPrice: 20000,
-      beforeManual: true,
-      afterManual: false,
+    expect(change.ingredients).toEqual([]);
+    expect(change.menus).toEqual([]);
+    // 이 경우 11/20 파일 행을 통째로 비웠으므로 상자도 그날 단가가 없다
+    expect(change.notComparable.map(menu => menu.missing.map(item => item.name))).toEqual([
+      ['치즈', '상자'],
+    ]);
+  });
+
+  test('고정 단가 식자재는 날짜별 기록이 없어 그 메뉴는 변동이 아니라 비교 불가다', () => {
+    const items = [{ ...ingredients[0], pinnedPrice: 18000 }, ...ingredients.slice(1)];
+    const lookups = buildPriceLookupsByFile(priceRows);
+    const ctx = {
+      detailMaps,
+      edges: [],
+      recipeGroups: [],
+      upm: buildUnitPriceMap(items, lookups.get(3)),
+    };
+    const change = buildCostChange({
+      prices: [PIZZA],
+      ctx,
+      ingredients: items,
+      priceFiles,
+      lookups,
+      baseFileId: 1,
+      catKeys: CAT_KEYS,
+      catMeta: CAT_META,
     });
+    expect(change.menus).toEqual([]);
+    expect(change.ingredients).toEqual([]);
+    expect(change.notComparable.map(menu => [menu.code, menu.missing[0].reason])).toEqual([
+      ['P-OR-001-L', 'pinned'],
+    ]);
   });
 
   test('단가가 같은 날을 기준으로 고르면 변동이 없다', () => {
@@ -218,7 +264,7 @@ describe('원가 변동 비교', () => {
     expect(withChange.SheetNames.slice(3)).toEqual(['원가 변동', '단가 변동 식자재']);
     const rows = name => XLSX.utils.sheet_to_json(withChange.Sheets[name], { header: 1 });
     expect(rows('원가 변동')[0].slice(4, 6)).toEqual([
-      '원가(원) 2026-11-20',
+      `${PAST_COST_SIMULATION_LABEL}(원) 2026-11-20`,
       '원가(원) 2026-12-01',
     ]);
     expect(rows('원가 변동')[1].slice(0, 8)).toEqual([
@@ -231,6 +277,21 @@ describe('원가 변동 비교', () => {
       765,
       56.5,
     ]);
+    expect(rows('원가 변동')[0][10]).toBe('비고');
+    expect(rows('원가 변동')[2]).toEqual([
+      '사이드',
+      'S-001',
+      '시험 사이드',
+      '단일',
+      '',
+      100,
+      '',
+      '',
+      '',
+      '',
+      '비교 불가 — 기준일 2026-11-20 단가 없음: 새 재료(NEW, 그날 단가 파일에 없음)',
+    ]);
+    expect(rows('원가 변동')[3][10]).toContain('실제 과거 원가가 아니라');
     expect(rows('단가 변동 식자재')[1].slice(0, 5)).toEqual(['치즈', 12345, 20000, 7655, 62]);
   });
 

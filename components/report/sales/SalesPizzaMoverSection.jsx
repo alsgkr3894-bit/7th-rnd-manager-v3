@@ -14,9 +14,10 @@ export function SalesPizzaMoverSection({ catShares, groupRanking, periodMode }) 
   );
   if (all.length === 0) return null;
 
-  // 단종·비정규 메뉴는 상승·하락·베스트·워스트 집계에서 제외한다
-  // (순위표 자체에는 배지와 함께 그대로 나온다).
-  const eligible = all.filter(item => !item.discontinued);
+  // 비정규 메뉴는 상승·하락·베스트·워스트에서 빼고, 메뉴마스터 단종 메뉴는 이 기간에 실제로
+  // 팔렸으면 베스트·워스트에 단종 배지와 함께 넣는다(상승·하락에서는 뺀다).
+  const ranked = all.filter(item => !item.irregular);
+  const eligible = ranked.filter(item => !item.discontinued);
   const excludedCount = all.length - eligible.length;
 
   const pizzaColor =
@@ -35,9 +36,9 @@ export function SalesPizzaMoverSection({ catShares, groupRanking, periodMode }) 
     .slice(0, 5);
   const maxAbs = Math.max(...pizzaItems.map(item => Math.abs(item.delta)), 1);
 
-  const count = Math.min(5, Math.floor(eligible.length / 2));
-  const best = eligible.slice(0, count);
-  const worst = eligible.slice(-count).reverse();
+  const count = Math.min(5, Math.floor(ranked.length / 2));
+  const best = ranked.slice(0, count);
+  const worst = ranked.slice(-count).reverse();
   const bestMax = safeQuantity(best[0]?.quantity) || 1;
 
   return (
@@ -47,8 +48,9 @@ export function SalesPizzaMoverSection({ catShares, groupRanking, periodMode }) 
         피자 {compareLabel} 대비 상승 / 하락 TOP 5
       </div>
       <div style={{ fontSize: 11, color: 'var(--text-4)', marginTop: 2 }}>
-        단종·비정규 메뉴는 상승·하락·베스트·워스트 집계에서 제외됩니다
-        {excludedCount > 0 ? ` (단종 ${excludedCount}개 제외)` : ''}
+        단종·비정규 메뉴는 상승·하락 집계에서 제외되고, 베스트·워스트에는 단종 메뉴도 판매 실적대로
+        나옵니다(단종 배지)
+        {excludedCount > 0 ? ` (상승·하락 단종 ${excludedCount}개 제외)` : ''}
       </div>
 
       {pizzaItems.length > 0 ? (

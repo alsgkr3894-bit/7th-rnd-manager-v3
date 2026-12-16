@@ -48,8 +48,19 @@ export function commonComponentsOf(menu) {
 }
 
 export function sectionCost(components) {
-  return components.reduce((sum, component) => sum + (component.totalCost || 0), 0);
+  return components.reduce(
+    (sum, component) =>
+      sum == null || component.totalCost === null ? null : sum + (component.totalCost || 0),
+    0
+  );
 }
+
+// 계산 불가(null)로 남긴 금액은 '—'(없음)과 구분해 보여 준다.
+const UNCOMPUTABLE_TEXT = '계산 불가';
+const isUncomputable = (valuesBySize, size) =>
+  !!valuesBySize &&
+  Object.prototype.hasOwnProperty.call(valuesBySize, size) &&
+  valuesBySize[size] === null;
 
 /**
  * 규격이 둘 이상(L/R)인 메뉴의 금액은 규격별로 나란히 보여 준다("L 6,511원 / R 4,916원").
@@ -59,10 +70,18 @@ export function sectionCost(components) {
 export function formatSizeMoney(valuesBySize, sizes, fallbackTotal = 0) {
   const labels = Array.isArray(sizes) && sizes.length ? sizes : ['단일'];
   if (labels.length <= 1) {
+    if (isUncomputable(valuesBySize, labels[0])) return UNCOMPUTABLE_TEXT;
     const only = valuesBySize?.[labels[0]];
+    if (only == null && fallbackTotal === null) return UNCOMPUTABLE_TEXT;
     return money(only != null ? Math.round(only) : fallbackTotal);
   }
-  return labels.map(size => `${size} ${money(Math.round(valuesBySize?.[size] || 0))}`).join(' / ');
+  return labels
+    .map(size =>
+      isUncomputable(valuesBySize, size)
+        ? `${size} ${UNCOMPUTABLE_TEXT}`
+        : `${size} ${money(Math.round(valuesBySize?.[size] || 0))}`
+    )
+    .join(' / ');
 }
 
 /** 구성품 목록의 규격별 소계 합 */
@@ -70,7 +89,8 @@ export function sectionSizeCosts(components) {
   const totals = {};
   for (const component of components) {
     for (const [size, value] of Object.entries(component.sizeSubtotals || {})) {
-      totals[size] = (totals[size] || 0) + (Number(value) || 0);
+      const prev = Object.prototype.hasOwnProperty.call(totals, size) ? totals[size] : 0;
+      totals[size] = prev == null || value === null ? null : prev + (Number(value) || 0);
     }
   }
   return totals;

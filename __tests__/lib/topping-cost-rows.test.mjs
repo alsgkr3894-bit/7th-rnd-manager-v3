@@ -50,11 +50,12 @@ describe('buildToppingCostRows', () => {
     expect(cheese.multiComponent).toBe(false);
   });
 
-  test('레시피가 없는 토핑은 원가 0·원가율 null', () => {
+  // 레시피가 없으면 원가는 0원이 아니라 없음(null)이다 — 전엔 0원으로 냈다.
+  test('레시피가 없는 토핑은 원가 null·원가율 null', () => {
     const rows = buildToppingCostRows({ menus, recipeMap, unitPriceMap });
     const empty = rows.find(r => r.menuCode === 'T-ETC-001');
 
-    expect(empty.cost).toBe(0);
+    expect(empty.cost).toBeNull();
     expect(empty.costRate).toBeNull();
     expect(empty.component).toBeNull();
   });

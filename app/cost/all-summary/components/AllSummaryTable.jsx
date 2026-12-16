@@ -72,6 +72,13 @@ function AllSummaryTableRow({ row, warnPct, critPct }) {
       <td style={{ textAlign: 'right', color: 'var(--text-2)' }}>
         {row.cost != null ? (
           `${formatNumber(row.cost)}원`
+        ) : row.costIssue ? (
+          <span
+            title={`원가 계산 불가: ${row.costIssue}`}
+            style={{ color: 'var(--warn)', fontSize: 12, fontWeight: 700 }}
+          >
+            계산 불가
+          </span>
         ) : (
           <Link
             href={menuMasterHref(row.menuCode, 'recipe')}

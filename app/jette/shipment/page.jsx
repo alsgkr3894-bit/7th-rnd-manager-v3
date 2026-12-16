@@ -4,11 +4,13 @@ import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { UploadDropzone } from '@/components/ui/UploadDropzone';
 import { showToast } from '@/components/Toast';
+import { formatNumber } from '@/lib/format';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { useJetteShipment } from '@/lib/shipment/use-shipment';
 import { ShipmentSummary } from '@/components/jette/ShipmentSummary';
 import { ShipmentTable } from '@/components/jette/ShipmentTable';
 import { ShipmentHistory } from '@/components/jette/ShipmentHistory';
+import { ShipmentCoverageChips } from '@/components/jette/ShipmentCoverageChips';
 
 const NOW = new Date();
 const CURRENT_YEAR = NOW.getFullYear();
@@ -42,6 +44,7 @@ export default function Page() {
     setSelectedYM,
     managedProducts,
     aggRows,
+    monthInfo,
     handleFile,
     handleDelete,
     confirmElement,
@@ -63,12 +66,10 @@ export default function Page() {
     return result;
   }, [files]);
 
-  // 같은 월의 모든 파일 (배너 표시용 + 행수 합산)
+  // 같은 월의 모든 파일 (배너 표시용)
   const monthFiles = selectedYM
     ? files.filter(f => f.year === selectedYM.year && f.month === selectedYM.month)
     : [];
-  const totalRows = monthFiles.reduce((s, f) => s + (f.totalRows || 0), 0);
-  const sourceRows = monthFiles.reduce((s, f) => s + (f.sourceTotalRows || 0), 0);
 
   return (
     <main className="main">
@@ -144,8 +145,10 @@ export default function Page() {
                 <b>
                   {selectedYM.year}년 {selectedYM.month}월 출고량
                 </b>
-                {' · '}대상 {totalRows}건{sourceRows > 0 && ` (원본 ${sourceRows}건)`}
+                {monthInfo &&
+                  ` · 대상 ${formatNumber(monthInfo.targetRows)} / 원본 ${formatNumber(monthInfo.sourceRows)}건`}
                 {monthFiles.length > 1 && ` · ${monthFiles.length}개 파일 합산`}
+                <ShipmentCoverageChips coverage={monthInfo} />
               </div>
             </div>
           )}

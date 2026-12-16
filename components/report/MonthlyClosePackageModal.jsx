@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { showToast } from '@/components/Toast';
 import {
   PACKAGE_ITEMS,
   checkPeriodDataAvailability,
@@ -43,18 +44,31 @@ export function MonthlyClosePackageModal({ open, onClose }) {
 
   useEffect(() => {
     if (!open) {
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
+      navTimerRef.current = null;
       setDone(false);
       setAvailability(null);
       return;
     }
+    let cancelled = false;
     setLoadingAvailability(true);
     checkPeriodDataAvailability({ year: targetYear, month: targetMonth })
       .then(av => {
+        if (cancelled) return;
         setAvailability(av);
         setExistingLog(getCloseLog(targetYear, targetMonth));
       })
-      .finally(() => setLoadingAvailability(false));
+      .catch(err => {
+        if (cancelled) return;
+        showToast(`자료 확인 실패: ${err?.message || '알 수 없는 오류'}`, 'error');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingAvailability(false);
+      });
     setRecentLogs(getCloseLogs().slice(0, 5));
+    return () => {
+      cancelled = true;
+    };
   }, [open, targetYear, targetMonth]);
 
   const items = availability ? applyAvailability(PACKAGE_ITEMS, availability) : PACKAGE_ITEMS;

@@ -90,9 +90,19 @@ describe('고정 단가 — 과거 단가 파일 값으로 고정', () => {
     expect(priceRow.unitPrice).toBe(10);
   });
 
-  test('파일끼리 비교하는 계산은 고정 단가를 무시한다', () => {
-    for (const file of ['lib/cost/price-rise-service.js', 'lib/report/price-cost-impact.js']) {
-      expect(readFileSync(resolve(file), 'utf8')).toContain('ignorePinned: true');
+  test('단가 상승 알림의 직전 파일 시점은 과거 단가 규칙(고정 단가는 비교 불가)을 쓴다', () => {
+    const service = readFileSync(resolve('lib/cost/price-rise-service.js'), 'utf8');
+    expect(service).toContain('buildCostComparisonPrices({');
+    expect(service).not.toContain('ignorePinned');
+  });
+
+  test('가격 보고서 원가 영향·원가 보고서 원가 변동은 고정 단가 처리를 공통 규칙(cost-comparison)에 맡긴다', () => {
+    for (const file of [
+      'lib/report/cost-comparison.js',
+      'lib/report/price-cost-impact.js',
+      'lib/report/cost-change.js',
+    ]) {
+      expect(readFileSync(resolve(file), 'utf8')).not.toContain('ignorePinned');
     }
   });
 
@@ -115,11 +125,14 @@ describe('원가마진표 과거 기준 보기', () => {
   const data = readFileSync(resolve('app/cost/margin/useMarginData.js'), 'utf8');
   const page = readFileSync(resolve('app/cost/margin/page.jsx'), 'utf8');
 
-  test('고른 파일 단가로 계산하고 고정 단가는 쓰지 않으며, 파일이 없으면 오류로 알린다', () => {
+  // 2026-12-16 결정: 단가 없는 메뉴는 빼지 않고 계산 불가로 남긴다(lib/cost/margin/past-cost-rows.js, 행 단위 검증은
+  // owner-decisions-2026-12-16.test.mjs)
+  test('고른 파일의 제때 단가만으로 계산하고(고정 단가 제외), 파일이 없으면 오류로 알린다', () => {
     expect(data).toContain('export function useMarginData({ asOfFileId = null } = {})');
-    expect(data).toContain(
-      'buildUnitPriceMap(meta, priceRowMap, { ignorePinned: asOfFileId != null })'
-    );
+    expect(data).toContain('allRows = buildRows(buildUnitPriceMap(meta, priceRowMap));');
+    expect(data).toContain('} = buildMarginPastRows({');
+    expect(data).not.toContain('!past.missingByRow.has(index)');
+    expect(page).toContain('{PAST_COST_SIMULATION_LABEL}');
     expect(data).toContain("throw new Error('선택한 단가 파일을 찾을 수 없습니다')");
     expect(data).toContain('deps: [asOfFileId]');
   });

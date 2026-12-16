@@ -3,6 +3,7 @@
 import { Icon } from '@/components/icons';
 import { PIZZA_SUB_CATEGORY_OPTIONS } from '@/lib/cost/menu-price';
 import { MENU_CATEGORY } from '@/lib/menu-categories';
+import { isDiscontinuedWithoutDate } from '@/lib/menu-master/discontinued-lookup';
 
 export function MenuMasterFilterPanel({
   rows,
@@ -23,6 +24,7 @@ export function MenuMasterFilterPanel({
   onToggleShowHidden,
   hiddenCount = 0,
 }) {
+  const undatedCount = discontinuedRows.filter(isDiscontinuedWithoutDate).length;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -32,7 +34,10 @@ export function MenuMasterFilterPanel({
         {[
           { id: 'all', label: `전체 ${rows.length}` },
           { id: 'active', label: `활성 ${activeRows.length}` },
-          { id: 'discontinued', label: `단종 ${discontinuedRows.length}` },
+          {
+            id: 'discontinued',
+            label: `단종 ${discontinuedRows.length}${undatedCount ? ` · 단종일 미등록 ${undatedCount}` : ''}`,
+          },
           { id: 'test', label: `테스트 ${testRows.length}` },
         ].map(t => (
           <button

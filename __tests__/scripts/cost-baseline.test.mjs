@@ -26,7 +26,7 @@ describe('수동 원가', () => {
     expect(packPriceOf(ingredients[2], latest)).toBe(300);
   });
 
-  test('반올림 전 값과 0.1원 단위 단가 값을 따로 낸다', () => {
+  test('단위 단가를 반올림하지 않고 합산한 뒤 한 번만 반올림한다', () => {
     const result = manualMenuCost(
       [
         { productCode: 'CHEESE', quantity: 100 },
@@ -35,9 +35,9 @@ describe('수동 원가', () => {
       ingredients,
       latest
     );
-    // 12345/1000 = 12.345 → 12.3, 1000/300 = 3.333… → 3.3
-    expect(result.exact).toBe(Math.round(100 * 12.345 + 30 * (1000 / 300)));
-    expect(result.rounded).toBe(Math.round(100 * 12.3 + 30 * 3.3));
+    // 1234.5 + 100 = 1334.5 → 1335 (단가를 0.1원으로 먼저 자르면 1230 + 99 = 1329)
+    expect(result.exact).toBe(1335);
+    expect(result).not.toHaveProperty('rounded');
     expect(result.unresolved).toBe(0);
   });
 
@@ -52,12 +52,23 @@ describe('수동 원가', () => {
       latest
     );
     expect(result.unresolved).toBe(2);
-    expect(result.rounded).toBe(10);
+    expect(result.exact).toBe(10);
+  });
+
+  test('코드 없는 수동 식자재는 레시피의 식자재 id 연결로 찾는다', () => {
+    const manual = [{ id: 107, ingredientName: '양파', baseQuantity: 1000, priceOverride: 950 }];
+    const result = manualMenuCost(
+      [{ productCode: '107', ingredientName: '양파', quantity: 100, storedUnitPrice: 1 }],
+      manual,
+      new Map()
+    );
+    expect(result.lines[0].source).toBe('식자재');
+    expect(result.exact).toBe(95);
   });
 });
 
 describe('비교', () => {
-  const menu = values => ({ code: 'P', manual: { rounded: 100 }, values });
+  const menu = values => ({ code: 'P', manual: { exact: 100 }, values });
 
   test('화면 값이 수동 계산과 2원 넘게 다르면 알린다', () => {
     expect(checkMenuValues(menu({ master: 101, report: 100, excel: 99 }))).toEqual([]);

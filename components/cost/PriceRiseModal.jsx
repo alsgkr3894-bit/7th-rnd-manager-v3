@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { ModalFrame } from '@/components/ui/ModalFrame';
 import { formatNumber, formatPercent } from '@/lib/format';
+import { describeManualAssumed } from '@/lib/report/cost-comparison';
 
 const MAX_ROWS = 20;
 
@@ -76,7 +77,14 @@ export function PriceRiseModal({ result, onConfirm, onLater }) {
           <tbody>
             {items.map(item => (
               <tr key={item.menuCode}>
-                <td style={{ fontWeight: 700 }}>{item.menuName}</td>
+                <td style={{ fontWeight: 700 }}>
+                  {item.menuName}
+                  {item.manualAssumed && (
+                    <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                      {describeManualAssumed(item.manualAssumed)}
+                    </div>
+                  )}
+                </td>
                 <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                   {formatNumber(item.beforeCost)} → {formatNumber(item.afterCost)}원
                 </td>

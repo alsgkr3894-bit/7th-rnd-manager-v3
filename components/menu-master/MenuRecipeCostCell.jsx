@@ -2,6 +2,7 @@
 
 import { formatNumber, formatPercent } from '@/lib/format';
 import { MENU_RECIPE_SUMMARY_STATUS } from '@/lib/menu-master/recipe-summary';
+import { describeCostIssues } from '@/lib/cost/shared/effective-cost';
 
 const RECIPE_STATUS_STYLE = {
   [MENU_RECIPE_SUMMARY_STATUS.READY]: {
@@ -50,6 +51,8 @@ function recipeStatusLabel(summary) {
   }
   if (summary?.status === MENU_RECIPE_SUMMARY_STATUS.EDGE && !summary.hasRecipe)
     return '엣지 미등록';
+  if (summary?.status === MENU_RECIPE_SUMMARY_STATUS.EDGE && summary.costComputable === false)
+    return '엣지 원가 확인';
   return RECIPE_STATUS_LABEL[summary?.status] || '확인';
 }
 
@@ -72,9 +75,12 @@ export function MenuRecipeCostCell({ summary }) {
   }
 
   const isEdge = summary.status === MENU_RECIPE_SUMMARY_STATUS.EDGE;
+  const uncomputable = summary.hasRecipe && summary.costComputable === false;
   const styleStatus = isEdge
     ? summary.hasRecipe
-      ? MENU_RECIPE_SUMMARY_STATUS.READY
+      ? uncomputable
+        ? MENU_RECIPE_SUMMARY_STATUS.NEEDS_PRICE
+        : MENU_RECIPE_SUMMARY_STATUS.READY
       : MENU_RECIPE_SUMMARY_STATUS.MISSING
     : summary.status;
   const style =
@@ -97,7 +103,15 @@ export function MenuRecipeCostCell({ summary }) {
       >
         {label}
       </span>
-      {isEdge && summary.hasRecipe && (
+      {uncomputable && (
+        <span
+          title={`원가 계산 불가: ${describeCostIssues(summary.costIssues)}`}
+          style={{ fontSize: 11, color: 'var(--warn)', fontWeight: 700, whiteSpace: 'nowrap' }}
+        >
+          계산 불가
+        </span>
+      )}
+      {isEdge && summary.hasRecipe && !uncomputable && (
         <span style={{ fontSize: 11, color: 'var(--text-3)', whiteSpace: 'nowrap' }}>
           {edgeDetailText(summary)}
         </span>
@@ -118,7 +132,7 @@ export function MenuRecipeCostCell({ summary }) {
           ⚠ 단종 식자재 {discontinuedNames.length}
         </span>
       )}
-      {!isEdge && summary.hasRecipe && (
+      {!isEdge && summary.hasRecipe && !uncomputable && (
         <span style={{ fontSize: 11, color: 'var(--text-3)', whiteSpace: 'nowrap' }}>
           {formatNumber(summary.totalCost)}원
           {summary.costRate != null ? ` · ${formatPercent(summary.costRate)}` : ''}

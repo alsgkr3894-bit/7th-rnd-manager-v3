@@ -232,6 +232,17 @@ export function MenuMasterTableRow({
           >
             {STATUS_LABEL[row.status] || row.status}
           </span>
+          {row.status === 'discontinued' &&
+            (row.discontinuedAt ? (
+              <span style={{ fontSize: 10, color: 'var(--text-3)' }}>{row.discontinuedAt}</span>
+            ) : (
+              <span
+                title="단종일을 등록하면 판매량 보고서에서 단종일 이후 판매를 점검합니다"
+                style={{ fontSize: 10, fontWeight: 600, color: 'var(--warn)' }}
+              >
+                단종일 미등록
+              </span>
+            ))}
           <span
             style={{
               padding: '1px 6px',

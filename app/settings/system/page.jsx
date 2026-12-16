@@ -37,6 +37,7 @@ import {
   SystemStorageStatusCard,
   SystemDangerZoneCard,
   SystemPhotoCleanupCard,
+  SystemDataFixCard,
 } from './_SystemSettingsUI';
 
 const APP_VERSION = '0.1.0';
@@ -484,6 +485,8 @@ export default function Page() {
       />
 
       <SystemPhotoCleanupCard isAdmin={isAdmin} />
+
+      <SystemDataFixCard isAdmin={isAdmin} showConfirm={showConfirm} />
 
       <SystemDangerZoneCard
         ready={ready}

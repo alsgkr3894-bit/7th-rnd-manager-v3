@@ -23,10 +23,11 @@ export function useSalesReportComputed({
   menuMasterNameSet,
   irregularNameSet,
   registeredOverrideNameSet,
+  noRevenueMonthKeys,
 }) {
   const [compareData, setCompareData] = useState(null);
 
-  const { catShares, groupRanking, kpi } = useMemo(
+  const { catShares, groupRanking, kpi, componentUsage } = useMemo(
     () =>
       buildSalesStats(normRows, {
         year: safeYearValue,
@@ -37,6 +38,7 @@ export function useSalesReportComputed({
         menuMasterNameSet,
         irregularNameSet,
         registeredOverrideNameSet,
+        noRevenueMonthKeys,
       }),
     [
       normRows,
@@ -48,6 +50,7 @@ export function useSalesReportComputed({
       menuMasterNameSet,
       irregularNameSet,
       registeredOverrideNameSet,
+      noRevenueMonthKeys,
     ]
   );
 
@@ -79,5 +82,5 @@ export function useSalesReportComputed({
     safeScope,
   ]);
 
-  return { catShares, groupRanking, kpi, compareData };
+  return { catShares, groupRanking, kpi, componentUsage, compareData };
 }

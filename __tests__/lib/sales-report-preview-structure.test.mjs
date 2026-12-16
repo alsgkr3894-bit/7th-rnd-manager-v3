@@ -68,9 +68,12 @@ describe('sales report preview structure', () => {
     expect(previewSource).not.toContain("safeScope === 'pizza' ? '피자' : '사이드'");
     expect(moverSource).toContain('피자 {compareLabel} 대비 상승 / 하락 TOP 5');
     expect(moverSource).toContain('periodCompareLabel');
-    // 단종 메뉴는 상승/하락/베스트/워스트 집계에서 제외되고, 그 사실을 안내 문구로 알린다.
-    expect(moverSource).toContain('eligible = all.filter(item => !item.discontinued)');
-    expect(moverSource).toContain('단종·비정규 메뉴는 상승·하락·베스트·워스트 집계에서 제외됩니다');
+    // 2026-12-16 사장님 결정: 단종 메뉴는 상승/하락에서만 빼고, 베스트/워스트에는 실적대로
+    // 넣는다(단종 배지). 비정규 메뉴는 둘 다에서 뺀다. 그 사실을 안내 문구로 알린다.
+    expect(moverSource).toContain('ranked = all.filter(item => !item.irregular)');
+    expect(moverSource).toContain('eligible = ranked.filter(item => !item.discontinued)');
+    expect(moverSource).toContain('best = ranked.slice(0, count)');
+    expect(moverSource).toContain('단종·비정규 메뉴는 상승·하락 집계에서 제외되고');
     expect(rankTableRowsSource).toContain("from '@/components/sales/DiscontinuedBadge'");
     expect(rankTableRowsSource).toContain("from '@/components/sales/IrregularMenuBadge'");
     // menu_master에 없는 판매명(unregistered)은 관리자에게 "단종" 버튼을 보여주고,

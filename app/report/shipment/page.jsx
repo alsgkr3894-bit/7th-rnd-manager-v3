@@ -68,6 +68,7 @@ export default function Page() {
     seriesLabels,
     fileLabel,
     availPeriods,
+    coverage,
     dataError,
     isLoading,
     reload,
@@ -230,6 +231,7 @@ export default function Page() {
           updFmt={updFmt}
           docFormat={docFormat}
           safeOpts={safeOpts}
+          coverage={coverage}
         />
       }
       preview={

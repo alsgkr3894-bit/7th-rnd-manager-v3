@@ -10,7 +10,13 @@ const nameKey = value => text(value).replace(/\s/g, '');
 /** 구성품에 해당하는 식자재 — 제품코드 우선, 코드 없는 구성품은 이름으로 */
 export function findIngredient(line, ingredients) {
   const code = text(line.productCode);
-  if (code) return ingredients.find(item => text(item.productCode) === code) || null;
+  if (code) {
+    return (
+      ingredients.find(item => text(item.productCode) === code) ||
+      ingredients.find(item => !text(item.productCode) && text(item.id) === code) ||
+      null
+    );
+  }
   const name = nameKey(line.ingredientName);
   const matches = ingredients.filter(item => nameKey(item.ingredientName) === name);
   return matches.length === 1 ? matches[0] : null;
@@ -32,11 +38,10 @@ export function packPriceOf(ingredient, latestPrices) {
 
 /**
  * 한 메뉴의 수동 원가.
- * exact: 반올림 없이, rounded: 단위 단가를 0.1원으로 반올림한 뒤(앱의 규칙) 합산
+ * exact: 단위 단가를 반올림하지 않고 합산한 뒤 마지막에 한 번만 반올림(앱의 규칙)
  */
 export function manualMenuCost(components, ingredients, latestPrices) {
   let exact = 0;
-  let rounded = 0;
   const lines = components.map(line => {
     const quantity = num(line.quantity);
     const ingredient = findIngredient(line, ingredients);
@@ -52,7 +57,6 @@ export function manualMenuCost(components, ingredients, latestPrices) {
     const usable = Number.isFinite(quantity) && Number.isFinite(unit);
     if (usable) {
       exact += quantity * unit;
-      rounded += quantity * (ingredient ? Math.round(unit * 10) / 10 : unit);
     }
     return {
       name: text(line.ingredientName),
@@ -67,7 +71,6 @@ export function manualMenuCost(components, ingredients, latestPrices) {
   });
   return {
     exact: Math.round(exact),
-    rounded: Math.round(rounded),
     unresolved: lines.filter(line => line.cost == null).length,
     lines,
   };
@@ -97,9 +100,9 @@ export function checkMenuValues(menu, tolerance = 2) {
   const shown = ['master', 'margin', 'report', 'excel', 'recipeSheet', 'print'];
   const present = shown.filter(key => Number.isFinite(menu.values[key]));
   for (const key of present) {
-    const difference = Math.abs(menu.values[key] - menu.manual.rounded);
+    const difference = Math.abs(menu.values[key] - menu.manual.exact);
     if (difference > tolerance) {
-      problems.push(`${key} ${menu.values[key]} ≠ 수동 ${menu.manual.rounded}`);
+      problems.push(`${key} ${menu.values[key]} ≠ 수동 ${menu.manual.exact}`);
     }
   }
   if (present.length < 2) problems.push('비교할 화면 값이 부족합니다');

@@ -37,4 +37,11 @@ describe('useLocalStorage 저장 규칙 (소스 기준)', () => {
     expect(src).toContain('if (!hydrated || Object.is(value, syncedRef.current)) return;');
     expect(src).toContain('}, [key, value, hydrated]);');
   });
+
+  test('key가 바뀌면 새 key를 다시 읽고, 그 커밋에서 이전 값을 새 key에 쓰지 않는다', () => {
+    const src = readFileSync('hooks/useLocalStorage.js', 'utf8');
+    expect(src).toContain('restoringRef.current = true;');
+    expect(src).toContain('if (restoringRef.current) {');
+    expect(src).toMatch(/\}, \[key\]\);/);
+  });
 });

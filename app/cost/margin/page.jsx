@@ -16,6 +16,11 @@ import { useMarginFilters } from './useMarginFilters';
 import { useMarginActions } from './useMarginActions';
 import { buildMarginTableSections } from './marginTableSections';
 import { MarginTableCard } from './_MarginTableCard';
+import {
+  describeManualAssumed,
+  describeMissingPrices,
+  PAST_COST_SIMULATION_LABEL,
+} from '@/lib/report/cost-comparison';
 
 const ROW_PAGE_SIZE = 60;
 
@@ -30,9 +35,17 @@ const MarginTrendModal = dynamic(
 
 export default function Page() {
   const [asOfFileId, setAsOfFileId] = useState(null);
-  const { rows, platforms, setPlatforms, loading, dbError, load, priceFiles } = useMarginData({
-    asOfFileId,
-  });
+  const {
+    rows,
+    pastIncomplete,
+    pastAssumed,
+    platforms,
+    setPlatforms,
+    loading,
+    dbError,
+    load,
+    priceFiles,
+  } = useMarginData({ asOfFileId });
   const { isAdmin, ready: roleReady } = useCurrentRole();
   const asOfFile =
     asOfFileId == null ? null : priceFiles.find(file => file.id === asOfFileId) || null;
@@ -215,7 +228,17 @@ export default function Page() {
         >
           <span>
             <b>{asOfFile?.updateDate || '과거'} 단가 파일 기준</b>으로 보는 중입니다 — 보기 전용이라
-            추이 저장·숨김 변경은 막혀 있고, 고정 단가는 쓰지 않습니다.
+            추이 저장·숨김 변경은 막혀 있습니다. {PAST_COST_SIMULATION_LABEL}: 판매가·수수료·엣지
+            구성도 지금 값이며, 고정 단가는 쓰지 않습니다.
+            {pastAssumed.length > 0 && ` ${describeManualAssumed(pastAssumed)}.`}
+            {pastIncomplete.length > 0 &&
+              ` 그날 단가가 없는 식자재를 써서 원가를 확정할 수 없는 메뉴 ${pastIncomplete.length}개는 표에 계산 불가로 표시했습니다 — ${describeMissingPrices(
+                [
+                  ...new Map(
+                    pastIncomplete.flatMap(item => item.missing).map(m => [m.key || m.name, m])
+                  ).values(),
+                ]
+              )}`}
           </span>
           <button type="button" className="btn" onClick={() => setAsOfFileId(null)}>
             최신 단가로 돌아가기

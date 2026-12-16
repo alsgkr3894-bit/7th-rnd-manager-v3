@@ -4,9 +4,12 @@ import { ModalFrame } from '@/components/ui/ModalFrame';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { showToast } from '@/components/Toast';
 import { useDBLoad } from '@/hooks/useDBLoad';
+import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import {
   deleteRecipeVersionsForMenu,
+  describeRecipeRestorePlan,
   findOrphanRecipeVersions,
+  previewRecipeRestore,
   restoreRecipeFromVersion,
 } from '@/lib/menu-master/recipe-versions';
 
@@ -65,6 +68,7 @@ export function MenuRecipeOrphanBanner({ isViewer = false }) {
 function OrphanRecipeModal({ orphans, onClose, onRestored }) {
   const [restoringCode, setRestoringCode] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const { showConfirm, confirmElement } = useConfirmDialog();
 
   async function handleDelete(orphan) {
     setDeleteTarget(null);
@@ -83,9 +87,19 @@ function OrphanRecipeModal({ orphans, onClose, onRestored }) {
   async function handleRestore(orphan) {
     setRestoringCode(orphan.menuCode);
     try {
+      const plan = await previewRecipeRestore(orphan.lastGoodVersion);
+      const confirmed = await showConfirm({
+        title: `'${orphan.menuName || orphan.menuCode}' 레시피 복구`,
+        message: describeRecipeRestorePlan(plan).join('\n'),
+        confirmLabel: plan.needsAttention ? '확인했고 복구' : '복구',
+        danger: plan.needsAttention,
+      });
+      if (!confirmed) return;
       const result = await restoreRecipeFromVersion(orphan.lastGoodVersion);
       showToast(
-        `'${orphan.menuName || orphan.menuCode}' 레시피 복구됨 (${result.restoredCount}개)`,
+        `'${orphan.menuName || orphan.menuCode}' 레시피 복구됨 (${result.restoredCount}개` +
+          (result.substitutedCount ? `, 대체 코드 ${result.substitutedCount}건 반영` : '') +
+          ')',
         'ok'
       );
       onRestored();
@@ -170,6 +184,7 @@ function OrphanRecipeModal({ orphans, onClose, onRestored }) {
         onConfirm={() => handleDelete(deleteTarget)}
         onCancel={() => setDeleteTarget(null)}
       />
+      {confirmElement}
     </ModalFrame>
   );
 }

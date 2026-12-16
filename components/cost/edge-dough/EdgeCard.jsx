@@ -1,14 +1,19 @@
 'use client';
 import { Icon } from '@/components/icons';
 import { formatNumber } from '@/lib/format';
-import { edgeTotalCost, edgeIssues } from '@/lib/cost/edge-dough';
+import { edgeCostResult, edgeIssues } from '@/lib/cost/edge-dough';
+import { describeCostIssues } from '@/lib/cost/shared/effective-cost';
 
 export function EdgeCard({ edge, unitPriceMap, canEdit = true, onEdit, onDelete }) {
-  const total = edgeTotalCost(edge, unitPriceMap);
-  const issues = edgeIssues(edge);
+  // 단가·수량이 빠진 구성품이 있으면 총 원가는 0원·부분합이 아니라 계산 불가다.
+  const costResult = edgeCostResult(edge, unitPriceMap ?? new Map());
+  const total = costResult.cost;
   const compCount = edge.components?.length || 0;
+  const storedIssues = edgeIssues(edge);
+  const issues =
+    compCount > 0 && storedIssues.length === 0 && total == null ? costResult.issues : storedIssues;
   const sizeLabel = edge.size ? ` ${edge.size}` : '';
-  const hasDisplayableTotal = compCount > 0 && Number.isFinite(total);
+  const hasDisplayableTotal = compCount > 0 && total != null;
   const totalColor = !hasDisplayableTotal
     ? 'var(--text-4)'
     : total < 0
@@ -111,6 +116,13 @@ export function EdgeCard({ edge, unitPriceMap, canEdit = true, onEdit, onDelete 
               {formatNumber(total)}
               <span style={{ fontSize: 12, fontWeight: 600, marginLeft: 2 }}>원</span>
             </>
+          ) : compCount > 0 ? (
+            <span
+              title={`원가 계산 불가: ${describeCostIssues(costResult.issues)}`}
+              style={{ fontSize: 13, color: 'var(--warn)' }}
+            >
+              계산 불가
+            </span>
           ) : (
             '—'
           )}

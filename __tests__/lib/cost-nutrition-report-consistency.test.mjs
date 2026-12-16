@@ -195,7 +195,8 @@ describe('영양성분표 엣지 행 — 100g 값을 중간 반올림하지 않�
         치즈크러스트L: edge,
       }
     ).find(v => v.edgeCode === '치즈크러스트L');
-    expect(variant.kcal).toBe(2798);
+    expect(variant.kcal).toBeCloseTo(2797.74, 6);
+    expect(Math.round(variant.kcal)).toBe(2798);
   });
 });
 
@@ -206,9 +207,14 @@ describe('세트박스 열량 — 슬롯 후보 중 영양값 없는 메뉴', ()
     calcSetMinMaxBySize(
       [{ label: '음료', menuCodes: ['D-1', 'D-2'] }],
       [pizza, drink('D-1'), drink('D-2')],
-      { P1__석쇠L: { weight: 1000, kcal: 250 }, ...rawMap },
-      {},
-      [pizza]
+      {
+        P1__석쇠L: { weight: 1000, kcal: 250 },
+        P1__씬바사삭L: { weight: 1000, kcal: 250 },
+        ...rawMap,
+      },
+      { 'P1-L': {} },
+      [pizza],
+      { 치즈크러스트L: { weight: 1, kcal: 0 }, 골드스윗L: { weight: 1, kcal: 0 } }
     );
 
   test('한 후보라도 비면 범위를 만들지 않는다(— 표시)', () => {

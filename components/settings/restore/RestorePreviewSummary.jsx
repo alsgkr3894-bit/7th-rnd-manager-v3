@@ -53,6 +53,7 @@ export function RestorePreviewSummary({
   const localStorageNotice = localStorageNoticeOf(localStorageSummary);
   const schemaIssues = parsed?._summary?.schemaIssues || [];
   const formatIssues = parsed?._summary?.formatIssues || [];
+  const valueIssues = parsed?._summary?.valueIssues || [];
 
   return (
     <div className="card" style={{ marginTop: 16 }}>
@@ -77,6 +78,31 @@ export function RestorePreviewSummary({
               .map(issue => `${issue.store}.${issue.field} ${formatNumber(issue.rows)}행`)
               .join(' · ')}
             {schemaIssues.length > 8 ? ` 외 ${formatNumber(schemaIssues.length - 8)}건` : ''}
+          </div>
+        </div>
+      )}
+      {valueIssues.length > 0 && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 16,
+            padding: '10px 12px',
+            borderRadius: 8,
+            background: 'var(--negative-soft)',
+            fontSize: 12,
+            lineHeight: 1.6,
+          }}
+        >
+          <b style={{ color: 'var(--negative)' }}>
+            음수·숫자 아닌 판매가·단가·기준수량·수수료가 있어 이 파일은 복원되지 않습니다.
+          </b>{' '}
+          원본 파일의 값을 고친 뒤 다시 백업·복원해 주세요.
+          <div className="num">
+            {valueIssues
+              .slice(0, 8)
+              .map(issue => `${issue.store}.${issue.field} ${formatNumber(issue.rows)}행`)
+              .join(' · ')}
+            {valueIssues.length > 8 ? ` 외 ${formatNumber(valueIssues.length - 8)}건` : ''}
           </div>
         </div>
       )}

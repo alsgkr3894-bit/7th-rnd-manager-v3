@@ -27,7 +27,9 @@ export function buildManageRowModel(rawRow = {}) {
     Number.isFinite(baseQuantity) && baseQuantity > 0 && baseUnitType
       ? `${formatNumber(baseQuantity)}${baseUnitType}`
       : salesUnit;
-  const priceWithTax = getIngredientPackagePrice(r);
+  const freeProvided = r.freeProvided === true;
+  const packagePrice = getIngredientPackagePrice(r);
+  const priceWithTax = packagePrice == null && freeProvided ? 0 : packagePrice;
   const isPieceUnit = baseUnitType === '개';
   // Number(null)은 0이라, 값이 없는 칸이 "0원·0g"으로 보이지 않게 null을 지킨다.
   const unitPrice = asFiniteNumber(r.unitPrice, null);
@@ -53,6 +55,7 @@ export function buildManageRowModel(rawRow = {}) {
     photo: getPrimaryIngredientPhoto(r),
     photoCount: countIngredientPhotos(r),
     priceWithTax,
+    freeProvided,
     isPieceUnit,
     unitPrice,
     pieceWeightGrams,

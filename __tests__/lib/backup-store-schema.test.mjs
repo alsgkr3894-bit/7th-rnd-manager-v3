@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { findStoreSchemaIssues } from '../../lib/backup/store-schema.js';
+import { findRestoreValueIssues, findStoreSchemaIssues } from '../../lib/backup/store-schema.js';
 import { validateBackupPayload } from '../../lib/backup/validation.js';
 import { DB_VERSION } from '../../lib/db/constants.js';
 
@@ -47,5 +47,20 @@ describe('저장 구조 버전', () => {
 
   test('더 새로운 구조의 백업은 막는다', () => {
     expect(() => validateBackupPayload(backup(DB_VERSION + 1))).toThrow('더 새로운 앱');
+  });
+});
+
+describe('법인카드 미확인 금액·부가세', () => {
+  test('null 금액·부가세 행은 복원 값 검사를 통과하고 문자열은 막는다', () => {
+    expect(
+      findRestoreValueIssues({
+        stores: { rnd_corporate_card_entries: [{ id: 1, amount: null, vat: null }] },
+      })
+    ).toEqual([]);
+    expect(
+      findRestoreValueIssues({
+        stores: { rnd_corporate_card_entries: [{ id: 1, amount: 'x', vat: null }] },
+      })
+    ).toEqual([{ store: 'rnd_corporate_card_entries', field: 'amount', rows: 1 }]);
   });
 });

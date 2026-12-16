@@ -115,7 +115,13 @@ function ToppingCostRow({
       <td style={{ fontSize: 12, color: 'var(--text-3)', textAlign: 'right' }}>
         {formatUnitPrice(row.unitPrice) ?? '—'}
       </td>
-      <td style={{ textAlign: 'right', fontWeight: 600 }}>{formatCost(row.cost)}</td>
+      <td style={{ textAlign: 'right', fontWeight: 600 }} title={row.costIssue || undefined}>
+        {row.costIssue ? (
+          <span style={{ color: 'var(--warn)', fontSize: 12 }}>계산 불가</span>
+        ) : (
+          formatCost(row.cost)
+        )}
+      </td>
       <InlineEditCell
         value={row.price ?? ''}
         type="number"

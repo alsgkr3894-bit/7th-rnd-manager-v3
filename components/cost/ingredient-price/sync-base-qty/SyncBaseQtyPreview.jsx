@@ -3,6 +3,10 @@
 import { Icon } from '@/components/icons';
 import { formatNumber } from '@/lib/format';
 import {
+  BASE_QTY_SYNC_BLOCKED_REASON,
+  BASE_QTY_SYNC_SOURCE_VERIFIED,
+} from '@/lib/cost/sync-base-quantity';
+import {
   priceFileLabel,
   syncApplyButtonLabel,
   syncSummaryItems,
@@ -146,6 +150,89 @@ function UnitChangeWarning({ impacts, confirmed, onConfirm }) {
   );
 }
 
+const BOX_STYLE = {
+  marginBottom: 16,
+  padding: '12px 14px',
+  borderRadius: 8,
+  border: '1px solid var(--warn)',
+  background: 'color-mix(in srgb, var(--warn) 10%, transparent)',
+  fontSize: 13,
+};
+
+function ConflictList({ conflicts }) {
+  if (!conflicts?.length) return null;
+  return (
+    <div role="alert" style={BOX_STYLE}>
+      <div style={{ fontWeight: 700, color: 'var(--warn)', marginBottom: 6 }}>
+        같은 제품코드에 값이 다른 행 {conflicts.length}건 — 자동으로 고르지 않고 적용에서 뺐어요
+      </div>
+      <ul style={{ margin: 0, paddingLeft: 18, maxHeight: 160, overflowY: 'auto' }}>
+        {conflicts.map(conflict => (
+          <li key={conflict.productCode} style={{ marginBottom: 4 }}>
+            <strong>{conflict.name}</strong> ({conflict.productCode})
+            {conflict.duplicateIngredients ? ' · 식자재 관리에 같은 코드가 여러 개' : ''}:{' '}
+            <span style={{ color: 'var(--text-3)' }}>
+              {conflict.rows
+                .map(
+                  row =>
+                    `${row.rowNumber}번째 행 수량 ${formatNumber(row.quantity)}${row.salesUnit || ''} · 단가 ${
+                      row.price != null ? formatNumber(row.price) : '—'
+                    }`
+                )
+                .join(' / ')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MenuImpactTable({ items }) {
+  if (!items?.length) return null;
+  const rate = value => (value != null ? `${value.toFixed(1)}%` : '—');
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-2)', marginBottom: 6 }}>
+        원가가 바뀌는 메뉴 ({items.length}개)
+      </div>
+      <div
+        style={{
+          maxHeight: 220,
+          overflowY: 'auto',
+          borderRadius: 8,
+          border: '1px solid var(--border)',
+        }}
+      >
+        <table className="data-table" style={{ minWidth: 460 }}>
+          <thead>
+            <tr>
+              <th>메뉴</th>
+              <th style={{ textAlign: 'right' }}>원가 (전 → 후)</th>
+              <th style={{ textAlign: 'right' }}>원가율 (전 → 후)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map(item => (
+              <tr key={item.menuCode}>
+                <td style={{ fontSize: 13 }}>
+                  {item.menuName} {item.size}
+                </td>
+                <td style={{ textAlign: 'right', fontSize: 13 }}>
+                  {formatNumber(item.beforeCost)} → {formatNumber(item.afterCost)}
+                </td>
+                <td style={{ textAlign: 'right', fontSize: 13 }}>
+                  {rate(item.beforeRate)} → {rate(item.afterRate)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function EmptyChanges() {
   return (
     <div
@@ -179,6 +266,7 @@ export function SyncBaseQtyPreview({
   selectedFile,
   applying,
   unitImpacts = null,
+  menuImpacts = [],
   unitConfirmed = false,
   onUnitConfirm,
   onReset,
@@ -190,7 +278,14 @@ export function SyncBaseQtyPreview({
   return (
     <>
       <SyncSummary plan={plan} selectedFile={selectedFile} />
+      {!BASE_QTY_SYNC_SOURCE_VERIFIED && (
+        <div role="alert" style={BOX_STYLE}>
+          <b style={{ color: 'var(--warn)' }}>적용 불가</b> — {BASE_QTY_SYNC_BLOCKED_REASON}
+        </div>
+      )}
+      <ConflictList conflicts={plan?.conflicts} />
       {changes.length > 0 ? <ChangesTable changes={changes} /> : <EmptyChanges />}
+      <MenuImpactTable items={menuImpacts} />
       <UnitChangeWarning
         impacts={unitImpacts}
         confirmed={unitConfirmed}
@@ -204,7 +299,9 @@ export function SyncBaseQtyPreview({
           type="button"
           className="btn primary"
           onClick={onApply}
-          disabled={applying || changes.length === 0 || needsUnitConfirm}
+          disabled={
+            !BASE_QTY_SYNC_SOURCE_VERIFIED || applying || changes.length === 0 || needsUnitConfirm
+          }
         >
           {syncApplyButtonLabel(plan, applying)}
         </button>

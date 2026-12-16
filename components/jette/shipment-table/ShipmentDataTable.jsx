@@ -45,14 +45,15 @@ function ShipmentRow({ row }) {
         <span className="unit">개</span>
       </td>
       <td className="num right">
-        {values.priceWithTax != null ? (
-          `${formatNumber(values.priceWithTax)}원`
+        {values.actualUnitPrice != null ? (
+          `${formatNumber(values.actualUnitPrice, Number.isInteger(values.actualUnitPrice) ? 0 : 2)}원`
         ) : (
           <span
             className="chip"
             style={{ background: 'var(--warn-soft)', color: 'var(--warn)', fontSize: 11 }}
+            title="이 달 출고 행의 배송수량 합이 0이라 실제 출고 단가를 알 수 없습니다(최신 단가로 대신하지 않음)"
           >
-            단가 미연동
+            미확인
           </span>
         )}
       </td>
@@ -118,7 +119,7 @@ function ShipmentTableHeader({ sortKey, sortDir, onSort }) {
           총 출고량
         </SortableTh>
         <SortableTh
-          sortKey="priceWithTax"
+          sortKey="actualUnitPrice"
           active={sortKey}
           dir={sortDir}
           onClick={onSort}

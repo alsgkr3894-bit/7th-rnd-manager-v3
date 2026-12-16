@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { buildPriceRowMap, getPriceFiles, getCurrentPriceRows } from '@/lib/price';
 import { getAllIngredients } from '@/lib/ingredient';
 import { buildUnitPriceMap } from '@/lib/recipe';
+import { buildMarginPastRows } from '@/lib/cost/margin/past-cost-rows';
 import { getAllMenuPrices } from '@/lib/cost/menu-price';
 import { PIZZA_CATEGORY_VARIANTS, getMenuCodeRank } from '@/lib/menu-categories';
 import { getMenuMasterMap } from '@/lib/menu-master';
@@ -36,7 +37,7 @@ export function useMarginData({ asOfFileId = null } = {}) {
   }, []);
 
   const {
-    data: rows = [],
+    data: { rows, pastIncomplete, pastAssumed },
     loading,
     error,
     reload,
@@ -61,40 +62,61 @@ export function useMarginData({ asOfFileId = null } = {}) {
         const priceRows = await getCurrentPriceRows(baseFile.id);
         priceRowMap = buildPriceRowMap(priceRows).map;
       }
-      const upm = buildUnitPriceMap(meta, priceRowMap, { ignorePinned: asOfFileId != null });
+      const buildRows = upm => {
+        const detailRows = buildDetailRows(
+          allMenuPrices.map(m =>
+            m.edgeKey ? m : { ...m, edgeKey: masterByCode.get(m.menuCode)?.edgeKey || '' }
+          ),
+          {
+            pizzaMap: recipeMaps.pizza,
+            personalMap: recipeMaps.personal,
+            sideMap: recipeMaps.side,
+            setMap: recipeMaps.set,
+            toppingMap: recipeMaps.topping,
+          },
+          upm,
+          recipeGroups
+        );
+        // 엣지 메뉴(치즈크러스트 등)는 레시피가 없고 cost_edge_dough가 원가다.
+        applyEdgeMenuCosts(detailRows, edges, upm);
+        // 하프앤하프는 레시피 대신 오리지널 피자 (최대 + 최소) ÷ 2 — 단종 메뉴는 후보에서 뺀다.
+        const discontinuedCodes = new Set(
+          [...masterByCode.values()]
+            .filter(m => (m?.status === 'discontinued' || m?.hidden === true) && m?.menuCode)
+            .map(m => m.menuCode)
+        );
+        applyHalfHalfCosts(detailRows, { discontinuedCodes });
 
-      const detailRows = buildDetailRows(
-        allMenuPrices.map(m =>
-          m.edgeKey ? m : { ...m, edgeKey: masterByCode.get(m.menuCode)?.edgeKey || '' }
-        ),
-        {
-          pizzaMap: recipeMaps.pizza,
-          personalMap: recipeMaps.personal,
-          sideMap: recipeMaps.side,
-          setMap: recipeMaps.set,
-          toppingMap: recipeMaps.topping,
-        },
-        upm,
-        recipeGroups
-      );
-      // 엣지 메뉴(치즈크러스트 등)는 레시피가 없고 cost_edge_dough가 원가다.
-      applyEdgeMenuCosts(detailRows, edges, upm);
-      // 하프앤하프는 레시피 대신 오리지널 피자 (최대 + 최소) ÷ 2 — 단종 메뉴는 후보에서 뺀다.
-      const discontinuedCodes = new Set(
-        [...masterByCode.values()]
-          .filter(m => (m?.status === 'discontinued' || m?.hidden === true) && m?.menuCode)
-          .map(m => m.menuCode)
-      );
-      applyHalfHalfCosts(detailRows, { discontinuedCodes });
+        const detailKeySet = new Set(detailRows.map(r => `${r.menuName}||${r.menuCategory}`));
+        const PIZZA_EDGE_CATS = new Set(PIZZA_CATEGORY_VARIANTS);
+        const pizzaSources = detailRows.filter(r => PIZZA_EDGE_CATS.has(r.menuCategory || ''));
 
-      const detailKeySet = new Set(detailRows.map(r => `${r.menuName}||${r.menuCategory}`));
-      const PIZZA_EDGE_CATS = new Set(PIZZA_CATEGORY_VARIANTS);
-      const pizzaSources = detailRows.filter(r => PIZZA_EDGE_CATS.has(r.menuCategory || ''));
+        const edgeMeta = buildEdgeMetadata(edges, allMenuPrices, upm);
+        const derivedRows = buildDerivedRows(pizzaSources, edgeMeta, detailKeySet);
+        return [...detailRows, ...derivedRows];
+      };
 
-      const edgeMeta = buildEdgeMetadata(edges, allMenuPrices, upm);
-      const derivedRows = buildDerivedRows(pizzaSources, edgeMeta, detailKeySet);
-
-      const allRows = [...detailRows, ...derivedRows];
+      // 과거 단가 파일 기준: 그날 제때 단가만 쓰고(고정·저장 단가 제외, 수동 단가만 있는 식자재는
+      // 지금 수동 단가를 같게 가정), 그날 단가가 없는 식자재가 든 사이즈는 계산 불가로 표에 남기고
+      // 사유를 붙인다(lib/report/cost-comparison.js)
+      let allRows;
+      let pastIncomplete = [];
+      let pastAssumed = [];
+      if (asOfFileId == null) {
+        allRows = buildRows(buildUnitPriceMap(meta, priceRowMap));
+      } else {
+        ({
+          rows: allRows,
+          pastIncomplete,
+          pastAssumed,
+        } = buildMarginPastRows({
+          ingredients: meta,
+          rowMap: priceRowMap,
+          latestRowMap: buildPriceRowMap(await getCurrentPriceRows(files[0].id)).map,
+          date: baseFile.updateDate,
+          buildRows,
+        }));
+      }
       for (const r of allRows) {
         const codes =
           Array.isArray(r.menuCodes) && r.menuCodes.length
@@ -111,10 +133,10 @@ export function useMarginData({ asOfFileId = null } = {}) {
         if (ra !== rb) return ra - rb;
         return (a.menuName || '').localeCompare(b.menuName || '', 'ko');
       });
-      return allRows;
+      return { rows: allRows, pastIncomplete, pastAssumed };
     },
     {
-      initialData: [],
+      initialData: { rows: [], pastIncomplete: [], pastAssumed: [] },
       deps: [asOfFileId],
       onError: err => console.error('[CostMargin] load failed', err),
     }
@@ -130,5 +152,15 @@ export function useMarginData({ asOfFileId = null } = {}) {
   useEffect(() => onPriceUpload(reload), [reload]);
   useEffect(() => onPriceUpload(reloadPriceFiles), [reloadPriceFiles]);
 
-  return { rows, platforms, setPlatforms, loading, dbError, load: reload, priceFiles };
+  return {
+    rows,
+    pastIncomplete,
+    pastAssumed,
+    platforms,
+    setPlatforms,
+    loading,
+    dbError,
+    load: reload,
+    priceFiles,
+  };
 }

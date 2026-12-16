@@ -66,6 +66,7 @@ describe('가격 보고서 비교 파일 선택', () => {
 });
 
 describe('가격 변동의 원가 영향 메뉴', () => {
+  const WHEN = { latestIsCurrent: true, dates: { base: '2026-10-13', latest: '2026-10-20' } };
   const ingredients = [
     { id: 1, productCode: 'CHZ', ingredientName: '치즈', baseQuantity: 1000, baseUnitType: 'g' },
     { id: 2, productCode: 'SAU', ingredientName: '소스', baseQuantity: 1000, baseUnitType: 'g' },
@@ -97,7 +98,13 @@ describe('가격 변동의 원가 영향 메뉴', () => {
   };
 
   test('단가가 바뀐 식자재를 쓰는 메뉴만, 이전·현재 원가와 원인 식자재와 함께 돌려준다', () => {
-    const result = buildPriceCostImpact({ baseRows, latestRows, ingredients, detailMaps });
+    const result = buildPriceCostImpact({
+      ...WHEN,
+      baseRows,
+      latestRows,
+      ingredients,
+      detailMaps,
+    });
     expect(result.menus).toHaveLength(1);
     expect(result.menus[0]).toMatchObject({
       name: '치즈피자',
@@ -113,6 +120,7 @@ describe('가격 변동의 원가 영향 메뉴', () => {
 
   test('가격이 내려가면 하락으로 센다', () => {
     const result = buildPriceCostImpact({
+      ...WHEN,
       baseRows: latestRows,
       latestRows: baseRows,
       ingredients,
@@ -125,6 +133,7 @@ describe('가격 변동의 원가 영향 메뉴', () => {
   test('단종 메뉴는 제외하고, 변동이 없으면 빈 목록', () => {
     expect(
       buildPriceCostImpact({
+        ...WHEN,
         baseRows,
         latestRows,
         ingredients,
@@ -133,12 +142,24 @@ describe('가격 변동의 원가 영향 메뉴', () => {
       }).menus
     ).toEqual([]);
     expect(
-      buildPriceCostImpact({ baseRows, latestRows: baseRows, ingredients, detailMaps }).menus
+      buildPriceCostImpact({
+        ...WHEN,
+        baseRows,
+        latestRows: baseRows,
+        ingredients,
+        detailMaps,
+      }).menus
     ).toEqual([]);
   });
 
   test('엑셀 시트: 옵션을 켜면 메뉴별 표가 들어가고 건수만 있는 시트는 없다', () => {
-    const costImpact = buildPriceCostImpact({ baseRows, latestRows, ingredients, detailMaps });
+    const costImpact = buildPriceCostImpact({
+      ...WHEN,
+      baseRows,
+      latestRows,
+      ingredients,
+      detailMaps,
+    });
     const sheets = buildPriceReportWorkbookSheets({
       dateRange: '2026-10-13 ~ 2026-10-20',
       changes: [],
@@ -150,6 +171,17 @@ describe('가격 변동의 원가 영향 메뉴', () => {
     expect(sheet).toBeTruthy();
     expect(sheets.some(s => s.name === '원가 영향 식자재')).toBe(false);
     expect(sheet.rows[0]).toContain('원인 식자재');
-    expect(sheet.rows[1]).toEqual(['피자', 'P-1-L', '치즈피자', 'L', 1250, 1450, 200, 16, '치즈']);
+    expect(sheet.rows[1]).toEqual([
+      '피자',
+      'P-1-L',
+      '치즈피자',
+      'L',
+      1250,
+      1450,
+      200,
+      16,
+      '치즈',
+      '',
+    ]);
   });
 });

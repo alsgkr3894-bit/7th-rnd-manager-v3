@@ -1,5 +1,11 @@
 import { formatNumber } from '@/lib/format';
 import { costReportMenuLabel } from '@/lib/report/cost-menu-display';
+import {
+  describeManualAssumed,
+  describeMissingPrices,
+  PAST_COST_SIMULATION_LABEL,
+  PAST_COST_SIMULATION_NOTE,
+} from '@/lib/report/cost-comparison';
 
 const RISE = 'var(--negative)';
 const FALL = 'var(--positive)';
@@ -61,14 +67,25 @@ export function CostReportChangeSection({ change, cats, onBaseChange }) {
     );
   }
 
+  if (change.error) {
+    return (
+      <div className="paper-section no-print">
+        <div className="paper-section-title">원가 변동 비교</div>
+        <p style={{ fontSize: 12, color: 'var(--negative)' }}>
+          원가 변동 비교를 계산하지 못했습니다: {change.error}
+        </p>
+      </div>
+    );
+  }
+
   const menus = change.menus.filter(menu => cats[menu.catId]);
   const rises = menus.filter(menu => menu.delta > 0).length;
-  const aligned = change.alignedIngredients;
+  const notComparable = change.notComparable.filter(menu => cats[menu.catId]);
 
   return (
     <div className="paper-section">
       <div className="paper-section-title">
-        원가 변동 비교 ({change.baseDate} → {change.latestDate} 단가)
+        원가 변동 비교 — {PAST_COST_SIMULATION_LABEL} ({change.baseDate} → {change.latestDate} 단가)
       </div>
       <BaseDateSelect change={change} onChange={onBaseChange} />
       <p style={{ fontSize: 12, margin: '0 0 8px' }}>
@@ -95,7 +112,14 @@ export function CostReportChangeSection({ change, cats, onBaseChange }) {
             {menus.map((menu, index) => (
               <tr key={`${menu.catId}-${menu.code}-${menu.name}-${menu.size}`}>
                 <td className="num">{index + 1}</td>
-                <td style={{ fontWeight: 700 }}>{costReportMenuLabel(menu)}</td>
+                <td style={{ fontWeight: 700 }}>
+                  {costReportMenuLabel(menu)}
+                  {menu.manualAssumed && (
+                    <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                      {describeManualAssumed(menu.manualAssumed)}
+                    </div>
+                  )}
+                </td>
                 <td>{menu.catLabel}</td>
                 <td className="num right muted">{formatNumber(menu.beforeCost)}원</td>
                 <td className="num right">{formatNumber(menu.afterCost)}원</td>
@@ -109,6 +133,37 @@ export function CostReportChangeSection({ change, cats, onBaseChange }) {
             ))}
           </tbody>
         </table>
+      )}
+
+      {notComparable.length > 0 && (
+        <>
+          <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 6px' }}>
+            비교 불가 메뉴 {notComparable.length}개 — 그날 제때 단가가 없는 식자재를 써서
+            원가·원가율을 내지 않았습니다(다른 단가로 대신하지 않음)
+          </div>
+          <table className="paper-table">
+            <thead>
+              <tr>
+                <th>메뉴명</th>
+                <th style={{ width: 80 }}>카테고리</th>
+                <th style={{ width: 84, textAlign: 'right' }}>현재 원가</th>
+                <th>사유</th>
+              </tr>
+            </thead>
+            <tbody>
+              {notComparable.map(menu => (
+                <tr key={`${menu.catId}-${menu.code}-${menu.name}-${menu.size}`}>
+                  <td style={{ fontWeight: 700 }}>{costReportMenuLabel(menu)}</td>
+                  <td>{menu.catLabel}</td>
+                  <td className="num right">
+                    {menu.afterCost == null ? '계산 불가' : `${formatNumber(menu.afterCost)}원`}
+                  </td>
+                  <td className="muted">{describeMissingPrices(menu.missing)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
 
       {change.ingredients.length > 0 && (
@@ -147,11 +202,11 @@ export function CostReportChangeSection({ change, cats, onBaseChange }) {
       )}
 
       <p className="muted" style={{ fontSize: 11, marginTop: 8 }}>
-        현재 레시피에 기준일의 제때 단가를 넣어 계산한 값입니다. 수동으로 입력한 단가와 레시피를
-        고친 내용은 이 비교에 나타나지 않습니다. (수동) 표시는 그날 단가 파일에 없어 지금 입력된
-        수동 단가를 쓴 값입니다.
-        {aligned.length > 0 &&
-          ` 두 날짜 중 한쪽에만 단가가 있는 식자재 ${aligned.length}개(${aligned.slice(0, 5).join(', ')}${aligned.length > 5 ? ' 등' : ''})는 변동이 없는 것으로 계산했습니다.`}
+        {PAST_COST_SIMULATION_NOTE} 레시피를 고친 내용은 이 비교에 나타나지 않습니다.
+        {change.missingIngredients.length > 0 &&
+          ` ${describeMissingPrices(change.missingIngredients)} — 이 식자재를 쓰는 메뉴는 비교 불가로 따로 표시했습니다.`}
+        {change.manualAssumedIngredients.length > 0 &&
+          ` ${describeManualAssumed(change.manualAssumedIngredients)}.`}
       </p>
     </div>
   );

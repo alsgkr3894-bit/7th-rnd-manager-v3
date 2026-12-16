@@ -61,8 +61,11 @@ describe('summarizeMenuEdge', () => {
       hasRecipe: false,
       edgeFamilyKey: '씬바사삭',
       sizeCosts: {},
-      totalCost: 0,
+      // 원가가 드는 엣지에 설정이 없으면 0원이 아니라 계산 불가(null)다(전엔 0).
+      totalCost: null,
+      costComputable: false,
     });
+    expect(summary.costIssues[0].reason).toBe('엣지 원가 미설정');
   });
 
   test('알 수 없는 이름은 null', () => {

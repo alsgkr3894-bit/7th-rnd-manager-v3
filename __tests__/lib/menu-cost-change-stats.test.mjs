@@ -44,14 +44,14 @@ jest.unstable_mockModule('@/lib/active-brand', () => ({
 // buildMenuRecipeSummaryMap 등 깊은 의존성 체인(가격조회·레시피그룹 등)까지 전부 목킹해야
 // 해서 테스트가 그 내부 구현에 지나치게 결합된다.
 const buildPriceRowMap = jest.fn(rows => new Map((rows || []).map(r => [r.productCode, r])));
-const buildMenuCostMap = jest.fn(({ priceRowMap }) => priceRowMap);
+const buildMenuCostMapFromUnitPrices = jest.fn(() => new Map([['P-001', { totalCost: 500 }]]));
 const diffMenuCostMaps = jest.fn((before, after) => {
   if (before === after) return [];
   return [{ menuCode: 'P-001', beforeCost: 500, afterCost: 1000, costDelta: 500 }];
 });
 jest.unstable_mockModule('@/lib/cost/history/price-file-cost', () => ({
   buildPriceRowMap,
-  buildMenuCostMap,
+  buildMenuCostMapFromUnitPrices,
   diffMenuCostMaps,
 }));
 

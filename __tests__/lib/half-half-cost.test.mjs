@@ -74,15 +74,17 @@ describe('buildHalfHalfCostBySize', () => {
     expect(result.R.min.menuName).toBe('D');
   });
 
-  test('원가 0·숫자 아님·사이즈 없음은 후보가 아니다', () => {
+  // 2026-12-16 B안(서로 다른 피자 2종만 조합): 후보가 하나뿐이면 같은 피자 두 쪽이라 계산 불가다.
+  // 전엔 그 한 피자 원가(1500)를 그대로 썼다.
+  test('원가 0·숫자 아님·사이즈 없음은 후보가 아니다 — 남은 후보가 하나면 B안으로 계산 불가', () => {
     const result = buildHalfHalfCostBySize([
       { size: 'L', cost: 0 },
       { size: 'L', cost: 'abc' },
       { size: '', cost: 3000 },
       { size: 'L', cost: 1500 },
     ]);
-    expect(result.L).toMatchObject({ cost: 1500, count: 1 });
-    expect(result.L.max).toBe(result.L.min);
+    expect(result.L).toMatchObject({ cost: null, count: 1 });
+    expect(result.L.issues[0].reason).toContain('서로 다른 오리지널 피자 2종');
   });
 
   test('후보가 없으면 그 사이즈는 결과에 없다', () => {

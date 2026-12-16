@@ -2,6 +2,7 @@
 import { asDisplayText, asFiniteNumber } from '@/lib/ui/prop-guards';
 import { safeQuantity, safePercentWidth } from '@/lib/report/period';
 import { formatNumber } from '@/lib/format';
+import { DiscontinuedBadge } from '@/components/sales/DiscontinuedBadge';
 
 /** 피자 전월 대비 상승/하락 행. maxAbs는 바 너비 계산에 사용. */
 export function SalesMoverRow({ m, up, maxAbs }) {
@@ -93,6 +94,7 @@ export function SalesRankRow({ m, accent, valueColor, bestMax }) {
           }}
         >
           {name}
+          {row.discontinued && !row.irregular && <DiscontinuedBadge />}
         </div>
         <div
           style={{ height: 5, background: 'var(--surface-2)', borderRadius: 2, overflow: 'hidden' }}

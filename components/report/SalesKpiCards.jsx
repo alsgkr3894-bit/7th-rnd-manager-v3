@@ -24,7 +24,8 @@ export default function SalesKpiCards({
   const safeCatShares = asObjectArray(catShares);
   const safeGroupRanking = asObjectArray(groupRanking);
   const current = Number.isFinite(Number(kpi?.current)) ? Number(kpi.current) : null;
-  const revenue = Number.isFinite(Number(kpi?.revenue)) ? Number(kpi.revenue) : null;
+  const revenue =
+    kpi?.revenue != null && Number.isFinite(Number(kpi.revenue)) ? Number(kpi.revenue) : null;
   const deltaPct =
     kpi?.deltaPct == null
       ? null

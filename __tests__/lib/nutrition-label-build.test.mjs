@@ -9,7 +9,9 @@ import {
   parseVolumeMl,
   scaleVal,
 } from '../../lib/nutrition/label/build.js';
-import { buildPosterPizzaRows } from '../../lib/nutrition/label/poster.js';
+import { buildPosterPizzaRows, setHalfMissingNotes } from '../../lib/nutrition/label/poster.js';
+import { buildNutritionLabelWorkbook } from '../../lib/nutrition/label/export.js';
+import { buildNutritionLabelPrintHtml } from '../../lib/nutrition/label/print.js';
 
 const menuAllergenMap = new Map();
 
@@ -344,8 +346,9 @@ describe('buildPizzaSheet', () => {
         },
       },
       edgeMap: {
-        치즈크러스트L: { kcal: 20, sugar: 2, protein: 3, satFat: 1, sodium: 40 },
-        골드스윗R: { kcal: 30, sugar: 5, protein: 1, satFat: 2, sodium: 30 },
+        치즈크러스트L: { weight: 100, kcal: 20, sugar: 2, protein: 3, satFat: 1, sodium: 40 },
+        골드스윗R: { weight: 50, kcal: 30, sugar: 5, protein: 1, satFat: 2, sodium: 30 },
+        골드스윗L: { kcal: 30, sugar: 5, protein: 1, satFat: 2, sodium: 30 },
       },
       masterByCode: {},
       menuAllergenMap,
@@ -361,25 +364,35 @@ describe('buildPizzaSheet', () => {
       fat: 8,
       sodium: 450,
     });
-    // 치즈크러스트L: 엣지 절대 총량(kcal 20 등)이 한판 총량(1600kcal 등)에 더해진 뒤 150g 기준 환산.
+    // 치즈크러스트L: 엣지 절대 총량(kcal 20 등)이 한판 총량(1600kcal 등)에 더해진 뒤 합산 중량 900g 기준 150g 환산.
+    // kcal (1600+20)/900×150 = 270, 당 82/900×150 = 13.7, 단백질 163 → 27.2, 포화지방 41 → 6.8, 나트륨 2440 → 406.7
     expect(
       sheetRows.find(row => row.crustLabel === '치즈크러스트' && row.side === 'L')
     ).toMatchObject({
       weight: 150,
-      kcal: 304,
-      sugar: 15,
-      protein: 31,
-      fat: 8,
-      sodium: 458,
+      kcal: 270,
+      sugar: 14,
+      protein: 27,
+      fat: 7,
+      sodium: 407,
     });
+    // 골드스윗R: 합산 중량 650g — kcal 1110 → 256.2, 당 53 → 12.2, 단백질 109 → 25.2, 포화지방 26 → 6, 나트륨 1530 → 353.1
     expect(sheetRows.find(row => row.crustLabel === '골드스윗' && row.side === 'R')).toMatchObject({
       weight: 150,
-      kcal: 278,
-      sugar: 13,
-      protein: 27,
-      // 포화지방 (4×6 + 2) × 150 / 600 = 6.5 → 7 (전엔 100g 값을 4.3으로 먼저 반올림해 6이었다)
-      fat: 7,
-      sodium: 383,
+      kcal: 256,
+      sugar: 12,
+      protein: 25,
+      fat: 6,
+      sodium: 353,
+    });
+    // 엣지 중량이 없으면 0g으로 계산하지 않고, 빈칸으로 사라지지 않게 "계산 불가 — 엣지 중량 미입력"으로 드러낸다
+    expect(sheetRows.find(row => row.crustLabel === '골드스윗' && row.side === 'L')).toMatchObject({
+      kcal: '계산 불가',
+      sugar: '계산 불가',
+      protein: '계산 불가',
+      fat: '계산 불가',
+      sodium: '계산 불가',
+      missingNote: '엣지 중량 미입력',
     });
     expect(sheetRows.find(row => row.crustLabel === '씬바샤삭' && row.side === 'L')).toMatchObject({
       weight: 150,
@@ -499,6 +512,13 @@ describe('buildPizzaSheet', () => {
 });
 
 describe('buildSetHalfSheet', () => {
+  // 엣지 열량 0 — 엣지 후보 총열량이 베이스와 같아 기대값 계산을 단순하게 한다
+  const zeroEdges = {
+    치즈크러스트L: { weight: 1, kcal: 0 },
+    치즈크러스트R: { weight: 1, kcal: 0 },
+    골드스윗L: { weight: 1, kcal: 0 },
+    골드스윗R: { weight: 1, kcal: 0 },
+  };
   // 2026-09-22: 1회 중량은 계산 범위 대신 매장 표기 기준 299g 고정(세트박스·하프앤하프 공통)
   test('세트박스·하프앤하프 행의 1회 중량은 299g으로 고정하고 열량은 구성 전체 기준이다', () => {
     const rows = buildSetHalfSheet({
@@ -510,12 +530,16 @@ describe('buildSetHalfSheet', () => {
       rawMap: {
         'P-A__석쇠L': { weight: 100, kcal: 100 },
         'P-B__석쇠L': { weight: 120, kcal: 200 },
+        'P-A__씬바사삭L': { weight: 100, kcal: 100 },
+        'P-B__씬바사삭L': { weight: 120, kcal: 200 },
         'S-1__단품': { weight: 80, kcal: 10 },
       },
       edgeMap: {
         치즈크러스트L: { weight: 20, kcal: 50 },
+        골드스윗L: { weight: 10, kcal: 20 },
       },
-      masterByCode: {},
+      // L 사이즈만 판매하는 피자 — R 값은 필요 없다
+      masterByCode: { 'P-A-L': {}, 'P-B-L': {} },
       menuAllergenMap,
       setComps: [
         {
@@ -539,6 +563,76 @@ describe('buildSetHalfSheet', () => {
     });
     // 구성에 따라 달라지는 알레르기는 빈칸 대신 안내 문구를 넣는다.
     expect(rows.map(row => row.allergen)).toEqual(rows.map(() => '개별 메뉴 표시 참조'));
+  });
+
+  test('하프앤하프 행은 피자가 1종뿐이면 조합이 없어 열량을 — 로 둔다', () => {
+    const rows = buildSetHalfSheet({
+      menus: [{ menuCode: 'P-A', menuName: '가 피자', category: '피자' }],
+      rawMap: {
+        'P-A__석쇠L': { weight: 100, kcal: 100 },
+        'P-A__석쇠R': { weight: 100, kcal: 90 },
+        'P-A__씬바사삭L': { weight: 100, kcal: 80 },
+      },
+      edgeMap: zeroEdges,
+      masterByCode: {},
+      menuAllergenMap,
+      setComps: [],
+    });
+    expect(rows.filter(row => row.kind === 'half')).toEqual([
+      expect.objectContaining({ side: 'L', minKcal: '—', maxKcal: '—' }),
+      expect.objectContaining({ side: 'R', minKcal: '—', maxKcal: '—' }),
+    ]);
+  });
+
+  test('영양값이 빠진 피자가 있으면 하프앤하프·세트박스 행은 계산 불가와 누락 목록을 갖는다', () => {
+    const rows = buildSetHalfSheet({
+      menus: [
+        { menuCode: 'P-A', menuName: '가 피자', category: '피자' },
+        { menuCode: 'P-B', menuName: '나 피자', category: '피자' },
+      ],
+      rawMap: {
+        'P-A__석쇠L': { weight: 100, kcal: 100 },
+        'P-A__석쇠R': { weight: 100, kcal: 90 },
+        'P-A__씬바사삭L': { weight: 100, kcal: 80 },
+        'P-B__석쇠L': { weight: 100, kcal: 200 },
+        'P-B__씬바사삭L': { weight: 100, kcal: 160 },
+      },
+      edgeMap: zeroEdges,
+      masterByCode: {},
+      menuAllergenMap,
+      setComps: [
+        { kind: 'set', setName: '테스트', setSide: 'L', slots: [] },
+        { kind: 'set', setName: '테스트', setSide: 'R', slots: [] },
+      ],
+    });
+    const byName = Object.fromEntries(rows.map(row => [row.menuName, row]));
+    // L은 누락 없음: 반반 (가 100 + 나 200)/2 = 150 (엣지 0kcal이라 모든 크러스트 같음, 씬 (80+160)/2 = 120)
+    expect(byName['하프앤하프 L']).toMatchObject({ minKcal: 120, maxKcal: 150 });
+    expect(byName['하프앤하프 L'].missingNote).toBeUndefined();
+    expect(byName['하프앤하프 R']).toMatchObject({
+      minKcal: '계산 불가',
+      maxKcal: '계산 불가',
+      missingNote: '나 피자(석쇠R·치즈크러스트R·골드스윗R)',
+    });
+    expect(byName['테스트 L세트']).toMatchObject({ minKcal: 80, maxKcal: 200 });
+    expect(byName['테스트 R세트']).toMatchObject({ minKcal: '계산 불가', maxKcal: '계산 불가' });
+    expect(setHalfMissingNotes(rows)).toEqual([
+      '※ 하프앤하프 R 계산 불가 — 누락: 나 피자(석쇠R·치즈크러스트R·골드스윗R)',
+      '※ 테스트 R세트 계산 불가 — 누락: 나 피자(석쇠R·치즈크러스트R·골드스윗R)',
+    ]);
+
+    // 엑셀·인쇄(PDF)에도 같은 누락 안내가 들어간다
+    const workbook = buildNutritionLabelWorkbook({ setHalfSheet: rows });
+    const cells = workbook.rows.flat().map(String);
+    expect(cells).toContain('계산 불가');
+    expect(cells).toContain(
+      '※ 하프앤하프 R 계산 불가 — 누락: 나 피자(석쇠R·치즈크러스트R·골드스윗R)'
+    );
+    // 고객용 포스터 인쇄에는 누락 목록·"계산 불가" 문구를 싣지 않는다(셀은 "—")
+    const html = buildNutritionLabelPrintHtml({ setHalfSheet: rows });
+    expect(html).not.toContain('누락:');
+    expect(html).not.toContain('계산 불가');
+    expect(html).not.toContain('poster-missing-note');
   });
 
   test('setOrder(카테고리 전용 순서)로 여러 세트박스의 출력 순서를 바꿀 수 있다', () => {
@@ -578,26 +672,33 @@ describe('buildSetHalfSheet', () => {
     const rows = buildSetHalfSheet({
       menus: [
         { menuCode: 'P-REG', menuName: '일반 피자', category: '피자' },
+        { menuCode: 'P-REG2', menuName: '일반 피자2', category: '피자' },
         { menuCode: 'P-ONE-001', menuName: '1인용 테스트피자', category: '1인피자' },
       ],
       rawMap: {
         // 일반 피자: 총 600kcal (200kcal/100g × 300g) — L/R 동일하게 입력
         'P-REG__석쇠L': { weight: 300, kcal: 200 },
         'P-REG__석쇠R': { weight: 300, kcal: 200 },
+        // 일반 피자2: 총 900kcal (300kcal/100g × 300g)
+        'P-REG2__석쇠L': { weight: 300, kcal: 300 },
+        'P-REG2__석쇠R': { weight: 300, kcal: 300 },
+        'P-REG__씬바사삭L': { weight: 300, kcal: 200 },
+        'P-REG2__씬바사삭L': { weight: 300, kcal: 300 },
         // 1인용 피자: 총 125kcal (50kcal/100g × 250g) — 훨씬 낮아서 포함되면 반반 최저값을 지배함
-        'P-ONE-001__씬바사삭L': { weight: 250, kcal: 50 },
+        'P-ONE-001__석쇠L': { weight: 250, kcal: 50 },
       },
-      edgeMap: {},
+      edgeMap: zeroEdges,
       masterByCode: {},
       menuAllergenMap,
       setComps: [],
     });
 
     const halfRows = rows.filter(row => row.kind === 'half');
-    // 1인용이 제외됐다면 후보는 일반 피자 1개뿐 → 반반해도 같은 피자라 최저=최고=600.
+    // 1인용이 제외됐다면 서로 다른 일반 피자 2종 반반 (600 + 900)/2 = 750
+    // (포함됐다면 1인용의 나머지 크러스트 값이 없어 계산 불가가 된다)
     expect(halfRows).toEqual([
-      expect.objectContaining({ side: 'L', minKcal: 600, maxKcal: 600 }),
-      expect.objectContaining({ side: 'R', minKcal: 600, maxKcal: 600 }),
+      expect.objectContaining({ side: 'L', minKcal: 750, maxKcal: 750 }),
+      expect.objectContaining({ side: 'R', minKcal: 750, maxKcal: 750 }),
     ]);
   });
 
@@ -611,10 +712,11 @@ describe('buildSetHalfSheet', () => {
         // 일반 피자: 총 600kcal (200kcal/100g × 300g) — L/R 동일
         'P-REG__석쇠L': { weight: 300, kcal: 200 },
         'P-REG__석쇠R': { weight: 300, kcal: 200 },
+        'P-REG__씬바사삭L': { weight: 300, kcal: 200 },
         // 1인용 피자: 총 125kcal — 훨씬 낮아서 후보에 남으면 세트박스 최저값을 지배함
         'P-ONE-001__씬바사삭L': { weight: 250, kcal: 50 },
       },
-      edgeMap: {},
+      edgeMap: zeroEdges,
       masterByCode: {},
       menuAllergenMap,
       setComps: [{ kind: 'set', setName: '테스트세트', setSide: 'L', slots: [] }],

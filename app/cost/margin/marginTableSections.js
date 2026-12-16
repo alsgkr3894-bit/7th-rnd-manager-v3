@@ -1,3 +1,5 @@
+import { withSizeLabelAlias } from '@/lib/cost/margin/export-format';
+
 const LR_SIZE_LABELS = ['L', 'R'];
 const SINGLE_SIZE_LABEL = '단일';
 const SINGLE_SIZE_CATEGORIES = new Set(['1인피자', '사이드', '소스', '음료', '엣지', '추가토핑']);
@@ -72,7 +74,7 @@ function collectSizeLabels(rows, predicate = () => true) {
 function normalizeSingleSizeRows(row) {
   const sizes = Array.isArray(row?.sizes) ? row.sizes : [];
   if (sizes.length === 0) {
-    return [{ ...row, sizes: [], costMap: { ...(row?.costMap || {}), [SINGLE_SIZE_LABEL]: 0 } }];
+    return [{ ...row, sizes: [] }];
   }
 
   // 비-L/R 사이즈를 우선하되, 모두 L/R뿐이면(예: 사이드에 L/R 코드 변형) 그대로 보존.
@@ -95,6 +97,8 @@ function normalizeSingleSizeRows(row) {
           ? { [SINGLE_SIZE_LABEL]: row.costMap[origLabel] }
           : {}),
       },
+      costIssues: withSizeLabelAlias(row?.costIssues, origLabel, SINGLE_SIZE_LABEL),
+      priceIssues: withSizeLabelAlias(row?.priceIssues, origLabel, SINGLE_SIZE_LABEL),
     };
   });
 }

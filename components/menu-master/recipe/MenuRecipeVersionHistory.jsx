@@ -41,7 +41,7 @@ function DiffList({ title, items, tone }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
         {items.map((c, i) => (
           <span
-            key={c.key || c.ingredientName || i}
+            key={`${c.key || c.ingredientName}-${i}`}
             className="chip"
             style={{
               fontSize: 11,

@@ -25,11 +25,13 @@ export function createGroupIngredientLine(meta, unitPriceMap, sizeLabels = []) {
 export function computeGroupCostBySizes(ingredients = [], sizeLabels = [], unitPriceMap) {
   const result = {};
   for (const sizeLabel of sizeLabels) {
+    // 수량이 있는데 단가가 없는 줄이 있으면 그 사이즈 합계는 계산 불가(null)다 — 빼고 더하지 않는다.
     result[sizeLabel] = ingredients.reduce((acc, line) => {
-      const info = unitPriceMap.get(line.productCode);
-      if (!info?.unitPrice) return acc;
       const qty = parseFloat(line.quantities?.[sizeLabel]) || 0;
-      return acc + (qty ? info.unitPrice * qty : 0);
+      if (!qty) return acc;
+      const unitPrice = unitPriceMap.get(line.productCode)?.unitPrice;
+      if (acc == null || !(unitPrice > 0)) return null;
+      return acc + unitPrice * qty;
     }, 0);
   }
   return result;

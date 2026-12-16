@@ -26,6 +26,7 @@ describe('buildSalesStats', () => {
       catShares: [],
       groupRanking: [],
       kpi: null,
+      componentUsage: [],
     });
   });
 

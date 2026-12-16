@@ -41,12 +41,12 @@ describe('price lookup guards', () => {
 
     const result = await buildLatestPriceLookup();
 
-    expect(result).toEqual(
-      new Map([
-        ['A', 1200],
-        ['123', 0],
-      ])
-    );
+    expect([...result]).toEqual([
+      ['A', 1200],
+      ['123', 0],
+    ]);
+    // 제품코드는 대소문자·앞뒤 공백을 가리지 않고 찾는다
+    expect(result.get(' a ')).toBe(1200);
   });
 
   test('조회 중 예외가 나면 빈 Map을 반환한다', async () => {

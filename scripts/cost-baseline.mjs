@@ -233,10 +233,7 @@ async function collect(codes) {
       const printed = printMenus.find(
         item => item.menuName === row.menuName && item.categoryLabel === row.categoryLabel
       );
-      const printSum = printed?.components.reduce(
-        (sum, component) => sum + (component.sizeSubtotals?.[row.size] || 0),
-        0
-      );
+      const printSum = printed?.sizeTotals?.[row.size];
       return {
         code: row.menuCode,
         name: row.menuName,
@@ -279,8 +276,8 @@ function reportMenus(result) {
     problems += found.length;
     const v = menu.values;
     console.log(
-      `${found.length ? '확인' : '일치'}  ${menu.code} ${menu.name} (${menu.size}) — 수동 ${menu.manual.rounded}` +
-        ` (반올림 전 ${menu.manual.exact}) · 마스터 ${v.master} · 마진표 ${v.margin} · 보고서 ${v.report}` +
+      `${found.length ? '확인' : '일치'}  ${menu.code} ${menu.name} (${menu.size}) — 수동 ${menu.manual.exact}` +
+        ` · 마스터 ${v.master} · 마진표 ${v.margin} · 보고서 ${v.report}` +
         ` · 엑셀 ${v.excel} · 레시피시트 ${v.recipeSheet} · 인쇄 ${v.print}` +
         (found.length ? `\n      ${found.join(' / ')}` : '')
     );

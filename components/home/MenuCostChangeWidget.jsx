@@ -2,6 +2,11 @@
 import { Icon } from '@/components/icons';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
+import {
+  describeManualAssumed,
+  MANUAL_SAME_LABEL,
+  PAST_COST_SIMULATION_NOTE,
+} from '@/lib/report/cost-comparison';
 
 function formatCost(value) {
   return Number.isFinite(value) ? `${Math.round(value).toLocaleString()}원` : '—';
@@ -32,9 +37,11 @@ export function MenuCostChangeWidget({ data, router }) {
       <div className="card-header">
         <div>
           <div className="card-title">원가 변동한 메뉴</div>
-          <div className="card-sub">
+          <div className="card-sub" title={PAST_COST_SIMULATION_NOTE}>
             {data?.baseDate && data?.targetDate
-              ? `${formatDate(data.baseDate)} → ${formatDate(data.targetDate)} 단가 기준 · ${data.total}개`
+              ? `${formatDate(data.baseDate)} → ${formatDate(data.targetDate)} 단가 시뮬레이션 · ${data.total}개${
+                  data.notComparable > 0 ? ` · 단가 없어 비교 불가 ${data.notComparable}개` : ''
+                }`
               : '제때 단가 기준 원가 변동'}
           </div>
         </div>
@@ -69,6 +76,12 @@ export function MenuCostChangeWidget({ data, router }) {
                   </span>
                   <span className="pr-sub">
                     {formatCost(it.beforeCost)} → {formatCost(it.afterCost)}
+                    {it.manualAssumed && (
+                      <span title={describeManualAssumed(it.manualAssumed)}>
+                        {' '}
+                        · {MANUAL_SAME_LABEL}
+                      </span>
+                    )}
                   </span>
                 </div>
                 <span className={`price-chip ${up ? 'up' : 'down'}`}>

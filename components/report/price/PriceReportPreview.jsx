@@ -4,6 +4,12 @@ import { formatNumber } from '@/lib/format';
 import { useReportGeneratedMeta } from '@/hooks/useReportGeneratedMeta';
 import { asDisplayText, asFiniteNumber, asObjectArray } from '@/lib/ui/prop-guards';
 import { PARENT_COMPANY } from '@/lib/companies';
+import {
+  describeManualAssumed,
+  describeMissingPrices,
+  PAST_COST_SIMULATION_LABEL,
+  PAST_COST_SIMULATION_NOTE,
+} from '@/lib/report/cost-comparison';
 
 const STATUS_COLOR = {
   인상: 'var(--negative)',
@@ -35,6 +41,7 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
   const safeChanges = asObjectArray(changes);
   const safeCatSummary = asObjectArray(catSummary);
   const impactMenus = asObjectArray(costImpact?.menus);
+  const notComparable = asObjectArray(costImpact?.notComparable);
   const rising = safeChanges.filter(change => change.changeStatus === '인상').length;
   const falling = safeChanges.filter(change => change.changeStatus === '인하').length;
   const newItem = safeChanges.filter(change => change.changeStatus === '신규').length;
@@ -148,7 +155,7 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
 
       {opts.costImpact && safeChanges.length > 0 && (
         <div className="paper-section print-keep-together">
-          <div className="paper-section-title">원가 영향 메뉴</div>
+          <div className="paper-section-title">원가 영향 메뉴 — {PAST_COST_SIMULATION_LABEL}</div>
           {impactMenus.length === 0 ? (
             <div className="muted" style={{ fontSize: 13 }}>
               이번 단가 변동으로 원가가 달라진 메뉴가 없어요
@@ -165,6 +172,11 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
                 <span>
                   원가 하락 <b style={{ color: 'var(--positive)' }}>{costImpact.down}개</b>
                 </span>
+                {costImpact.uncomputable > 0 && (
+                  <span className="muted">
+                    원가 계산 불가로 비교 못 한 메뉴 {costImpact.uncomputable}개
+                  </span>
+                )}
               </div>
               <table className="paper-table" style={{ marginTop: 8 }}>
                 <thead>
@@ -191,6 +203,11 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
                           <span className="muted" style={{ fontSize: 11, marginLeft: 6 }}>
                             {asDisplayText(menu.category)}
                           </span>
+                          {menu.manualAssumed && (
+                            <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                              {describeManualAssumed(menu.manualAssumed)}
+                            </div>
+                          )}
                         </td>
                         <td className="num right muted">{formatNumber(menu.before)}</td>
                         <td className="num right" style={{ fontWeight: 700 }}>
@@ -213,6 +230,49 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
               </table>
             </>
           )}
+          {notComparable.length > 0 && (
+            <>
+              <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 6px' }}>
+                비교 불가 메뉴 {notComparable.length}개 — 그날 제때 단가가 없는 식자재를 써서 원가를
+                내지 않았어요(다른 단가로 대신하지 않음)
+              </div>
+              <table className="paper-table">
+                <thead>
+                  <tr>
+                    <th>메뉴</th>
+                    <th style={{ width: 90, textAlign: 'right' }}>현재 원가</th>
+                    <th>사유</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {notComparable.map((menu, index) => (
+                    <tr key={`not-comparable-${menu.code || menu.name}-${menu.size}-${index}`}>
+                      <td style={{ fontWeight: 600 }}>
+                        {asDisplayText(menu.name, '—')}
+                        {menu.size && !asDisplayText(menu.name).endsWith(menu.size)
+                          ? ` ${menu.size}`
+                          : ''}
+                        <span className="muted" style={{ fontSize: 11, marginLeft: 6 }}>
+                          {asDisplayText(menu.category)}
+                        </span>
+                      </td>
+                      <td className="num right">
+                        {menu.after == null ? '계산 불가' : formatNumber(menu.after)}
+                      </td>
+                      <td className="muted" style={{ fontSize: 12 }}>
+                        {describeMissingPrices(menu.missing)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+          <div className="muted" style={{ fontSize: 11, marginTop: 8 }}>
+            {PAST_COST_SIMULATION_NOTE}
+            {asObjectArray(costImpact?.manualAssumedIngredients).length > 0 &&
+              ` ${describeManualAssumed(costImpact.manualAssumedIngredients)}.`}
+          </div>
         </div>
       )}
 

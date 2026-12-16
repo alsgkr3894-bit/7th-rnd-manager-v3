@@ -141,7 +141,14 @@ function RecipeSummaryCards({ recipeSummary, costRateTone }) {
       }}
     >
       <SummaryCard label="구성품" value={`${recipeSummary.directComponentCount || 0}개`} />
-      <SummaryCard label="예상 원가" value={`${formatNumber(recipeSummary.totalCost)}원`} />
+      <SummaryCard
+        label="예상 원가"
+        value={
+          recipeSummary.costComputable === false
+            ? '계산 불가'
+            : `${formatNumber(recipeSummary.totalCost)}원`
+        }
+      />
       <SummaryCard
         label="원가율"
         value={recipeSummary.costRate == null ? '—' : formatPercent(recipeSummary.costRate)}
@@ -177,7 +184,11 @@ function RecipeSummaryLine({ recipeSummary, costRateTone }) {
         margin: '0 0 8px',
       }}
     >
-      {recipeSummary.commonGroupCount > 0 ? (
+      {recipeSummary.costComputable === false ? (
+        <span>
+          예상 원가 <b style={{ color: 'var(--warn)' }}>계산 불가</b>
+        </span>
+      ) : recipeSummary.commonGroupCount > 0 ? (
         <span>
           직접 원가{' '}
           <b style={{ color: 'var(--text-1)' }}>{formatNumber(recipeSummary.directCost)}원</b>

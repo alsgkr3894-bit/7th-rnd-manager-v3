@@ -1,6 +1,7 @@
 'use client';
 import { OptGroup, Check } from '@/components/report/ReportBuilderShell';
 import { safeMonth, safeYear } from '@/lib/report/period';
+import { ShipmentCoverageChips } from '@/components/jette/ShipmentCoverageChips';
 
 export function ShipmentReportOptions({
   safeAvailPeriods,
@@ -13,6 +14,7 @@ export function ShipmentReportOptions({
   updFmt,
   docFormat,
   safeOpts,
+  coverage,
 }) {
   return (
     <>
@@ -78,6 +80,7 @@ export function ShipmentReportOptions({
         ) : (
           <div style={{ fontSize: 12, color: 'var(--text-3)' }}>업로드된 데이터가 없어요</div>
         )}
+        <ShipmentCoverageChips coverage={coverage} />
       </OptGroup>
 
       <OptGroup label="표시 범위">

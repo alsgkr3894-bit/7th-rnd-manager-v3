@@ -7,7 +7,12 @@ import { getAllMenuMaster } from '@/lib/menu-master';
 import { buildHiddenMenuCodeSet } from '@/lib/report/recipe-print-rows';
 import { buildCurrentPriceRowMap } from '@/lib/price/price-lookup';
 import { getMenuCodeRank } from '@/lib/menu-categories';
-import { applyEdgeSummaryCosts, buildRows, catRank } from '@/lib/cost/shared/buildSummaryRows';
+import {
+  applyEdgeSummaryCosts,
+  applyHalfHalfSummaryCosts,
+  buildRows,
+  catRank,
+} from '@/lib/cost/shared/buildSummaryRows';
 import { getAllEdges } from '@/lib/cost/edge-dough';
 
 export function sortAllSummaryRows(rows) {
@@ -39,6 +44,7 @@ export async function loadAllSummaryRows() {
   const rows = buildRows(visiblePrices, recipeMaps, unitPriceMap, recipeGroups);
   const masterByCode = new Map(masters.map(master => [master.menuCode, master]));
   applyEdgeSummaryCosts(rows, edges, unitPriceMap, masterByCode);
+  applyHalfHalfSummaryCosts(rows, masterByCode);
 
   return sortAllSummaryRows(rows);
 }

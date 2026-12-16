@@ -6,6 +6,17 @@ import { getUserExcluded, getUserRules } from '@/lib/sales';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 import { safeMonth, safeYear } from '@/lib/report/period';
 
+export function noRevenueMonthKeysOf(files) {
+  const keys = new Set();
+  for (const file of asObjectArray(files)) {
+    if (file.hasRevenueColumn === true) continue;
+    const y = safeYear(file.year, 0);
+    const m = safeMonth(file.month, 0);
+    if (y && m) keys.add(`${y}-${m}`);
+  }
+  return keys;
+}
+
 /**
  * 판매 원시 데이터 로드 훅.
  * 반환값: salesRows, excludedList, availYears, availMonthsByYear, defaultPeriod, dataError, isLoading
@@ -16,6 +27,7 @@ export function useSalesReportData() {
   const [excludedList, setExcludedList] = useState([]);
   const [availYears, setAvailYears] = useState([]);
   const [availMonthsByYear, setAvailMonthsByYear] = useState({});
+  const [noRevenueMonthKeys, setNoRevenueMonthKeys] = useState(() => new Set());
   const [defaultPeriod, setDefaultPeriod] = useState(null);
   const [dataError, setDataError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -29,10 +41,11 @@ export function useSalesReportData() {
     initDB()
       .then(async () => {
         try {
-          const [rows, excluded, rules] = await Promise.all([
+          const [rows, excluded, rules, files] = await Promise.all([
             getAll('sales_rows'),
             getUserExcluded(),
             getUserRules(),
+            getAll('sales_files'),
           ]);
           if (ignore) return;
 
@@ -68,6 +81,7 @@ export function useSalesReportData() {
           for (const y of years) byYearArr[y] = [...byYear[y]].sort((a, b) => a - b);
 
           setSalesRows(safeRows);
+          setNoRevenueMonthKeys(noRevenueMonthKeysOf(files));
           setExcludedList([...excludedNames].sort((a, b) => a.localeCompare(b, 'ko')));
           setAvailYears(years);
           setAvailMonthsByYear(byYearArr);
@@ -106,6 +120,7 @@ export function useSalesReportData() {
     excludedList,
     availYears,
     availMonthsByYear,
+    noRevenueMonthKeys,
     defaultPeriod,
     dataError,
     isLoading,

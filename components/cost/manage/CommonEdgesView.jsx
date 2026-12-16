@@ -7,7 +7,7 @@ import { SearchBox } from '@/components/ui/SearchBox';
 import { Pagination } from '@/components/ui/Pagination';
 import { SortButton } from '@/components/ui/SortButton';
 import { EdgeCard } from '@/components/cost/edge-dough/EdgeCard';
-import { edgeTotalCost, seedPlaceholderEdges } from '@/lib/cost/edge-dough';
+import { edgeCostResult, seedPlaceholderEdges } from '@/lib/cost/edge-dough';
 import {
   SelectionToolbar,
   sortButtonOptions,
@@ -68,7 +68,7 @@ export function CommonEdgesView({
       { id: 'name', label: '이름', key: edge => edge.edgeType },
       { id: 'code', label: '코드', key: edge => edge.edgeCode },
       { id: 'size', label: '규격', key: edge => edge.size },
-      { id: 'cost', label: '원가', key: edge => edgeTotalCost(edge, unitPriceMap) },
+      { id: 'cost', label: '원가', key: edge => edgeCostResult(edge, unitPriceMap).cost },
     ],
     [unitPriceMap]
   );

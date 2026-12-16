@@ -1,5 +1,7 @@
 'use client';
 import { NUTRITION_FIELDS } from '@/lib/nutrition/values/store';
+import { EDGE_WEIGHT_MISSING_NOTE } from '@/lib/nutrition/values/calc';
+import { MISSING_NUTRITION_LABEL } from '@/lib/nutrition/values/set-calc';
 import { asDisplayText } from '@/lib/ui/prop-guards';
 
 /** 영양성분 결과 테이블의 데이터 행 — 크러스트 배지 + 영양 셀. */
@@ -8,11 +10,16 @@ export function NutritionResultRow({ row, isEmpty }) {
   const isCheeseCrust = crustType.includes('치즈');
   const isGoldCrust = crustType.includes('골드');
   return (
-    <tr style={{ opacity: isEmpty ? 0.35 : 1 }}>
+    <tr style={{ opacity: isEmpty && !row.edgeWeightMissing ? 0.35 : 1 }}>
       <td>
         <div style={{ fontWeight: 600 }}>{row.menuName}</div>
         {row.isDerived && (
           <div style={{ fontSize: 11, color: 'var(--text-4)' }}>↳ {row.baseMenuName}</div>
+        )}
+        {row.edgeWeightMissing && (
+          <div style={{ fontSize: 11, color: 'var(--negative)' }}>
+            {MISSING_NUTRITION_LABEL} — {EDGE_WEIGHT_MISSING_NOTE}
+          </div>
         )}
       </td>
       <td>
@@ -30,7 +37,7 @@ export function NutritionResultRow({ row, isEmpty }) {
       </td>
       {NUTRITION_FIELDS.map(f => (
         <td key={f.key} className="right">
-          {isEmpty ? '—' : (row[f.key] ?? '—')}
+          {row.edgeWeightMissing ? MISSING_NUTRITION_LABEL : isEmpty ? '—' : (row[f.key] ?? '—')}
         </td>
       ))}
     </tr>

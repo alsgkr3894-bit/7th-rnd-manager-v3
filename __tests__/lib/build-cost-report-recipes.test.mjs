@@ -299,7 +299,9 @@ describe('buildCostReportData recipe precedence', () => {
       catMeta
     );
 
-    expect(report.pizza.menus[0].cost).toBe(0);
+    // 단가 없는 구성품은 0원이 아니라 계산 불가(null) — 구형 원가레시피로 대체하지도 않는다.
+    expect(report.pizza.menus[0].cost).toBeNull();
+    expect(report.pizza.menus[0].costIssue).toContain('단가 없음');
   });
 
   test('빈 canonical 레시피는 구형 원가레시피 원가를 폴백으로 사용하지 않는다', () => {

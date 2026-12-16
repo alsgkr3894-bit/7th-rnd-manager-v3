@@ -5,6 +5,8 @@ import { applyDiscount, calcNetRevenue, calcPlatformMargin } from '@/lib/cost/ma
 import { copyText } from '@/lib/ui/clipboard';
 import { MC } from '@/lib/cost/margin/rate-color';
 import { HALF_HALF_COST_NOTE, formatHalfHalfBasis } from '@/lib/cost/half-half';
+import { describeCostIssues } from '@/lib/cost/shared/effective-cost';
+import { describeManualAssumed, MANUAL_SAME_LABEL } from '@/lib/report/cost-comparison';
 
 export { MC };
 
@@ -51,6 +53,14 @@ export const MarginRow = memo(function MarginRow({
             }}
           >
             {r.menuCode}
+          </div>
+        )}
+        {r.manualAssumed && (
+          <div
+            title={describeManualAssumed(r.manualAssumed)}
+            style={{ fontSize: 10, color: 'var(--text-4)', fontWeight: 400 }}
+          >
+            {MANUAL_SAME_LABEL}
           </div>
         )}
       </td>
@@ -113,6 +123,13 @@ export const MarginRow = memo(function MarginRow({
                   {formatNumber(s.sellingPrice)}
                   <span className="mt-won">원</span>
                 </>
+              ) : r.priceIssues?.[l] ? (
+                <span
+                  title={r.priceIssues[l]}
+                  style={{ fontSize: 11, color: 'var(--warn)', fontWeight: 700 }}
+                >
+                  판매가 미설정
+                </span>
               ) : (
                 '—'
               )}
@@ -132,6 +149,13 @@ export const MarginRow = memo(function MarginRow({
                   {formatNumber(Math.round(cost))}
                   <span className="mt-won">원</span>
                 </>
+              ) : r.costIssues?.[l] ? (
+                <span
+                  title={`원가 계산 불가: ${describeCostIssues(r.costIssues[l])}`}
+                  style={{ fontSize: 11, color: 'var(--warn)', fontWeight: 700 }}
+                >
+                  계산 불가
+                </span>
               ) : (
                 '—'
               )}
@@ -187,7 +211,11 @@ export const MarginRow = memo(function MarginRow({
                   const s = r.sizes?.find(s => s.label === l);
                   const p = s?.sellingPrice || 0;
                   const rate = hasCost && p ? ((cost / p) * 100).toFixed(1) + '%' : '-';
-                  const costText = hasCost ? formatNumber(Math.round(cost)) + '원' : '-';
+                  const costText = hasCost
+                    ? formatNumber(Math.round(cost)) + '원'
+                    : r.costIssues?.[l]
+                      ? '계산 불가'
+                      : '-';
                   return `${l}: 판매가 ${p ? formatNumber(p) + '원' : '-'} / 원가 ${costText} / ${rate}`;
                 }),
               ];

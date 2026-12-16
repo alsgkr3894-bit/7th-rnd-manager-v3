@@ -103,7 +103,11 @@ export function MenuMasterEditFields({
             setField={setField}
           />
           <PriceField value={form.price} error={errors.price} setField={setField} />
-          <StatusField value={form.status} setField={setField} />
+          <StatusField
+            value={form.status}
+            discontinuedAt={form.discontinuedAt}
+            setField={setField}
+          />
         </div>
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <ComponentOnlyField value={form.componentOnly} setField={setField} />

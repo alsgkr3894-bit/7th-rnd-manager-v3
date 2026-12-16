@@ -1,6 +1,8 @@
 'use client';
 
 import { FieldLabel } from '@/components/menu-master/MenuMasterFieldPrimitives';
+import { DateInput } from '@/components/DateInput';
+import { todayLocalDate } from '@/lib/date/local-date';
 
 export function PriceField({ value, error, setField }) {
   return (
@@ -32,15 +34,35 @@ export function PriceField({ value, error, setField }) {
   );
 }
 
-export function StatusField({ value, setField }) {
+export function StatusField({ value, discontinuedAt, setField }) {
+  function handleStatusChange(next) {
+    setField('status', next);
+    if (next !== 'discontinued') setField('discontinuedAt', '');
+    else if (value !== 'discontinued') setField('discontinuedAt', todayLocalDate());
+  }
   return (
     <div>
       <FieldLabel>상태</FieldLabel>
-      <select className="input" value={value} onChange={e => setField('status', e.target.value)}>
+      <select className="input" value={value} onChange={e => handleStatusChange(e.target.value)}>
         <option value="active">활성</option>
         <option value="discontinued">단종</option>
         <option value="test">테스트</option>
       </select>
+      {value === 'discontinued' && (
+        <div style={{ marginTop: 8 }}>
+          <FieldLabel>단종일</FieldLabel>
+          <DateInput
+            className="input"
+            value={discontinuedAt}
+            onChange={e => setField('discontinuedAt', e.target.value)}
+          />
+          {!discontinuedAt && (
+            <div style={{ marginTop: 4, fontSize: 11, color: 'var(--warn)' }}>
+              단종일 미등록 — 비워 두면 판매량 보고서에서 단종일 이후 판매를 점검하지 못합니다
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

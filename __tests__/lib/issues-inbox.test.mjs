@@ -17,6 +17,7 @@ import { findBrokenRecipeRefs } from '@/lib/issues/broken-refs';
 import { runIssueSources } from '@/lib/issues/collect';
 import { QUALITY_KINDS } from '@/lib/menu-master/data-quality';
 import { ISSUE_KINDS } from '@/lib/menu-master/recipe-issues';
+import { COST_COMMON_EDGES_ROUTE } from '@/lib/cost/routes';
 
 const read = path => readFileSync(resolve(path), 'utf8');
 const menu = { id: 3, menuCode: 'P-1-L', menuName: '피자', size: 'L' };
@@ -83,14 +84,17 @@ describe('통합 이슈함 항목', () => {
       menuCode: menu.menuCode,
     }));
     const items = qualityItems({ issues });
+    // 엣지 원가 누락은 레시피 이슈(엣지 제외)와 겹치지 않아 이슈함에 낸다(2026-12-16), 엣지 관리로 연결한다.
     expect(items.map(item => item.id.split(':')[1])).toEqual([
       'duplicate-code',
+      'missing-edge-cost',
       'missing-nutrition',
       'missing-origin',
       'missing-allergen',
     ]);
-    expect(items[1].href).toBe('/nutrition/menu?menuCode=P-1-L');
-    expect(items[1].detail).toContain('+ 버튼으로 추가');
+    expect(items[1].href).toBe(COST_COMMON_EDGES_ROUTE);
+    expect(items[2].href).toBe('/nutrition/menu?menuCode=P-1-L');
+    expect(items[2].detail).toContain('+ 버튼으로 추가');
   });
 
   test('식자재는 행마다 한 항목이고 단가 변동만 있으면 참고로 둔다', () => {

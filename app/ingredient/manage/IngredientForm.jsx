@@ -1,5 +1,5 @@
 'use client';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/icons';
 import { AllergenSection, OriginSection, PhotoSection } from './IngredientFormSections';
@@ -18,6 +18,7 @@ import { PriceTrendPanel } from './PriceTrendPanel';
 import { useIngredientFormController } from './useIngredientFormController';
 import { useIngredientReplacePreview } from './useIngredientReplacePreview';
 import { ImpactPreviewPanel } from '@/components/impact/ImpactPreviewPanel';
+import { resolveIngredientPackagePrice, UnitPriceMap } from '@/lib/recipe';
 
 export function IngredientForm({
   initial,
@@ -80,8 +81,18 @@ export function IngredientForm({
     handlePhotoFile,
     removePhoto,
   } = ctrl;
-  // 제때 단가가 있으면 수동 단가를 바꿔도 원가에는 제때 단가가 쓰인다.
-  const jettePrice = isJetteLinked && initial?.priceWithTax > 0 ? initial.priceWithTax : null;
+  // 영향 미리보기의 포장 단가는 원가 계산과 같은 우선순위(고정 단가 → 제때·묶음 단가 → 수동 단가)로 낸다
+  const priceRowMap = useMemo(() => {
+    const map = new UnitPriceMap();
+    for (const row of jettePriceRows) if (row?.productCode) map.set(row.productCode, row);
+    const code = initial?.productCode;
+    if (code && !map.has(code) && initial.lastJettePrice > 0) {
+      map.set(code, { productCode: code, priceWithTax: initial.lastJettePrice });
+    }
+    return map;
+  }, [jettePriceRows, initial]);
+  const impactPrice = meta =>
+    initial ? resolveIngredientPackagePrice(meta, priceRowMap).priceWithTax : null;
 
   return createPortal(
     <div
@@ -226,10 +237,16 @@ export function IngredientForm({
             {initial && initial.productCode && (
               <ImpactPreviewPanel
                 productCode={initial.productCode}
-                oldPrice={jettePrice ?? initial.priceOverride ?? initial.priceWithTax ?? null}
-                newPrice={
-                  jettePrice ?? (form.priceOverride !== '' ? Number(form.priceOverride) : null)
-                }
+                oldPrice={impactPrice(initial)}
+                newPrice={impactPrice({
+                  ...initial,
+                  freeProvided: form.freeProvided === true,
+                  priceOverride: isJetteLinked
+                    ? initial.priceOverride
+                    : form.priceOverride !== ''
+                      ? Number(form.priceOverride)
+                      : null,
+                })}
                 oldBaseQuantity={initial.baseQuantity ?? null}
                 newBaseQuantity={
                   form.baseQuantity !== ''

@@ -287,6 +287,18 @@ describe('menu readiness output coverage', () => {
     expect(row.dims.price).toEqual({ status: 'missing', detail: '판매가가 등록되지 않았습니다' });
   });
 
+  test('판매가 항목은 있어도 금액이 비어 있으면(null) 미작성이다 — 데이터 품질 기준과 같다', async () => {
+    const menus = [{ menuCode: 'S-003', menuName: '테스트사이드2', category: '사이드' }];
+    state.prices = [{ menuCode: 'S-003', price: null }];
+
+    const map = await buildMenuReadinessMap(menus, new Map());
+
+    expect(map.get('S-003').dims.price).toEqual({
+      status: 'missing',
+      detail: '판매가가 등록되지 않았습니다',
+    });
+  });
+
   test('엣지가 아닌 카테고리는 판매가 0원이 여전히 경고다', async () => {
     const menus = [{ menuCode: 'S-002', menuName: '테스트사이드', category: '사이드' }];
     state.prices = [{ menuCode: 'S-002', price: 0 }];

@@ -250,3 +250,14 @@ describe('화면 연결', () => {
     );
   });
 });
+
+describe('readSettingsSyncState', () => {
+  test('prints가 null이면 상태 없음으로 본다', async () => {
+    const { readSettingsSyncState, SETTINGS_SYNC_STATE_KEY } =
+      await import('../../lib/settings-sync/client.js');
+    stored.set(SETTINGS_SYNC_STATE_KEY, JSON.stringify({ at: 'x', prints: null }));
+    expect(readSettingsSyncState()).toBeNull();
+    stored.set(SETTINGS_SYNC_STATE_KEY, JSON.stringify({ at: 'x', prints: { a: '1' } }));
+    expect(readSettingsSyncState()).toEqual({ at: 'x', prints: { a: '1' } });
+  });
+});

@@ -179,4 +179,17 @@ describe('sales report export helpers', () => {
     expect(categorySheetNames.every(name => name.length <= 31)).toBe(true);
     expect(categorySheetNames.every(name => !/[\\/?*[\]:]/.test(name))).toBe(true);
   });
+
+  test('매출 합계가 null이면 0이 아니라 미집계로 표시한다', () => {
+    const sheets = buildSalesReportWorkbookSheets({
+      periodLabel: '2026년',
+      periodMode: 'year',
+      scope: '전체',
+      kpi: { current: 10, previous: 5, revenue: null },
+      catShares: [],
+      groupRanking: [],
+      opts: { summary: true, revenue: true },
+    });
+    expect(sheets[0].rows).toContainEqual(['총 매출액', '미집계']);
+  });
 });

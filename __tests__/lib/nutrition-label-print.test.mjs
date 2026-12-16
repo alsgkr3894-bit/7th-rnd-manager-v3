@@ -161,6 +161,31 @@ describe('buildNutritionLabelPrintHtml', () => {
     expect(count('<td rowspan="2" class="poster-allergen">개별 메뉴 표시 참조</td>')).toBe(2);
   });
 
+  test('사이드·파스타·원산지는 행 수 제한 없이 전부 출력하고, 구획 제목은 표와 떨어지지 않는다', () => {
+    const simple = (name, i) => ({ menuName: `${name}${i}`, weight: 100, kcal: 200 + i });
+    const html = buildNutritionLabelPrintHtml({
+      sideSheet: [
+        ...Array.from({ length: 30 }, (_, i) => simple('사이드메뉴', i + 1)),
+        ...Array.from({ length: 10 }, (_, i) => simple('크림파스타', i + 1)),
+      ],
+      originStatementSheet: Array.from({ length: 40 }, (_, i) => ({
+        names: `원산지식자재${i + 1}`,
+        breakdown: '국내산',
+      })),
+    });
+
+    expect(html).toContain('사이드메뉴30</td>');
+    expect(html).toContain('크림파스타10</td>');
+    expect(html).toContain('<strong>원산지식자재40</strong>');
+    expect(html.match(/<td class="poster-menu-name small">사이드메뉴\d+<\/td>/g)).toHaveLength(30);
+    expect(html.match(/<td class="poster-menu-name small">크림파스타\d+<\/td>/g)).toHaveLength(10);
+    expect(html.match(/<strong>원산지식자재\d+<\/strong>/g)).toHaveLength(40);
+    expect(html).not.toContain('poster-more-cell');
+    expect(html).not.toMatch(/외 \d+건/);
+    expect(html).toMatch(/\.nutrition-poster-section-title \{[^}]*break-after:avoid/);
+    expect(html).toContain('thead { display: table-header-group; }');
+  });
+
   test('배열이 아닌 시트와 잘못된 행은 빈 본문으로 안전하게 처리한다', () => {
     const html = buildNutritionLabelPrintHtml({
       pizzaSheet: null,

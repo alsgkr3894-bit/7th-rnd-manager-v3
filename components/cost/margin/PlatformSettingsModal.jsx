@@ -3,9 +3,11 @@ import { useReducer } from 'react';
 import { PlatformEditorPanel } from './platform-settings/PlatformEditorPanel';
 import { PlatformSelector } from './platform-settings/PlatformSelector';
 import { PlatformSettingsShell } from './platform-settings/PlatformSettingsShell';
+import { showToast } from '@/components/Toast';
 import {
   cleanPlatformsForSave,
   initPlatformSettingsState,
+  platformSettingsErrors,
   platformSettingsReducer,
 } from './platform-settings/platformSettingsState';
 
@@ -19,6 +21,16 @@ export function PlatformSettingsModal({ platforms, onSave, onClose }) {
   const sel = plats.find(p => p.id === selId) ?? null;
 
   function handleSave() {
+    const errors = platformSettingsErrors(plats);
+    if (errors.length > 0) {
+      showToast(
+        `저장하지 않았습니다 — ${errors.slice(0, 3).join(' / ')}${
+          errors.length > 3 ? ` 외 ${errors.length - 3}건` : ''
+        }`,
+        'error'
+      );
+      return;
+    }
     onSave?.(cleanPlatformsForSave(plats));
   }
 
