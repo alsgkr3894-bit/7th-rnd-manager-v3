@@ -13,4 +13,3 @@ export { SystemAppInfoCard } from './_system-settings/SystemAppInfoCard';
 export { SystemStorageStatusCard } from './_system-settings/SystemStorageStatusCard';
 export { SystemDangerZoneCard } from './_system-settings/SystemDangerZoneCard';
 export { SystemPhotoCleanupCard } from './_system-settings/SystemPhotoCleanupCard';
-export { SystemDataFixCard } from './_system-settings/SystemDataFixCard';
