@@ -33,6 +33,7 @@ function formatDate(value) {
 export function MenuCostChangeWidget({ data, router }) {
   const items = asObjectArray(data?.items).slice(0, 5);
   const noBaseline = data?.reason === 'NO_BASELINE';
+  const loadFailed = data?.reason === 'LOAD_FAILED';
 
   return (
     <div className="card">
@@ -52,7 +53,14 @@ export function MenuCostChangeWidget({ data, router }) {
         </button>
       </div>
 
-      {noBaseline ? (
+      {loadFailed ? (
+        <EmptyState
+          icon={<Icon.tag style={{ width: 28, height: 28 }} />}
+          title="원가 변동을 계산하지 못했어요"
+          desc="새로고침해도 계속되면 단가파일·레시피 데이터를 확인해 주세요"
+          compact
+        />
+      ) : noBaseline ? (
         <EmptyState
           icon={<Icon.tag style={{ width: 28, height: 28 }} />}
           title="비교할 이전 단가파일이 없어요"

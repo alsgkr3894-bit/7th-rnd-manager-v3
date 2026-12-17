@@ -108,4 +108,17 @@ describe('menu data quality report', () => {
     expect(report.categories.find(c => c.kind === QUALITY_KINDS.MISSING_ORIGIN).count).toBe(1);
     expect(report.categories.find(c => c.kind === QUALITY_KINDS.MISSING_ALLERGEN).count).toBe(1);
   });
+  test('selling price follows readiness (cost_selling_prices) when available', () => {
+    const menus = [
+      { menuCode: 'P-010-L', menuName: '마스터 가격 없음', category: '피자' },
+      { menuCode: 'P-011-L', menuName: '판매가표 없음', category: '피자', price: 20000 },
+    ];
+    const readinessMap = new Map([
+      ['P-010-L', readiness()],
+      ['P-011-L', readiness({ price: { status: 'missing', detail: '판매가 미등록' } })],
+    ]);
+    const report = buildMenuDataQualityReport(menus, new Map(), readinessMap);
+    const items = report.issues.filter(i => i.kind === QUALITY_KINDS.MISSING_SELLING_PRICE);
+    expect(items.map(i => i.menuCode)).toEqual(['P-011-L']);
+  });
 });

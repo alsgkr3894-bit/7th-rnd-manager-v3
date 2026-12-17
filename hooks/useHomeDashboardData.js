@@ -135,6 +135,7 @@ export function useHomeDashboardData({ chartTab }) {
         if (sm) setRecentSamples(sm);
         if (ca) setCostAlertData(ca);
         if (mcc) setMenuCostChanges(mcc);
+        else if (live[12].status === 'rejected') setMenuCostChanges({ reason: 'LOAD_FAILED' });
         if (tdo) setTodos(tdo);
         if (pl) setPipeline(pl);
         if (ws) setWeekSchedule(ws);
