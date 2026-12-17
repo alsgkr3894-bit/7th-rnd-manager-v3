@@ -1,7 +1,12 @@
 'use client';
 import { memo, Fragment } from 'react';
 import { formatNumber } from '@/lib/format';
-import { applyDiscount, calcNetRevenue, calcPlatformMargin } from '@/lib/cost/margin/platforms';
+import {
+  applyDiscount,
+  calcNetRevenue,
+  calcPlatformMargin,
+  isNetRevenueDeficit,
+} from '@/lib/cost/margin/platforms';
 import { copyText } from '@/lib/ui/clipboard';
 import { MC } from '@/lib/cost/margin/rate-color';
 import { HALF_HALF_COST_NOTE, formatHalfHalfBasis } from '@/lib/cost/half-half';
@@ -99,7 +104,11 @@ export const MarginRow = memo(function MarginRow({
               <td
                 key={l + '_n'}
                 className="mt-num"
-                style={{ textAlign: 'right', fontSize: 12, color: 'var(--text-2)' }}
+                style={{
+                  textAlign: 'right',
+                  fontSize: 12,
+                  color: net < 0 ? 'var(--negative)' : 'var(--text-2)',
+                }}
               >
                 {formatNumber(Math.round(net))}
                 <span className="mt-won">원</span>
@@ -124,6 +133,7 @@ export const MarginRow = memo(function MarginRow({
         const baseDisplay =
           baseCostRate != null ? (viewMode === 'margin' ? 100 - baseCostRate : baseCostRate) : null;
 
+        const deficit = hasCost && costRate == null && isNetRevenueDeficit(eff, net);
         const rateColor = display != null ? MC(display, viewMode, warnPct, critPct) : null;
         return (
           <Fragment key={l}>
@@ -197,6 +207,13 @@ export const MarginRow = memo(function MarginRow({
                   }}
                 >
                   {display.toFixed(1)}%
+                </span>
+              ) : deficit ? (
+                <span
+                  title="수수료 차감 후 수령액이 0원 이하입니다"
+                  style={{ fontSize: 11, color: 'var(--negative)', fontWeight: 700 }}
+                >
+                  적자
                 </span>
               ) : (
                 '—'

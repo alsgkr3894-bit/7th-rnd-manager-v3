@@ -93,8 +93,8 @@ describe('calcNetRevenue', () => {
     expect(calcNetRevenue(10000, null)).toBe(10000);
   });
 
-  test('수수료 합이 판매가 초과 → 0 (음수 방지)', () => {
-    expect(calcNetRevenue(1000, [{ type: 'fixed', value: 2000 }])).toBe(0);
+  test('수수료 합이 판매가 초과 → 음수 그대로(적자 표시, 2026-12-17 결정)', () => {
+    expect(calcNetRevenue(1000, [{ type: 'fixed', value: 2000 }])).toBe(-1000);
   });
 });
 

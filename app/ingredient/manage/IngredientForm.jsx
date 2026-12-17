@@ -19,6 +19,7 @@ import { useIngredientFormController } from './useIngredientFormController';
 import { useIngredientReplacePreview } from './useIngredientReplacePreview';
 import { ImpactPreviewPanel } from '@/components/impact/ImpactPreviewPanel';
 import { resolveIngredientPackagePrice, UnitPriceMap } from '@/lib/recipe';
+import { ingredientPriceKey } from '@/lib/cost/shared/ingredient-price-key';
 
 export function IngredientForm({
   initial,
@@ -234,9 +235,9 @@ export function IngredientForm({
               <PinnedPricePanel ingredient={initial} onChanged={onPinnedPriceChange} />
             )}
 
-            {initial && initial.productCode && (
+            {initial && ingredientPriceKey(initial) && (
               <ImpactPreviewPanel
-                productCode={initial.productCode}
+                productCode={ingredientPriceKey(initial)}
                 oldPrice={impactPrice(initial)}
                 newPrice={impactPrice({
                   ...initial,

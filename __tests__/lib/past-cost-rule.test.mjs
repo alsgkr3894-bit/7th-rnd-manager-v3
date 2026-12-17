@@ -79,6 +79,11 @@ jest.unstable_mockModule('@/lib/menu-recipes', () => ({
 jest.unstable_mockModule('@/lib/cost/recipe-groups/store', () => ({
   getAllRecipeGroups: jest.fn(async () => []),
 }));
+const actualEdgeDough = await import('../../lib/cost/edge-dough/index.js');
+jest.unstable_mockModule('@/lib/cost/edge-dough', () => ({
+  ...actualEdgeDough,
+  getAllEdges: jest.fn(async () => []),
+}));
 
 const { buildPastUnitPriceMap, buildUnitPriceMap } = await import('../../lib/recipe/index.js');
 const { componentEffectiveUnitPrice } = await import('../../lib/cost/shared/effective-cost.js');

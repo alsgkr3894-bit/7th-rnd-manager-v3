@@ -9,6 +9,7 @@ const getAllIngredients = jest.fn();
 const getAllRecipeGroups = jest.fn();
 const getActiveBrandId = jest.fn();
 const priceUploadListeners = [];
+const storeChangeListeners = [];
 
 jest.unstable_mockModule('@/lib/db', () => ({ hasStore: (...a) => hasStore(...a) }));
 jest.unstable_mockModule('@/lib/price', () => ({
@@ -36,6 +37,10 @@ jest.unstable_mockModule('@/lib/cost/recipe-groups/store', () => ({
 }));
 jest.unstable_mockModule('@/lib/active-brand', () => ({
   getActiveBrandId: (...a) => getActiveBrandId(...a),
+}));
+jest.unstable_mockModule('@/lib/cost/edge-dough', () => ({ getAllEdges: async () => [] }));
+jest.unstable_mockModule('@/lib/db/revision', () => ({
+  onStoresChanged: listener => storeChangeListeners.push(listener),
 }));
 
 // price-file-cost.js는 자체 node 테스트(price-file-cost.test.mjs)로 이미 검증했다 —
@@ -138,6 +143,24 @@ describe('getMenuCostChanges', () => {
     getAllMenuMaster.mockClear();
     await getMenuCostChanges();
 
+    expect(getAllMenuMaster).toHaveBeenCalledTimes(1);
+  });
+  test('레시피·식자재 등 원가 입력 저장소가 바뀌면 캐시를 무효화하고, 무관한 저장소는 무시한다', async () => {
+    getPriceFiles.mockResolvedValue([
+      { id: 2, updateDate: '2026-09-08' },
+      { id: 1, updateDate: '2026-09-01' },
+    ]);
+    getPriceRowsByFileId.mockResolvedValue([{ productCode: 'CHZ', priceWithTax: 1000 }]);
+
+    await getMenuCostChanges();
+    expect(storeChangeListeners).toHaveLength(1);
+    storeChangeListeners[0]({ stores: ['research_notes'] });
+    getAllMenuMaster.mockClear();
+    await getMenuCostChanges();
+    expect(getAllMenuMaster).not.toHaveBeenCalled();
+
+    storeChangeListeners[0]({ stores: ['menu_recipes'] });
+    await getMenuCostChanges();
     expect(getAllMenuMaster).toHaveBeenCalledTimes(1);
   });
 });
