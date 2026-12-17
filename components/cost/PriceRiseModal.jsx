@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { ModalFrame } from '@/components/ui/ModalFrame';
 import { formatNumber, formatPercent } from '@/lib/format';
-import { describeManualAssumed } from '@/lib/report/cost-comparison';
+import { describeManualAssumed, describeReplacedPrices } from '@/lib/report/cost-comparison';
 
 const MAX_ROWS = 20;
 
@@ -82,6 +82,11 @@ export function PriceRiseModal({ result, onConfirm, onLater }) {
                   {item.manualAssumed && (
                     <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
                       {describeManualAssumed(item.manualAssumed)}
+                    </div>
+                  )}
+                  {item.replacedPrice && (
+                    <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                      {describeReplacedPrices(item.replacedPrice)}
                     </div>
                   )}
                 </td>

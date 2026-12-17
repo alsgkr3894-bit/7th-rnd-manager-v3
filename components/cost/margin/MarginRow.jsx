@@ -6,7 +6,12 @@ import { copyText } from '@/lib/ui/clipboard';
 import { MC } from '@/lib/cost/margin/rate-color';
 import { HALF_HALF_COST_NOTE, formatHalfHalfBasis } from '@/lib/cost/half-half';
 import { describeCostIssues } from '@/lib/cost/shared/effective-cost';
-import { describeManualAssumed, MANUAL_SAME_LABEL } from '@/lib/report/cost-comparison';
+import {
+  describeManualAssumed,
+  describeReplacedPrices,
+  MANUAL_SAME_LABEL,
+  REPLACED_PRICE_LABEL,
+} from '@/lib/report/cost-comparison';
 
 export { MC };
 
@@ -61,6 +66,14 @@ export const MarginRow = memo(function MarginRow({
             style={{ fontSize: 10, color: 'var(--text-4)', fontWeight: 400 }}
           >
             {MANUAL_SAME_LABEL}
+          </div>
+        )}
+        {r.replacedPrice && (
+          <div
+            title={describeReplacedPrices(r.replacedPrice)}
+            style={{ fontSize: 10, color: 'var(--text-4)', fontWeight: 400 }}
+          >
+            {REPLACED_PRICE_LABEL}
           </div>
         )}
       </td>

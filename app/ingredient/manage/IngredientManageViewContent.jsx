@@ -5,6 +5,7 @@ import { IngredientJetteIssuesPanel } from '@/components/ingredient/IngredientJe
 import { IngredientManagePanel } from './IngredientManagePanel';
 import { IngredientSettingsPanel } from './IngredientSettingsPanel';
 import { IngredientReportPanel } from './IngredientReportPanel';
+import { IngredientReplacementLinksPanel } from './IngredientReplacementLinksPanel';
 
 const SuppliersView = dynamic(
   () => import('@/components/cost/ingredient-price/SuppliersView').then(m => m.SuppliersView),
@@ -19,7 +20,7 @@ const IngredientPriceView = dynamic(
 );
 
 /**
- * 탭(관리/단가/이슈/분류·태그/공급업체/보고서)별 본문. page.jsx가 조합한 훅 결과 묶음(`p`)을
+ * 탭(관리/단가/이슈/분류·태그/공급업체/보고서/대체 연결)별 본문. page.jsx가 조합한 훅 결과 묶음(`p`)을
  * 그대로 받아 각 탭 컴포넌트에 필요한 props로 풀어 전달한다.
  */
 export function IngredientManageViewContent({ p }) {
@@ -120,6 +121,10 @@ export function IngredientManageViewContent({ p }) {
           managedCount={view.managedCount}
           priceDate={priceDate}
         />
+      )}
+
+      {currentView === 'links' && (
+        <IngredientReplacementLinksPanel canEdit={!isViewer} onChanged={data.load} />
       )}
     </>
   );

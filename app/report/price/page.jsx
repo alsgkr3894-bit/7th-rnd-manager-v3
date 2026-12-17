@@ -144,6 +144,7 @@ export default function Page() {
     uncomputable: 0,
     missingIngredients: [],
     manualAssumedIngredients: [],
+    replacedPriceIngredients: [],
     latestIsCurrent: true,
   };
 

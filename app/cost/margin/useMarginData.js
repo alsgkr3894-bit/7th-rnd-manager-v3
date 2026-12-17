@@ -37,7 +37,7 @@ export function useMarginData({ asOfFileId = null } = {}) {
   }, []);
 
   const {
-    data: { rows, pastIncomplete, pastAssumed },
+    data: { rows, pastIncomplete, pastAssumed, pastReplaced },
     loading,
     error,
     reload,
@@ -102,6 +102,7 @@ export function useMarginData({ asOfFileId = null } = {}) {
       let allRows;
       let pastIncomplete = [];
       let pastAssumed = [];
+      let pastReplaced = [];
       if (asOfFileId == null) {
         allRows = buildRows(buildUnitPriceMap(meta, priceRowMap));
       } else {
@@ -109,6 +110,7 @@ export function useMarginData({ asOfFileId = null } = {}) {
           rows: allRows,
           pastIncomplete,
           pastAssumed,
+          pastReplaced,
         } = buildMarginPastRows({
           ingredients: meta,
           rowMap: priceRowMap,
@@ -133,10 +135,10 @@ export function useMarginData({ asOfFileId = null } = {}) {
         if (ra !== rb) return ra - rb;
         return (a.menuName || '').localeCompare(b.menuName || '', 'ko');
       });
-      return { rows: allRows, pastIncomplete, pastAssumed };
+      return { rows: allRows, pastIncomplete, pastAssumed, pastReplaced };
     },
     {
-      initialData: { rows: [], pastIncomplete: [], pastAssumed: [] },
+      initialData: { rows: [], pastIncomplete: [], pastAssumed: [], pastReplaced: [] },
       deps: [asOfFileId],
       onError: err => console.error('[CostMargin] load failed', err),
     }
@@ -156,6 +158,7 @@ export function useMarginData({ asOfFileId = null } = {}) {
     rows,
     pastIncomplete,
     pastAssumed,
+    pastReplaced,
     platforms,
     setPlatforms,
     loading,

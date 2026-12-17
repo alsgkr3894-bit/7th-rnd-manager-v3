@@ -3,8 +3,9 @@ import { costReportMenuLabel } from '@/lib/report/cost-menu-display';
 import {
   describeManualAssumed,
   describeMissingPrices,
+  describeReplacedPrices,
   PAST_COST_SIMULATION_LABEL,
-  PAST_COST_SIMULATION_NOTE,
+  PAST_COST_SIMULATION_PRINT_NOTE,
 } from '@/lib/report/cost-comparison';
 
 const RISE = 'var(--negative)';
@@ -115,8 +116,13 @@ export function CostReportChangeSection({ change, cats, onBaseChange }) {
                 <td style={{ fontWeight: 700 }}>
                   {costReportMenuLabel(menu)}
                   {menu.manualAssumed && (
-                    <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                    <div className="muted no-print" style={{ fontSize: 11, fontWeight: 400 }}>
                       {describeManualAssumed(menu.manualAssumed)}
+                    </div>
+                  )}
+                  {menu.replacedPrice && (
+                    <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                      {describeReplacedPrices(menu.replacedPrice)}
                     </div>
                   )}
                 </td>
@@ -186,6 +192,8 @@ export function CostReportChangeSection({ change, cats, onBaseChange }) {
                   <td style={{ fontWeight: 700 }}>{item.name}</td>
                   <td className="num right muted">
                     {formatNumber(item.beforePrice)}원{item.beforeManual && ' (수동)'}
+                    {item.beforeReplacedFrom &&
+                      ` (대체 전: ${item.beforeReplacedFrom.name}(${item.beforeReplacedFrom.productCode}))`}
                   </td>
                   <td className="num right">
                     {formatNumber(item.afterPrice)}원{item.afterManual && ' (수동)'}
@@ -202,11 +210,16 @@ export function CostReportChangeSection({ change, cats, onBaseChange }) {
       )}
 
       <p className="muted" style={{ fontSize: 11, marginTop: 8 }}>
-        {PAST_COST_SIMULATION_NOTE} 레시피를 고친 내용은 이 비교에 나타나지 않습니다.
+        {PAST_COST_SIMULATION_PRINT_NOTE} 레시피를 고친 내용은 이 비교에 나타나지 않습니다.
         {change.missingIngredients.length > 0 &&
           ` ${describeMissingPrices(change.missingIngredients)} — 이 식자재를 쓰는 메뉴는 비교 불가로 따로 표시했습니다.`}
-        {change.manualAssumedIngredients.length > 0 &&
-          ` ${describeManualAssumed(change.manualAssumedIngredients)}.`}
+        {change.replacedPriceIngredients.length > 0 &&
+          ` ${describeReplacedPrices(change.replacedPriceIngredients)}.`}
+        {change.manualAssumedIngredients.length > 0 && (
+          <span className="no-print">
+            {` ${describeManualAssumed(change.manualAssumedIngredients)}.`}
+          </span>
+        )}
       </p>
     </div>
   );

@@ -7,8 +7,9 @@ import { PARENT_COMPANY } from '@/lib/companies';
 import {
   describeManualAssumed,
   describeMissingPrices,
+  describeReplacedPrices,
   PAST_COST_SIMULATION_LABEL,
-  PAST_COST_SIMULATION_NOTE,
+  PAST_COST_SIMULATION_PRINT_NOTE,
 } from '@/lib/report/cost-comparison';
 
 const STATUS_COLOR = {
@@ -204,8 +205,16 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
                             {asDisplayText(menu.category)}
                           </span>
                           {menu.manualAssumed && (
-                            <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                            <div
+                              className="muted no-print"
+                              style={{ fontSize: 11, fontWeight: 400 }}
+                            >
                               {describeManualAssumed(menu.manualAssumed)}
+                            </div>
+                          )}
+                          {menu.replacedPrice && (
+                            <div className="muted" style={{ fontSize: 11, fontWeight: 400 }}>
+                              {describeReplacedPrices(menu.replacedPrice)}
                             </div>
                           )}
                         </td>
@@ -269,9 +278,14 @@ export function PriceReportPreview({ dateRange, changes, catSummary, costImpact,
             </>
           )}
           <div className="muted" style={{ fontSize: 11, marginTop: 8 }}>
-            {PAST_COST_SIMULATION_NOTE}
-            {asObjectArray(costImpact?.manualAssumedIngredients).length > 0 &&
-              ` ${describeManualAssumed(costImpact.manualAssumedIngredients)}.`}
+            {PAST_COST_SIMULATION_PRINT_NOTE}
+            {asObjectArray(costImpact?.replacedPriceIngredients).length > 0 &&
+              ` ${describeReplacedPrices(costImpact.replacedPriceIngredients)}.`}
+            {asObjectArray(costImpact?.manualAssumedIngredients).length > 0 && (
+              <span className="no-print">
+                {` ${describeManualAssumed(costImpact.manualAssumedIngredients)}.`}
+              </span>
+            )}
           </div>
         </div>
       )}

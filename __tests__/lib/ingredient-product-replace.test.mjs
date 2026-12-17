@@ -240,6 +240,21 @@ describe('replaceIngredientProductCode', () => {
     expect(c.replacedFromProductCode).toBe('B');
   });
 
+  test('되돌려 대체(B→A였다가 다시 A로)하면 A에 남은 "B로 대체됨" 표시를 지운다', async () => {
+    stores.cost_ingredients = [
+      { id: 1, productCode: 'A', ingredientName: 'A', replacedByProductCode: 'B' },
+      { id: 2, productCode: 'B', ingredientName: 'B', replacedFromProductCode: 'A' },
+    ];
+
+    await replaceIngredientProductCode('B', { productCode: 'A', ingredientName: 'A' });
+
+    const a = stores.cost_ingredients.find(r => r.productCode === 'A');
+    const b = stores.cost_ingredients.find(r => r.productCode === 'B');
+    expect(a.replacedByProductCode).toBeNull();
+    expect(a.replacedFromProductCode).toBe('B');
+    expect(b.replacedByProductCode).toBe('A');
+  });
+
   test('대체 대상에 이미 있는 분류·알레르기 정보는 기존 항목이 덮어쓰지 않는다', async () => {
     stores.cost_ingredients = [
       {

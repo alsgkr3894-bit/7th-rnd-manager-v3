@@ -1,7 +1,7 @@
 'use client';
 import { TabButton } from '@/components/cost/shared/TabButton';
 
-/** 식자재관리 상단 탭(관리/단가/이슈/분류·태그/공급업체/보고서). */
+/** 식자재관리 상단 탭(관리/단가/이슈/분류·태그/공급업체/보고서/대체 연결). */
 export function IngredientManageTabs({ view, onView, activeCount, issueCount }) {
   return (
     <div
@@ -34,6 +34,9 @@ export function IngredientManageTabs({ view, onView, activeCount, issueCount }) 
       </TabButton>
       <TabButton active={view === 'report'} onClick={() => onView('report')}>
         보고서
+      </TabButton>
+      <TabButton active={view === 'links'} onClick={() => onView('links')}>
+        대체 연결
       </TabButton>
     </div>
   );

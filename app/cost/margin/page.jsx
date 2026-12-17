@@ -19,6 +19,7 @@ import { MarginTableCard } from './_MarginTableCard';
 import {
   describeManualAssumed,
   describeMissingPrices,
+  describeReplacedPrices,
   PAST_COST_SIMULATION_LABEL,
 } from '@/lib/report/cost-comparison';
 
@@ -39,6 +40,7 @@ export default function Page() {
     rows,
     pastIncomplete,
     pastAssumed,
+    pastReplaced,
     platforms,
     setPlatforms,
     loading,
@@ -178,24 +180,29 @@ export default function Page() {
         }
         actions={
           <>
-            <select
-              className="form-input"
-              aria-label="기준 단가 파일"
+            <label
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
               title="과거 단가 파일을 고르면 그 날짜 단가 기준 원가를 봅니다(보기 전용)"
-              value={asOfFileId == null ? '' : String(asOfFileId)}
-              onChange={e => {
-                const picked = priceFiles.find(file => String(file.id) === e.target.value);
-                setAsOfFileId(picked ? picked.id : null);
-              }}
-              style={{ width: 'auto' }}
             >
-              <option value="">기준 단가: 최신</option>
-              {priceFiles.slice(1).map(file => (
-                <option key={file.id} value={String(file.id)}>
-                  기준 단가: {file.updateDate}
-                </option>
-              ))}
-            </select>
+              과거 단가 보기
+              <select
+                className="form-input"
+                aria-label="과거 단가 보기 — 기준 단가 파일"
+                value={asOfFileId == null ? '' : String(asOfFileId)}
+                onChange={e => {
+                  const picked = priceFiles.find(file => String(file.id) === e.target.value);
+                  setAsOfFileId(picked ? picked.id : null);
+                }}
+                style={{ width: 'auto' }}
+              >
+                <option value="">끄기 (최신 단가)</option>
+                {priceFiles.slice(1).map(file => (
+                  <option key={file.id} value={String(file.id)}>
+                    {file.updateDate} 단가
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               className="btn"
               onClick={handleSaveSnapshot}
@@ -230,6 +237,7 @@ export default function Page() {
             <b>{asOfFile?.updateDate || '과거'} 단가 파일 기준</b>으로 보는 중입니다 — 보기 전용이라
             추이 저장·숨김 변경은 막혀 있습니다. {PAST_COST_SIMULATION_LABEL}: 판매가·수수료·엣지
             구성도 지금 값이며, 고정 단가는 쓰지 않습니다.
+            {pastReplaced.length > 0 && ` ${describeReplacedPrices(pastReplaced)}.`}
             {pastAssumed.length > 0 && ` ${describeManualAssumed(pastAssumed)}.`}
             {pastIncomplete.length > 0 &&
               ` 그날 단가가 없는 식자재를 써서 원가를 확정할 수 없는 메뉴 ${pastIncomplete.length}개는 표에 계산 불가로 표시했습니다 — ${describeMissingPrices(

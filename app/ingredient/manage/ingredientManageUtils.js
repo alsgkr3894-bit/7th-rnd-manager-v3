@@ -11,6 +11,7 @@ export const MANAGE_VIEW_KEYS = new Set([
   'settings',
   'suppliers',
   'report',
+  'links',
 ]);
 
 export function normalizeManageView(value) {

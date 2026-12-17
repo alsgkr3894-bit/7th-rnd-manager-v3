@@ -4,7 +4,9 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { asDisplayText, asObjectArray } from '@/lib/ui/prop-guards';
 import {
   describeManualAssumed,
+  describeReplacedPrices,
   MANUAL_SAME_LABEL,
+  REPLACED_PRICE_LABEL,
   PAST_COST_SIMULATION_NOTE,
 } from '@/lib/report/cost-comparison';
 
@@ -80,6 +82,12 @@ export function MenuCostChangeWidget({ data, router }) {
                       <span title={describeManualAssumed(it.manualAssumed)}>
                         {' '}
                         · {MANUAL_SAME_LABEL}
+                      </span>
+                    )}
+                    {it.replacedPrice && (
+                      <span title={describeReplacedPrices(it.replacedPrice)}>
+                        {' '}
+                        · {REPLACED_PRICE_LABEL}
                       </span>
                     )}
                   </span>
