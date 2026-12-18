@@ -124,7 +124,7 @@ export function NotePhotoSection({ photos = [], onChange, disabled = false, owne
         }}
       >
         <div className="card-title" style={{ margin: 0 }}>
-          사진 첨부
+          사진
           {safePhotos.length > 0 && (
             <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 500, color: 'var(--text-3)' }}>
               {safePhotos.length}/{MAX_NOTE_PHOTOS}

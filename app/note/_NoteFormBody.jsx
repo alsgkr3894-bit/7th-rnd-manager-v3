@@ -20,7 +20,8 @@ import { NoteDetailFields } from '@/app/note/_NoteDetailFields';
 import { NoteEvaluationFields } from '@/app/note/_NoteEvaluationFields';
 import { NotePhotoSection } from '@/app/note/_NotePhotoSection';
 import { NoteRequiredFields } from '@/app/note/_NoteRequiredFields';
-import { CollapsibleCard } from '@/app/note/_CollapsibleCard';
+import { NoteContentFields } from '@/app/note/_NoteContentFields';
+import { NoteFormLayout, NoteWriteProgressCard, hasFormText } from '@/app/note/_NoteFormFrame';
 
 // SSR 안전 초기값 — brand와 category는 SSR에서 항상 기본값으로 두고
 // 마운트 후 실제 브랜드/저장값으로 교정한다(hydration 불일치 방지).
@@ -77,68 +78,6 @@ export function normalizeNoteFormForSave(form, options = {}) {
   };
 }
 
-function hasText(value) {
-  return String(value || '').trim().length > 0;
-}
-
-function NoteWriteProgressCard({ form, open, onOpenChange }) {
-  const testContent = String(form?.testContent || '').trim();
-  const words = testContent ? testContent.split(/\s+/).filter(Boolean).length : 0;
-  const items = [
-    {
-      label: '메뉴',
-      done: hasText(form?.title) || hasText(form?.menuName) || hasText(form?.menuCode),
-    },
-    { label: '테스트 내용', done: hasText(form?.testContent) },
-    { label: '일자', done: hasText(form?.testDate) },
-    { label: '차수', done: hasText(form?.testRound) },
-  ];
-  const doneCount = items.filter(item => item.done).length;
-
-  return (
-    <CollapsibleCard
-      title="작성 진행"
-      subtitle={`${doneCount}/${items.length} 완료 · ${testContent.length}자 · ${words}단어`}
-      defaultOpen
-      open={open}
-      onOpenChange={onOpenChange}
-      actions={
-        <strong
-          style={{
-            color: doneCount === items.length ? 'var(--positive)' : 'var(--accent)',
-            fontSize: 18,
-          }}
-        >
-          {Math.round((doneCount / items.length) * 100)}%
-        </strong>
-      }
-    >
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        {items.map(item => (
-          <span
-            key={item.label}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 8,
-              padding: '7px 9px',
-              borderRadius: 8,
-              background: item.done ? 'var(--positive-soft)' : 'var(--surface-2)',
-              color: item.done ? 'var(--positive)' : 'var(--text-3)',
-              fontSize: 12,
-              fontWeight: 800,
-            }}
-          >
-            {item.label}
-            <span>{item.done ? '완료' : '필요'}</span>
-          </span>
-        ))}
-      </div>
-    </CollapsibleCard>
-  );
-}
-
 export function NoteFormBody({ form, setForm, onCategoryChange = noop }) {
   const updateField = makeFieldUpdater(setForm);
   const [allTags, setAllTags] = useState([]);
@@ -187,50 +126,54 @@ export function NoteFormBody({ form, setForm, onCategoryChange = noop }) {
     };
   }, []);
 
+  const progressItems = [
+    {
+      label: '메뉴',
+      done: hasFormText(form?.title) || hasFormText(form?.menuName) || hasFormText(form?.menuCode),
+    },
+    { label: '테스트 내용', done: hasFormText(form?.testContent) },
+    { label: '일자', done: hasFormText(form?.testDate) },
+    { label: '차수', done: hasFormText(form?.testRound) },
+  ];
+
   return (
-    <div
-      className="form-layout"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr) clamp(320px, 27vw, 390px)',
-        gap: 20,
-        marginTop: 24,
-        alignItems: 'start',
-      }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-        <NoteRequiredFields
-          form={form}
-          touched={touched}
-          updateTitle={updateTitle}
-          updateField={updateField}
-          markTouched={markTouched}
-          onCategoryChange={onCategoryChange}
-          onGenerateMenuCode={generateMenuCode}
-        />
-        <NoteClonePreviousCard form={form} notes={sourceNotes} setForm={setForm} />
-        <NoteEvaluationFields form={form} allTags={allTags} updateField={updateField} />
-        <NoteDetailFields form={form} updateField={updateField} />
-        <TempCostCalculator
-          value={form.tempCostCalc}
-          onChange={value => updateField('tempCostCalc', value)}
-        />
-      </div>
-      <div
-        className="form-sticky-right"
-        style={{ position: 'sticky', top: 72, display: 'flex', flexDirection: 'column', gap: 12 }}
-      >
-        <NoteWriteProgressCard
-          form={form}
-          open={openRightPanel === 'progress'}
-          onOpenChange={next => setOpenRightPanel(next ? 'progress' : '')}
-        />
-        <NotePhotoSection
-          photos={form.photos || []}
-          onChange={value => updateField('photos', value)}
-          ownerStore="menu_dev_notes"
-        />
-      </div>
-    </div>
+    <NoteFormLayout
+      main={
+        <>
+          <NoteRequiredFields
+            form={form}
+            touched={touched}
+            updateTitle={updateTitle}
+            updateField={updateField}
+            markTouched={markTouched}
+            onCategoryChange={onCategoryChange}
+            onGenerateMenuCode={generateMenuCode}
+          />
+          <NoteClonePreviousCard form={form} notes={sourceNotes} setForm={setForm} />
+          <NoteContentFields form={form} updateField={updateField} markTouched={markTouched} />
+          <NoteEvaluationFields form={form} allTags={allTags} updateField={updateField} />
+          <NoteDetailFields form={form} updateField={updateField} />
+          <TempCostCalculator
+            value={form.tempCostCalc}
+            onChange={value => updateField('tempCostCalc', value)}
+          />
+        </>
+      }
+      side={
+        <>
+          <NoteWriteProgressCard
+            items={progressItems}
+            contentText={form?.testContent}
+            open={openRightPanel === 'progress'}
+            onOpenChange={next => setOpenRightPanel(next ? 'progress' : '')}
+          />
+          <NotePhotoSection
+            photos={form.photos || []}
+            onChange={value => updateField('photos', value)}
+            ownerStore="menu_dev_notes"
+          />
+        </>
+      }
+    />
   );
 }

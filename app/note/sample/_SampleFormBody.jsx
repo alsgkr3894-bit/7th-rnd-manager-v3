@@ -16,7 +16,12 @@ import { UPLOAD_MAX_MB, checkFileSize } from '@/lib/upload-policy';
 import { getAllIngredients } from '@/lib/ingredient';
 import { getAllMenuMaster } from '@/lib/menu-master';
 import { SampleBasicInfoCard } from './_SampleBasicInfoCard';
-import { SampleDetailRecordCard } from './_SampleDetailRecordCard';
+import {
+  SampleContentCard,
+  SampleDetailRecordCard,
+  SampleEvaluationCard,
+} from './_SampleDetailRecordCard';
+import { NoteFormLayout, NoteWriteProgressCard, hasFormText } from '@/app/note/_NoteFormFrame';
 import { SampleLinkedProductsCard } from './_SampleLinkedProductsCard';
 import { SamplePhotoCard } from './_SamplePhotoCard';
 
@@ -60,6 +65,7 @@ export function SampleFormBody({ form, setForm, readOnly = false, showRecordType
   const [companyOptions, setCompanyOptions] = useState([]);
   const [productOptions, setProductOptions] = useState([]); // [{kind, code, name, label}]
   const [productSearch, setProductSearch] = useState('');
+  const [progressOpen, setProgressOpen] = useState(true);
   function upd(k, v) {
     if (readOnly) return;
     setForm(f => ({ ...f, [k]: v }));
@@ -294,81 +300,87 @@ export function SampleFormBody({ form, setForm, readOnly = false, showRecordType
     });
   }
 
+  const progressItems = [
+    { label: '제목', done: hasFormText(form.title) },
+    { label: '테스트 내용', done: hasFormText(form.description) },
+    { label: '일자', done: hasFormText(form.testDate) },
+    { label: '차수', done: hasFormText(form.testRound) },
+  ];
+
   return (
-    <div
-      className="form-layout"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr) clamp(320px, 27vw, 390px)',
-        gap: 20,
-        marginTop: 24,
-        alignItems: 'start',
-      }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-        <SampleBasicInfoCard
-          form={form}
-          catOptions={catOptions}
-          companyOptions={companyOptions}
-          onUpdate={upd}
-          onSampleName={setSampleName}
-          onAddSampleName={addSampleName}
-          onRemoveSampleName={removeSampleName}
-          ingredientGroupOptions={ingredientGroupOptions}
-          onIngredientGroup={updateIngredientGroup}
-          readOnly={readOnly}
-          showRecordTypeField={showRecordTypeField}
-        />
-        <SampleDetailRecordCard form={form} allTags={allTags} onUpdate={upd} readOnly={readOnly} />
-      </div>
+    <NoteFormLayout
+      main={
+        <>
+          <SampleBasicInfoCard
+            form={form}
+            catOptions={catOptions}
+            companyOptions={companyOptions}
+            onUpdate={upd}
+            onSampleName={setSampleName}
+            onAddSampleName={addSampleName}
+            onRemoveSampleName={removeSampleName}
+            ingredientGroupOptions={ingredientGroupOptions}
+            onIngredientGroup={updateIngredientGroup}
+            readOnly={readOnly}
+            showRecordTypeField={showRecordTypeField}
+          />
+          <SampleContentCard form={form} onUpdate={upd} readOnly={readOnly} />
+          <SampleEvaluationCard form={form} allTags={allTags} onUpdate={upd} readOnly={readOnly} />
+          <SampleDetailRecordCard form={form} onUpdate={upd} readOnly={readOnly} />
+        </>
+      }
+      side={
+        <>
+          <NoteWriteProgressCard
+            items={progressItems}
+            contentText={form.description}
+            open={progressOpen}
+            onOpenChange={setProgressOpen}
+          />
+          <SampleLinkedProductsCard
+            linked={form.linkedProducts || []}
+            options={productOptions}
+            search={productSearch}
+            onSearchChange={setProductSearch}
+            onBlurSearch={clearProductSearchSoon}
+            onAdd={item => {
+              if (readOnly) return;
+              const already = (form.linkedProducts || []).some(
+                p => p.kind === item.kind && p.code === item.code
+              );
+              if (!already) upd('linkedProducts', [...(form.linkedProducts || []), item]);
+              setProductSearch('');
+            }}
+            onRemove={idx =>
+              upd(
+                'linkedProducts',
+                (form.linkedProducts || []).filter((_, i) => i !== idx)
+              )
+            }
+            readOnly={readOnly}
+          />
 
-      <div
-        className="form-sticky-right"
-        style={{ position: 'sticky', top: 72, display: 'flex', flexDirection: 'column', gap: 12 }}
-      >
-        <SampleLinkedProductsCard
-          linked={form.linkedProducts || []}
-          options={productOptions}
-          search={productSearch}
-          onSearchChange={setProductSearch}
-          onBlurSearch={clearProductSearchSoon}
-          onAdd={item => {
-            if (readOnly) return;
-            const already = (form.linkedProducts || []).some(
-              p => p.kind === item.kind && p.code === item.code
-            );
-            if (!already) upd('linkedProducts', [...(form.linkedProducts || []), item]);
-            setProductSearch('');
-          }}
-          onRemove={idx =>
-            upd(
-              'linkedProducts',
-              (form.linkedProducts || []).filter((_, i) => i !== idx)
-            )
-          }
-          readOnly={readOnly}
-        />
-
-        <SamplePhotoCard
-          photos={photos}
-          maxPhotos={MAX_PHOTOS}
-          fileInputRef={fileInputRef}
-          onDrop={handleDrop}
-          onPaste={handlePaste}
-          onFiles={handleFiles}
-          onRemovePhoto={removePhoto}
-          maxPhotoMb={UPLOAD_MAX_MB.photo}
-          onCaptionChange={(index, caption) => {
-            if (readOnly) return;
-            const updated = [...photos];
-            updated[index] = { ...updated[index], caption };
-            upd('photos', updated);
-          }}
-          readOnly={readOnly}
-          progress={progress}
-          onCancelResize={cancel}
-        />
-      </div>
-    </div>
+          <SamplePhotoCard
+            photos={photos}
+            maxPhotos={MAX_PHOTOS}
+            fileInputRef={fileInputRef}
+            onDrop={handleDrop}
+            onPaste={handlePaste}
+            onFiles={handleFiles}
+            onRemovePhoto={removePhoto}
+            maxPhotoMb={UPLOAD_MAX_MB.photo}
+            onCaptionChange={(index, caption) => {
+              if (readOnly) return;
+              const updated = [...photos];
+              updated[index] = { ...updated[index], caption };
+              upd('photos', updated);
+            }}
+            readOnly={readOnly}
+            progress={progress}
+            onCancelResize={cancel}
+          />
+        </>
+      }
+    />
   );
 }

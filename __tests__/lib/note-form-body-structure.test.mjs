@@ -25,6 +25,9 @@ const clipboardSource = readFileSync(resolve('lib/image/clipboard.js'), 'utf8');
 const collapsibleSource = readFileSync(resolve('app/note/_CollapsibleCard.jsx'), 'utf8');
 const tempCostSource = readFileSync(resolve('components/note/TempCostCalculator.jsx'), 'utf8');
 const fieldSource = readFileSync(resolve('components/note/FormFields.jsx'), 'utf8');
+// 4개 분류(메뉴개발·메뉴개선·샘플테스트·제품이슈)가 함께 쓰는 양식 틀
+const frameSource = readFileSync(resolve('app/note/_NoteFormFrame.jsx'), 'utf8');
+const contentSource = readFileSync(resolve('app/note/_NoteContentFields.jsx'), 'utf8');
 
 describe('note form body structure', () => {
   test('NoteFormBody keeps form state orchestration and delegates sections', () => {
@@ -33,13 +36,18 @@ describe('note form body structure', () => {
     expect(formSource).toContain('<NoteEvaluationFields');
     expect(formSource).toContain('<NoteDetailFields');
     expect(formSource).toContain('<NotePhotoSection');
-    expect(formSource).toContain('function NoteWriteProgressCard');
+    expect(formSource).toContain('<NoteWriteProgressCard');
+    expect(formSource).toContain('<NoteContentFields');
+    expect(frameSource).toContain('export function NoteWriteProgressCard');
     expect(formSource).toContain(
       "const [openRightPanel, setOpenRightPanel] = useState('progress')"
     );
     expect(formSource).toContain("open={openRightPanel === 'progress'}");
     expect(formSource).toContain("setOpenRightPanel(next ? 'progress' : '')");
-    expect(formSource).toContain("gridTemplateColumns: 'minmax(0, 1fr) clamp(320px, 27vw, 390px)'");
+    expect(formSource).toContain('<NoteFormLayout');
+    expect(frameSource).toContain(
+      "gridTemplateColumns: 'minmax(0, 1fr) clamp(320px, 27vw, 390px)'"
+    );
     expect(formSource).toContain('makeFieldUpdater(setForm)');
     expect(formSource).toContain('normalizeNoteFormForSave');
     expect(formSource).toContain('menuName: title');
@@ -68,18 +76,20 @@ describe('note form body structure', () => {
 
   test('note form section components own their presentation details', () => {
     expect(requiredSource).toContain('export function NoteRequiredFields');
-    expect(requiredSource).toContain('function NoteFormSection');
-    expect(requiredSource).toContain('노트 작성');
+    expect(requiredSource).toContain("from '@/app/note/_NoteFormFrame'");
+    expect(frameSource).toContain('export function NoteFormSection');
+    expect(requiredSource).toContain('FORM_FRAME_TITLES.basic');
     expect(requiredSource).not.toContain('필수 항목');
     expect(requiredSource).toContain('title="메뉴 정보"');
     expect(requiredSource).toContain('title="테스트 기본값"');
     expect(requiredSource).toContain('title="분류와 상태"');
-    expect(requiredSource).toContain('title="테스트 내용"');
+    expect(requiredSource).not.toContain('title="테스트 내용"');
+    expect(contentSource).toContain('FORM_FRAME_TITLES.content');
     expect(requiredSource).toContain('const titleValue = form.title || form.menuName ||');
     expect(requiredSource).toContain("gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))'");
-    expect(requiredSource).toContain('minHeight: 180');
+    expect(contentSource).toContain('minHeight: 180');
     expect(requiredSource).toContain('testRound');
-    expect(requiredSource).toContain('시식 테스트 내용');
+    expect(contentSource).toContain('시식 테스트 내용');
     expect(requiredSource).not.toContain('<ComboBox');
     expect(requiredSource).not.toContain('menuNames');
     expect(requiredSource).toContain('const [titleDraft, setTitleDraft] = useState(titleValue)');
@@ -126,7 +136,7 @@ describe('note form body structure', () => {
     expect(detailSource).toContain('export function NoteDetailFields');
     expect(detailSource).toContain('<CollapsibleCard');
     expect(detailSource).toContain('defaultOpen={false}');
-    expect(detailSource).toContain('상세 기록');
+    expect(detailSource).toContain('FORM_FRAME_TITLES.extra');
     expect(detailSource).not.toContain('<TagInput');
     expect(evaluationSource).toContain('export function NoteEvaluationFields');
     expect(evaluationSource).toContain('NOTE_EVALUATION_FIELDS.map');
@@ -149,6 +159,32 @@ describe('note form body structure', () => {
     expect(photoSource).toContain('대표로');
     expect(tempCostSource).toContain('<CollapsibleCard');
     expect(tempCostSource).toContain('defaultOpen={false}');
+  });
+
+  test('4개 분류 작성 양식은 같은 틀(기본 정보→내용→평가·결과→추가 기록, 작성 진행·사진)을 쓴다', () => {
+    const sampleBody = readFileSync(resolve('app/note/sample/_SampleFormBody.jsx'), 'utf8');
+    const sampleBasic = readFileSync(resolve('app/note/sample/_SampleBasicInfoCard.jsx'), 'utf8');
+    const sampleDetail = readFileSync(
+      resolve('app/note/sample/_SampleDetailRecordCard.jsx'),
+      'utf8'
+    );
+    for (const source of [formSource, sampleBody]) {
+      expect(source).toContain('<NoteFormLayout');
+      expect(source).toContain('<NoteWriteProgressCard');
+    }
+    expect(sampleBasic).toContain('FORM_FRAME_TITLES.basic');
+    expect(sampleDetail).toContain('FORM_FRAME_TITLES.content');
+    expect(sampleDetail).toContain('FORM_FRAME_TITLES.evaluation');
+    expect(sampleDetail).toContain('FORM_FRAME_TITLES.extra');
+    expect(evaluationSource).toContain('FORM_FRAME_TITLES.evaluation');
+    // 저장 항목 이름은 분류별 기존 그대로 — 기존 데이터가 같은 칸에 그대로 보인다
+    for (const key of ['description', 'result', 'rating', 'improvements', 'nextAction', 'tags']) {
+      expect(sampleDetail).toContain(`onUpdate('${key}'`);
+    }
+    for (const key of ['tasteEval', 'managerEval', 'tags']) {
+      expect(evaluationSource).toContain(`updateField('${key}'`);
+    }
+    expect(contentSource).toContain("updateField('testContent'");
   });
 
   test('note field wrapper does not turn segment whitespace clicks into first option clicks', () => {

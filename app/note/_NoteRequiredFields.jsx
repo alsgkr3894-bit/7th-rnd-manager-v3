@@ -8,26 +8,7 @@ import {
   getNoteCategoryOptionsForBrand,
 } from '@/lib/note';
 import { parseNoteQuickDate } from '@/lib/note/date-input';
-
-const SECTION_STYLE = {
-  borderTop: '1px solid var(--divider)',
-  paddingTop: 16,
-  marginTop: 16,
-};
-
-const SECTION_HEADER_STYLE = {
-  display: 'flex',
-  alignItems: 'baseline',
-  justifyContent: 'space-between',
-  gap: 12,
-  marginBottom: 12,
-};
-
-const SECTION_CAPTION_STYLE = {
-  fontSize: 12,
-  color: 'var(--text-4)',
-  whiteSpace: 'nowrap',
-};
+import { FORM_FRAME_TITLES, NoteFormCard, NoteFormSection } from '@/app/note/_NoteFormFrame';
 
 const FIELD_GRID_STYLE = {
   display: 'grid',
@@ -40,18 +21,6 @@ const COMPACT_GRID_STYLE = {
   gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
   gap: 12,
 };
-
-function NoteFormSection({ title, caption, children, first = false }) {
-  return (
-    <section style={first ? undefined : SECTION_STYLE}>
-      <div style={SECTION_HEADER_STYLE}>
-        <strong style={{ fontSize: 14, color: 'var(--text-1)' }}>{title}</strong>
-        {caption && <span style={SECTION_CAPTION_STYLE}>{caption}</span>}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 export function NoteRequiredFields({
   form,
@@ -142,40 +111,15 @@ export function NoteRequiredFields({
     : categoryOptions[0];
 
   return (
-    <div className="card" style={{ padding: 20 }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 18,
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <div className="card-title" style={{ marginBottom: 4 }}>
-            노트 작성
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--text-3)' }}>
-            유형을 먼저 고른 뒤 제목과 테스트 내용을 바로 기록합니다.
-          </div>
-        </div>
-        <span
-          style={{
-            flex: '0 0 auto',
-            border: '1px solid var(--border)',
-            borderRadius: 999,
-            padding: '5px 10px',
-            background: 'var(--surface-2)',
-            color: 'var(--text-2)',
-            fontSize: 12,
-            fontWeight: 800,
-          }}
-        >
-          {modeLabel}
-        </span>
-      </div>
-
+    <NoteFormCard
+      title={FORM_FRAME_TITLES.basic}
+      subtitle="메뉴명·테스트 날짜·분류를 기록합니다."
+      badge={
+        MENU_DEVELOPMENT_NOTE_TYPES.includes(form.noteType)
+          ? form.noteType
+          : MENU_DEVELOPMENT_NOTE_TYPES[0]
+      }
+    >
       <NoteFormSection title="메뉴 정보" caption={menuCodeValue || '저장 시 자동 코드'} first>
         <Field
           label="작성 방식"
@@ -304,28 +248,6 @@ export function NoteRequiredFields({
         </Field>
       </NoteFormSection>
 
-      <NoteFormSection
-        title="테스트 내용"
-        caption={form.testContent ? `${form.testContent.length}자` : '작성 대기'}
-      >
-        <Field label="시식 테스트 내용">
-          <textarea
-            className="form-input"
-            style={{ minHeight: 180, resize: 'vertical', lineHeight: 1.65 }}
-            value={form.testContent}
-            onChange={event => updateField('testContent', event.target.value)}
-            onBlur={() => markTouched('testContent')}
-            placeholder="테스트 조건, 온도·시간·재료 비율, 시식 변경사항 등을 기록하세요."
-          />
-          {form.testContent && (
-            <div className={`char-count${form.testContent.length > 500 ? ' warn' : ''}`}>
-              {form.testContent.length}자 ·{' '}
-              {form.testContent.trim().split(/\s+/).filter(Boolean).length}단어
-            </div>
-          )}
-        </Field>
-      </NoteFormSection>
-
       <details
         style={{
           borderTop: '1px solid var(--divider)',
@@ -363,6 +285,6 @@ export function NoteRequiredFields({
           </Field>
         </div>
       </details>
-    </div>
+    </NoteFormCard>
   );
 }

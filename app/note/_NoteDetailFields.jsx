@@ -1,10 +1,15 @@
 'use client';
 import { Field } from '@/components/note/FormFields';
 import { CollapsibleCard } from '@/app/note/_CollapsibleCard';
+import { FORM_FRAME_TITLES } from '@/app/note/_NoteFormFrame';
 
 export function NoteDetailFields({ form, updateField }) {
   return (
-    <CollapsibleCard title="상세 기록" subtitle="선택 입력 항목 · 기본 접힘" defaultOpen={false}>
+    <CollapsibleCard
+      title={FORM_FRAME_TITLES.extra}
+      subtitle="선택 입력 항목 · 기본 접힘"
+      defaultOpen={false}
+    >
       <Field label="사용 재료">
         <textarea
           className="form-input"
@@ -14,27 +19,6 @@ export function NoteDetailFields({ form, updateField }) {
           placeholder="재료명, 사용량 등"
         />
       </Field>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <Field label="맛 평가">
-          <textarea
-            className="form-input"
-            style={{ minHeight: 80, resize: 'vertical' }}
-            value={form.tasteEval}
-            onChange={event => updateField('tasteEval', event.target.value)}
-            placeholder="맛, 식감, 외관 등"
-          />
-        </Field>
-        <Field label="상무님 평가">
-          <textarea
-            className="form-input"
-            style={{ minHeight: 80, resize: 'vertical' }}
-            value={form.managerEval}
-            onChange={event => updateField('managerEval', event.target.value)}
-            placeholder="평가 내용"
-          />
-        </Field>
-      </div>
 
       <Field label="원가 검토 메모">
         <input

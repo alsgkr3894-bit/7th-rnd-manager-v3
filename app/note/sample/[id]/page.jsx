@@ -9,7 +9,6 @@ import { initDB } from '@/lib/db';
 import { downloadCsv, printCurrentPageWithDownloadDate } from '@/lib/download';
 import {
   SAMPLE_RECORD_FILE_LABEL,
-  SAMPLE_RECORD_LABEL,
   RATING_LABELS,
   getSampleById,
   sampleIngredientGroupName,
@@ -189,8 +188,8 @@ export default function Page() {
   return (
     <main className="main">
       <PageHeader
-        breadcrumb={[SAMPLE_RECORD_LABEL, '기록 수정']}
-        title="기록 수정"
+        breadcrumb={['메뉴개발노트', '노트 수정']}
+        title="노트 수정"
         sub={form.title || ''}
         actions={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
