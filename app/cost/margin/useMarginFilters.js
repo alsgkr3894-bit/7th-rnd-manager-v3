@@ -4,7 +4,12 @@ import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useDebounce } from '@/hooks/useDebounce';
 import { getMenuPriceCategories } from '@/lib/cost/menu-price';
 import { getMenuCodeRank } from '@/lib/menu-categories';
-import { applyDiscount, calcNetRevenue, calcPlatformMargin } from '@/lib/cost/margin/platforms';
+import {
+  applyDiscount,
+  calcNetRevenue,
+  calcPlatformMargin,
+  isNetRevenueDeficit,
+} from '@/lib/cost/margin/platforms';
 import { KEYS } from '@/lib/note/keys';
 import { isCostRateOverThreshold } from '@/lib/cost/risk-threshold';
 
@@ -102,7 +107,8 @@ export function useMarginFilters({ rows, activePlatform, discount, warnPct, crit
     let lowCostCount = 0,
       highCostCount = 0,
       goodMarginCount = 0,
-      badMarginCount = 0;
+      badMarginCount = 0,
+      deficitCount = 0;
     for (const r of edgeFiltered) {
       for (const s of r.sizes || []) {
         const cost = readCostEntry(r.costMap, s.label);
@@ -110,7 +116,10 @@ export function useMarginFilters({ rows, activePlatform, discount, warnPct, crit
         const eff = applyDiscount(s.sellingPrice, discount);
         const net = calcNetRevenue(eff, activePlatform.fees, s.label);
         const m = calcPlatformMargin(cost, net);
-        if (m == null) continue;
+        if (m == null) {
+          if (isNetRevenueDeficit(eff, net, cost)) deficitCount++;
+          continue;
+        }
         sum += m;
         count++;
         if (m <= warnPct) lowCostCount++;
@@ -120,8 +129,15 @@ export function useMarginFilters({ rows, activePlatform, discount, warnPct, crit
         if (isCostRateOverThreshold(100 - margin, critPct)) badMarginCount++;
       }
     }
-    if (!count) return null;
-    return { avg: sum / count, lowCostCount, highCostCount, goodMarginCount, badMarginCount };
+    if (!count && !deficitCount) return null;
+    return {
+      avg: count ? sum / count : null,
+      lowCostCount,
+      highCostCount,
+      goodMarginCount,
+      badMarginCount,
+      deficitCount,
+    };
   }, [edgeFiltered, activePlatform, discount, warnPct, critPct]);
 
   // 추이 스냅샷용 기준 평균 — 플랫폼 수수료·할인 시뮬레이션·검색어·엣지 필터를 적용하지 않은

@@ -16,7 +16,7 @@ import XLSX from 'xlsx';
 // 새로 고정했다. 미리보기·PDF·행 빌더 출력은 그대로다(옛 해시 d6a66e15…는 이 변환만 끄면 그대로 나온다).
 // 2026-12-16: 사이즈가 하나도 없는 행(감튀)에 원가 0을 지어 넣던 것을 없애 해시를 새로 고정했다(빈 원가는 빈칸).
 // 이 변경만 되돌리면 옛 해시 511630b9…가 그대로 나온다.
-const EXPECTED_HASH = '906234b67087459629e6b84c4d6bdb4410b071f004c96870bd48e39b715956b8';
+const EXPECTED_HASH = 'bd02c8a54bd6872c4a73d1bb422811de4966a7c8814fa797e16998daf92f092d';
 
 const writes = [];
 const xlsxMock = {

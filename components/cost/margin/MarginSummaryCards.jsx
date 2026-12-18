@@ -25,22 +25,39 @@ export function MarginSummaryCards({ stats, viewMode, hasAdjustment, warnPct = 3
           평균 {viewMode === 'margin' ? '마진율' : '원가율'}
           {hasAdjustment ? ' ⟳' : ''}
         </div>
-        <div
-          key={stats.avg}
-          className="stat-value count-landed"
-          style={{
-            color: MC(
-              viewMode === 'margin' ? 100 - stats.avg : stats.avg,
-              viewMode,
-              warnPct,
-              critPct
-            ),
-          }}
-        >
-          {viewMode === 'margin' ? (100 - stats.avg).toFixed(1) : stats.avg.toFixed(1)}
-          <span className="unit">%</span>
-        </div>
+        {stats.avg == null ? (
+          <div className="stat-value">—</div>
+        ) : (
+          <div
+            key={stats.avg}
+            className="stat-value count-landed"
+            style={{
+              color: MC(
+                viewMode === 'margin' ? 100 - stats.avg : stats.avg,
+                viewMode,
+                warnPct,
+                critPct
+              ),
+            }}
+          >
+            {viewMode === 'margin' ? (100 - stats.avg).toFixed(1) : stats.avg.toFixed(1)}
+            <span className="unit">%</span>
+          </div>
+        )}
       </div>
+      {stats.deficitCount > 0 && (
+        <div className="stat-card" title="수수료·원가를 빼면 손해인 메뉴 — 평균에서 제외">
+          <div className="stat-label">적자</div>
+          <div
+            key={stats.deficitCount}
+            className="stat-value count-landed"
+            style={{ color: 'var(--negative)' }}
+          >
+            {stats.deficitCount}
+            <span className="unit">개</span>
+          </div>
+        </div>
+      )}
       {viewMode === 'cost' ? (
         <>
           <div className="stat-card">

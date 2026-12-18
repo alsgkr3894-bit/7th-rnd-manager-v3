@@ -21,7 +21,7 @@ export function useMarginActions({
     if (!canEdit) return;
     // 추이는 정가 기준(수수료·할인·검색 미적용)으로 저장해야 시점 간 비교가 된다.
     const source = snapshotStats || stats;
-    if (!source) {
+    if (!source || source.avg == null) {
       showToast('집계할 메뉴 데이터가 없어요', 'error');
       return;
     }

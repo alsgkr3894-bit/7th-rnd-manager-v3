@@ -133,7 +133,7 @@ export const MarginRow = memo(function MarginRow({
         const baseDisplay =
           baseCostRate != null ? (viewMode === 'margin' ? 100 - baseCostRate : baseCostRate) : null;
 
-        const deficit = hasCost && costRate == null && isNetRevenueDeficit(eff, net);
+        const deficit = hasCost && costRate == null && isNetRevenueDeficit(eff, net, cost);
         const rateColor = display != null ? MC(display, viewMode, warnPct, critPct) : null;
         return (
           <Fragment key={l}>

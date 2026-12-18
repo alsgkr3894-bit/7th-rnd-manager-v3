@@ -3,6 +3,7 @@ import {
   calcNetRevenue,
   calcPlatformMargin,
   fixedFeeDisplayAmounts,
+  isNetRevenueDeficit,
 } from '../../lib/cost/margin/calc.js';
 
 // ─── applyDiscount ───────────────────────────────────────────────────────────
@@ -123,6 +124,13 @@ describe('calcPlatformMargin', () => {
 
   test('원가 0 → 원가율 0%', () => {
     expect(calcPlatformMargin(0, 10000)).toBe(0);
+  });
+
+  test('원가가 수령액보다 크면(원가율 100% 초과) 원가율 없이 적자로 본다', () => {
+    expect(calcPlatformMargin(1509, 1)).toBeNull();
+    expect(isNetRevenueDeficit(3900, 1, 1509)).toBe(true);
+    expect(isNetRevenueDeficit(3900, 1509, 1509)).toBe(false);
+    expect(isNetRevenueDeficit(3900, -100)).toBe(true);
   });
 });
 
