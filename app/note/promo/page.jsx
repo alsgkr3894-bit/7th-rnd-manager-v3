@@ -33,6 +33,7 @@ const EMPTY_FORM = {
   result: '',
   tags: '',
   photos: [],
+  files: [],
 };
 
 const STATUS_COLOR = {

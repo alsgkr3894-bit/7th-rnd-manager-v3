@@ -25,9 +25,6 @@ export function NoteListHeader({
   reportExportCount = 0,
   canEdit = false,
   onExportReportPdf,
-  onEnterBatchMode,
-  onCalendar,
-  onChecklist,
   onBoard,
   onWrite,
   onBatchStatusChange,
@@ -58,15 +55,6 @@ export function NoteListHeader({
                 disabled={reportExportCount === 0}
               >
                 <Icon.doc style={{ width: 13, height: 13 }} /> 전체 보고서 PDF
-              </button>
-              <button className="btn" onClick={onEnterBatchMode} disabled={!canEdit}>
-                선택
-              </button>
-              <button className="btn" onClick={onCalendar}>
-                달력 뷰
-              </button>
-              <button className="btn" onClick={onChecklist}>
-                체크리스트 목록
               </button>
               <button className="btn" onClick={onBoard}>
                 칸반 보드

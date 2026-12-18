@@ -250,7 +250,9 @@ describe('note list structure', () => {
     expect(headerSource).toContain('전체 보고서 PDF');
     expect(headerSource).toContain('disabled={reportExportCount === 0}');
     expect(headerSource).not.toContain('출시예정 일괄복사');
-    expect(headerSource).toContain('체크리스트 목록');
+    expect(headerSource).not.toContain('체크리스트 목록');
+    expect(headerSource).not.toContain('달력 뷰');
+    expect(headerSource).not.toContain('onEnterBatchMode');
     expect(detailPageSource).toContain(
       "import { noteDisplayTitle, isJournalNote } from '@/lib/note/display'"
     );
@@ -310,8 +312,8 @@ describe('note list structure', () => {
     expect(contentPropHeaderBuildersSource).toContain('reportExportCount');
     expect(contentPropHeaderBuildersSource).toContain('onExportReportPdf: handleReportPdf');
     expect(contentPropHeaderBuildersSource).toContain('onBatchMerge: handleBatchMerge');
-    expect(contentPropHeaderBuildersSource).toContain("router.push('/note/calendar')");
-    expect(contentPropHeaderBuildersSource).toContain('onChecklist: listState.openChecklistList');
+    expect(contentPropHeaderBuildersSource).not.toContain("router.push('/note/calendar')");
+    expect(contentPropHeaderBuildersSource).not.toContain('onChecklist');
     expect(contentPropHeaderBuildersSource).toContain("router.push('/note/write')");
     expect(contentPropFilterBuildersSource).toContain('export function buildNoteFilterProps');
     expect(contentPropFilterBuildersSource).toContain('saveSearchHistory(search)');
@@ -343,8 +345,7 @@ describe('note list structure', () => {
     expect(listStateSource).toContain('useSearchHistory(KEYS.NOTE_SEARCH_HISTORY)');
     expect(listStateSource).toContain('buildHighlightRegex(search.trim())');
     expect(listStateSource).toContain('setLS(KEYS.NOTE_VIEW, mode)');
-    expect(listStateSource).toContain('function openChecklistList()');
-    expect(listStateSource).toContain("handleSearchChange('체크리스트')");
+    expect(listStateSource).not.toContain('function openChecklistList()');
     expect(listStateHelperSource).toContain('export function normalizeNoteView');
     expect(listStateHelperSource).toContain('export function shouldShowAllNoteRows');
     expect(listStateHelperSource).toContain("return statusFilter === 'all'");

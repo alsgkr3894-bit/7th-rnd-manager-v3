@@ -5,7 +5,8 @@ import { ModalFrame } from '@/components/ui/ModalFrame';
 import { confirmDiscardDraft } from '@/lib/ui/unsaved-changes';
 import { StickySaveBar } from '@/components/ui/StickySaveBar';
 import { NotePhotoSection } from '@/app/note/_NotePhotoSection';
-import { PROMO_KINDS } from '@/lib/note/promo-records';
+import { PROMO_WRITE_KINDS } from '@/lib/note/promo-records';
+import { PromoFileSection } from './_PromoFileSection';
 
 function Field({ label, children }) {
   return (
@@ -27,6 +28,9 @@ export function PromoWriteModal({
   onSave,
 }) {
   const canClose = () => confirmDiscardDraft(dirty);
+  const kinds = PROMO_WRITE_KINDS.includes(form.kind)
+    ? PROMO_WRITE_KINDS
+    : [...PROMO_WRITE_KINDS, form.kind];
   return (
     <ModalFrame
       title={form.id ? '프로모션·행사 수정' : '프로모션·행사 작성'}
@@ -38,7 +42,7 @@ export function PromoWriteModal({
       <div className="market-write-panel">
         <section className="market-write-card">
           <div className="market-type-row">
-            {PROMO_KINDS.map(kind => (
+            {kinds.map(kind => (
               <button
                 key={kind}
                 type="button"
@@ -121,6 +125,7 @@ export function PromoWriteModal({
           onChange={value => onUpdate('photos', value)}
           ownerStore="promo_records"
         />
+        <PromoFileSection files={form.files || []} onChange={value => onUpdate('files', value)} />
         <StickySaveBar
           onCancel={() => canClose() && onClose()}
           onSave={onSave}

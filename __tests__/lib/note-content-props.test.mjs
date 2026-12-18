@@ -44,7 +44,6 @@ function createInputs(overrides = {}) {
     changeView: fn(),
     changeBrandFilter: fn(),
     changeStatusFilter: fn(),
-    openChecklistList: fn(),
     handleTagSearch: fn(),
     loadMore: fn(),
     hasActiveFilter: true,
@@ -128,21 +127,20 @@ describe('buildNoteContentProps', () => {
     expect(props.bodyProps.detailNote).toEqual({ id: 'detail-1' });
     expect(props.bodyProps.onUnmergeGroup).toBe(inputs.batchActions.handleUnmergeGroup);
 
-    props.headerProps.onCalendar();
-    props.headerProps.onChecklist();
+    expect(props.headerProps.onCalendar).toBeUndefined();
+    expect(props.headerProps.onChecklist).toBeUndefined();
+    expect(props.headerProps.onEnterBatchMode).toBeUndefined();
     props.headerProps.onBoard();
     props.headerProps.onExportReportPdf();
     props.headerProps.onWrite();
     props.statesProps.onCreate();
     props.bodyProps.onEditNote({ id: 'n-1' });
 
-    expect(inputs.router.push).toHaveBeenNthCalledWith(1, '/note/calendar');
-    expect(inputs.listState.openChecklistList).toHaveBeenCalled();
-    expect(inputs.router.push).toHaveBeenNthCalledWith(2, '/note/board');
+    expect(inputs.router.push).toHaveBeenNthCalledWith(1, '/note/board');
     expect(inputs.handleReportPdf).toHaveBeenCalled();
+    expect(inputs.router.push).toHaveBeenNthCalledWith(2, '/note/write');
     expect(inputs.router.push).toHaveBeenNthCalledWith(3, '/note/write');
-    expect(inputs.router.push).toHaveBeenNthCalledWith(4, '/note/write');
-    expect(inputs.router.push).toHaveBeenNthCalledWith(5, '/note/n-1');
+    expect(inputs.router.push).toHaveBeenNthCalledWith(4, '/note/n-1');
   });
 
   test('확인 다이얼로그와 검색 callback은 원래 action을 위임한다', () => {
@@ -194,7 +192,6 @@ describe('buildNoteContentProps', () => {
     expect(dialogsProps.unmergeCount).toBe(4);
     expect(dialogsProps.presetName).toBe('보고');
 
-    headerProps.onEnterBatchMode();
     headerProps.onBatchMerge();
     headerProps.onExportReportPdf();
     filterProps.onSearchSubmit();
@@ -202,7 +199,6 @@ describe('buildNoteContentProps', () => {
     dialogsProps.onConfirmUnmerge();
     dialogsProps.onConfirmPresetDelete();
 
-    expect(inputs.batchActions.setBatchMode).toHaveBeenCalledWith(true);
     expect(inputs.batchActions.handleBatchMerge).toHaveBeenCalled();
     expect(inputs.handleReportPdf).toHaveBeenCalled();
     expect(inputs.listState.saveSearchHistory).toHaveBeenCalledWith('트러플');

@@ -16,6 +16,7 @@ const FILE_INPUTS = {
   'app/ingredient/manage/IngredientPhotoSection.jsx':
     'app/ingredient/manage/useIngredientFormController.js',
   'app/note/_NotePhotoSection.jsx': 'app/note/_NotePhotoSection.jsx',
+  'app/note/promo/_PromoFileSection.jsx': 'lib/note/promo-records.js',
   'app/note/sample/_SamplePhotoCard.jsx': 'app/note/sample/_SampleFormBody.jsx',
   'app/settings/backup/panels/BackupFileCheckButton.jsx': 'lib/backup/read-file.js',
   'app/settings/brands/page.jsx': 'app/settings/brands/useBrandActions.jsx',

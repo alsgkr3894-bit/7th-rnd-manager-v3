@@ -2,6 +2,7 @@
 
 import { ModalFrame } from '@/components/ui/ModalFrame';
 import { promoPeriodLabel } from '@/lib/note/promo-records';
+import { PromoFileSection } from './_PromoFileSection';
 
 function Section({ label, value }) {
   if (!value) return null;
@@ -68,6 +69,7 @@ export function PromoDetailModal({
             </div>
           </div>
         )}
+        <PromoFileSection files={row.files || []} />
         {canEdit && (
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <button type="button" className="btn" onClick={onDelete}>
