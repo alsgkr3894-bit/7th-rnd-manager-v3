@@ -336,7 +336,7 @@ export default function Page() {
         onDeleteConfirm={setDeleteConfirmId}
       />
 
-      <AccountPermissionsMatrix />
+      <AccountPermissionsMatrix accounts={accounts} isAdmin={isAdmin} onSaved={reloadAccounts} />
 
       {(() => {
         if (deleteConfirmId == null) return null;

@@ -37,6 +37,7 @@ import { RestoreJournalNotice } from './settings/restore/RestoreJournalNotice';
 import { UnsavedLinkGuard } from './UnsavedLinkGuard';
 import { confirmUnsavedLeave } from '@/lib/ui/unsaved-changes';
 import { ErrorBoundary } from './ErrorBoundary';
+import { EmptyState } from './ui/EmptyState';
 import { useVisualEffects } from '@/hooks/useVisualEffects';
 import { usePageStats } from '@/hooks/usePageStats';
 import { usePhotoSplitAlert } from '@/hooks/usePhotoSplitAlert';
@@ -86,8 +87,9 @@ function WorkShell({ children }) {
   const { brandOptions, activeCompany, handleCompanyChange } = useAppBrands();
   const { unmatchedCount, menuMasterIssueCount, ingredientIssueCount, ingredientIssueFailed } =
     usePageStats(pathname);
-  const { isAdmin, ready: roleReady } = useCurrentRole();
+  const { isAdmin, ready: roleReady, access, moduleLevel } = useCurrentRole({ ignoreModule: true });
   const canEdit = roleReady && isAdmin;
+  const moduleHidden = roleReady && moduleLevel === 'hidden';
   const photoSplitBytes = usePhotoSplitAlert(canEdit);
   const unmatchedAlertEnabled = useSettingValue('unmatchedAlert') !== 'off';
   const visibleUnmatchedCount = unmatchedAlertEnabled ? unmatchedCount : 0;
@@ -194,6 +196,7 @@ function WorkShell({ children }) {
         activeCompany={activeCompany}
         unmatchedCount={visibleUnmatchedCount}
         canEdit={canEdit}
+        access={roleReady ? access : null}
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebarCollapsed}
       />
@@ -216,7 +219,20 @@ function WorkShell({ children }) {
         {/* 복원 화면에는 자세한 안내가 따로 있다 */}
         {pathname !== '/settings/restore' && <RestoreJournalNotice />}
         <ErrorBoundary key={pathname}>
-          <div id="main-content">{children}</div>
+          <div id="main-content">
+            {moduleHidden ? (
+              <main className="main">
+                <section className="card" style={{ marginTop: 24 }}>
+                  <EmptyState
+                    title="이 메뉴를 볼 권한이 없습니다"
+                    desc="계정 관리에서 이 계정의 메뉴 권한을 확인해 주세요."
+                  />
+                </section>
+              </main>
+            ) : (
+              children
+            )}
+          </div>
         </ErrorBoundary>
       </div>
 

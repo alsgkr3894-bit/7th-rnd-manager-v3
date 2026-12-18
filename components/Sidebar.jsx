@@ -1,4 +1,5 @@
 'use client';
+import { filterNavSectionsByPermission } from '@/lib/auth/module-permissions';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
@@ -20,6 +21,7 @@ export default function Sidebar({
   activeCompany,
   unmatchedCount = 0,
   canEdit = false,
+  access = null,
   collapsed = false,
   onToggleCollapse,
 }) {
@@ -28,7 +30,12 @@ export default function Sidebar({
   const sidebarRef = useRef(null);
   const lastActiveScrollPathRef = useRef('');
   const [latestPrice, setLatestPrice] = useState(null);
-  const visibleSections = useMemo(() => filterNavSectionsForRole(NAV_SECTIONS, canEdit), [canEdit]);
+  const visibleSections = useMemo(() => {
+    const roleSections = filterNavSectionsForRole(NAV_SECTIONS, canEdit);
+    return access
+      ? filterNavSectionsByPermission(roleSections, access.account, access.role)
+      : roleSections;
+  }, [canEdit, access]);
 
   // 최신 제때 단가 조회 — 마운트 1회만
   useEffect(() => {

@@ -181,4 +181,17 @@ describe('active account brand-scoped storage', () => {
     await expect(getActiveRole()).resolves.toBe('viewer');
     serverRole = 'admin';
   });
+
+  test('관리자 계정도 보기로 둔 메뉴에서는 편집 역할이 아니다', async () => {
+    installStorage({ [activeAccountKeyForBrand('brand-b')]: '1' });
+    dbMock.getAll.mockResolvedValue([
+      { id: 1, role: 'admin', modulePermissions: [{ moduleId: 'rnd-promo', level: 'view' }] },
+    ]);
+    serverRole = 'admin';
+    await expect(getActiveRole({ pathname: '/note/promo' })).resolves.toBe('viewer');
+    await expect(getActiveRole({ pathname: '/note/journal' })).resolves.toBe('admin');
+    await expect(getActiveRole({ pathname: '/note/promo', ignoreModule: true })).resolves.toBe(
+      'admin'
+    );
+  });
 });

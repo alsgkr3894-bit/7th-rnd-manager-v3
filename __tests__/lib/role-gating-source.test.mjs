@@ -34,9 +34,11 @@ describe('role gating source guards', () => {
   test('활성 역할 로드 전에는 조회자 상태로 시작한다', () => {
     const hookSource = sourceOf('hooks/useCurrentRole.js');
 
-    expect(hookSource).toContain("useState('viewer')");
+    // 계정 정보(access)가 오기 전·확인 실패 시 역할은 조회자다
+    expect(hookSource).toContain('useState(null)');
+    expect(hookSource).toContain("const baseRole = access?.role || 'viewer'");
     expect(hookSource).toContain('ready');
-    expect(hookSource).toContain("setRole('viewer')");
+    expect(hookSource).toContain("setAccess({ role: 'viewer', account: null })");
   });
 
   test('활성 역할 비동기 로드는 unmount와 오래된 요청을 무시한다', () => {
